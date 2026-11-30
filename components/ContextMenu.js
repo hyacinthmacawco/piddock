@@ -12,8 +12,8 @@
         style: { left: position.x + "px", top: position.y + "px" },
         onMouseDown: (event) => event.preventDefault(),
         onClick: onExpand,
-        "aria-label": "Show context options",
-        title: "Show context options"
+        "aria-label": "Show Transtext options",
+        title: "Show Transtext options"
       }, "＋");
     }
 
@@ -21,13 +21,13 @@
       className: "context-menu",
       style: { left: position.x + "px", top: position.y + "px" },
       role: "group",
-      "aria-label": "Apply fictionalization"
+      "aria-label": "Apply intertext relation"
     },
       h("button", {
         type: "button",
         className: "context-menu-clear",
         onClick: onClear
-      }, "Clear context"),
+      }, "Clear transtext"),
       h("h4", null, "Fictionalization"),
       fictionalizations.length
         ? h("div", { className: "context-menu-options" },
@@ -43,7 +43,7 @@
               )
             )
           )
-        : h("p", { className: "context-menu-empty" }, "Add a fictionalization in the sidebar first.")
+        : h("p", { className: "context-menu-empty" }, "Add a fictionalization in Transtext under Intertext first.")
     );
   }
 
