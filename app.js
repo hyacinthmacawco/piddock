@@ -6,6 +6,10 @@
     const [transtextOpen, setTranstextOpen] = React.useState(false);
     const [fictionalizations, setFictionalizations] = React.useState([]);
     const [highlights, setHighlights] = React.useState([]);
+    const [allusions, setAllusions] = React.useState([]);
+    const [allusionColor, setAllusionColor] = React.useState("#d9e8ff");
+    const [paratext, setParatext] = React.useState({ title: "", preface: "", reviews: [] });
+    const [architext, setArchitext] = React.useState({ genre: "", literatureType: "" });
     const [selection, setSelection] = React.useState(null);
     const [hoverContext, setHoverContext] = React.useState(null);
     const [menuMode, setMenuMode] = React.useState("hidden");
@@ -26,20 +30,25 @@
       const insertedLength = nextText.length - prefix - suffix;
       const delta = nextText.length - text.length;
 
-      setHighlights((items) => items.map((item) => {
-        function mapStart(position) {
-          if (position < prefix) return position;
-          if (position > oldEnd || (oldEnd === prefix && position === prefix)) return position + delta;
-          if (position === oldEnd && oldEnd > prefix) return position + delta;
-          return prefix;
-        }
-        function mapEnd(position) {
-          if (position <= prefix) return position;
-          if (position >= oldEnd) return position + delta;
-          return prefix + insertedLength;
-        }
-        return { ...item, start: mapStart(item.start), end: mapEnd(item.end) };
-      }).filter((item) => item.end > item.start && item.start < nextText.length));
+      function remap(items) {
+        return items.map((item) => {
+          function mapStart(position) {
+            if (position < prefix) return position;
+            if (position > oldEnd || (oldEnd === prefix && position === prefix)) return position + delta;
+            if (position === oldEnd && oldEnd > prefix) return position + delta;
+            return prefix;
+          }
+          function mapEnd(position) {
+            if (position <= prefix) return position;
+            if (position >= oldEnd) return position + delta;
+            return prefix + insertedLength;
+          }
+          return { ...item, start: mapStart(item.start), end: mapEnd(item.end) };
+        }).filter((item) => item.end > item.start && item.start < nextText.length);
+      }
+
+      setHighlights(remap);
+      setAllusions(remap);
       setText(nextText);
     }
 
@@ -81,10 +90,27 @@
       setMenuMode("hidden");
     }
 
+    function addAllusion() {
+      if (!selection) return;
+      const { start, end } = selection;
+      const selectedText = text.slice(start, end);
+      setAllusions((items) => items.concat({
+        id: "allusion-" + nextId.current++,
+        start,
+        end,
+        selectedText,
+        reference: ""
+      }));
+      setSelection(null);
+      setHoverContext(null);
+      setMenuMode("hidden");
+    }
+
     function clearContext() {
       const target = selection || hoverContext;
       if (!target) return;
       setHighlights((items) => items.filter((item) => item.end <= target.start || item.start >= target.end));
+      setAllusions((items) => items.filter((item) => item.end <= target.start || item.start >= target.end));
       setSelection(null);
       setHoverContext(null);
       setMenuMode("hidden");
@@ -94,18 +120,23 @@
       h("main", { className: "workspace" },
         h(Text, {
           value: text, onChange: updateText, highlights, fictionalizations,
+          allusions, allusionColor,
           onSelectionChange: handleSelection, onHoverContext: handleHover
         })
       ),
       h(ToggleTranstext, { isOpen: transtextOpen, onClick: () => setTranstextOpen((open) => !open) }),
       h(Transtext, {
-        isOpen: transtextOpen, fictionalizations,
-        onFictionalizationsChange: setFictionalizations,
-        onAddFictionalization: addFictionalization
+        isOpen: transtextOpen,
+        fictionalizations, onFictionalizationsChange: setFictionalizations, onAddFictionalization: addFictionalization,
+        allusions, onAllusionsChange: setAllusions, allusionColor, onAllusionColorChange: setAllusionColor,
+        paratext, onParatextChange: setParatext,
+        architext, onArchitextChange: setArchitext
       }),
       h(ContextMenu, {
         selection, hoverContext, mode: menuMode, position: menuPosition, fictionalizations,
-        onExpand: () => setMenuMode("full"), onApply: applyFictionalization, onClear: clearContext
+        paratext, onParatextChange: setParatext, architext, onArchitextChange: setArchitext,
+        onExpand: () => setMenuMode("full"), onApply: applyFictionalization,
+        onAddAllusion: addAllusion, onClear: clearContext
       })
     );
   }
