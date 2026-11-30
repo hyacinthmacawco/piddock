@@ -1,11 +1,10 @@
 (function () {
   const h = React.createElement;
 
-  function Text({ value, onChange, activeTab, sidebarOpen, annotationStyles, onSelectionChange, onHoverContext }) {
+  function Text({ value, onChange, activeTab, sidebarOpen, annotationStyles, onSelectionChange, onHoverContext, annotations = [], onAnnotationsChange = () => {} }) {
     const editorRef = React.useRef(null);
     const mirrorRef = React.useRef(null);
     const previousValue = React.useRef(value);
-    const [annotations, setAnnotations] = React.useState([]);
     const [syllableCounterReady, setSyllableCounterReady] = React.useState(!!window.syllableCount);
     const [editorScrollTop, setEditorScrollTop] = React.useState(0);
 
@@ -129,7 +128,7 @@
         selectedText,
         position: positionForOffsets(start, end),
         apply(annotation) {
-          setAnnotations((current) => current.concat({
+          onAnnotationsChange((current) => current.concat({
             id: annotation.id,
             type: annotation.type,
             start,
@@ -142,7 +141,7 @@
           onHoverContext(null, null);
         },
         clear() {
-          setAnnotations((current) => annotationId
+          onAnnotationsChange((current) => annotationId
             ? current.filter((item) => item.id !== annotationId)
             : current.filter((item) => item.end <= start || item.start >= end));
           onSelectionChange(null);
@@ -171,7 +170,7 @@
       const oldEnd = oldValue.length - suffix;
       const newEnd = nextValue.length - suffix;
       const delta = newEnd - oldEnd;
-      setAnnotations((current) => current.map((item) => {
+      onAnnotationsChange((current) => current.map((item) => {
         if (item.end <= prefix) return item;
         if (item.start >= oldEnd) return { ...item, start: item.start + delta, end: item.end + delta };
         if (item.start >= prefix && item.end <= oldEnd) return { ...item, end: item.start };
@@ -262,6 +261,8 @@
         onTouchEnd: readSelection,
         onKeyUp: readSelection,
         onMouseMove: handlePointerMove,
+        onTouchStart: event => { const touch = event.touches[0]; if (touch) handlePointerMove({ clientX: touch.clientX, clientY: touch.clientY }); },
+        onTouchMove: event => { const touch = event.touches[0]; if (touch) handlePointerMove({ clientX: touch.clientX, clientY: touch.clientY }); },
         onMouseLeave: () => onHoverContext(null, null),
         spellCheck: true
       }),
