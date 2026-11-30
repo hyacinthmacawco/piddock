@@ -211,7 +211,12 @@
 
     function handlePointerMove(event) {
       const editor = editorRef.current;
-      if (!editor || editor.selectionStart !== editor.selectionEnd) return;
+      if (!editor) return;
+      if (editor.selectionStart !== editor.selectionEnd) {
+        onHoverContext(null, null);
+        return;
+      }
+      onSelectionChange(null);
 
       const annotation = annotations.find((item) => {
         const style = styleById.get(item.id) || item.style;
@@ -267,6 +272,7 @@
           syncScroll();
         },
         onMouseUp: () => { if (!touchActive.current) readSelection(); },
+        onSelect: readSelection,
         onKeyUp: event => { if (event.key !== "Escape") readSelection(); },
         onMouseMove: handlePointerMove,
         onMouseLeave: event => {
