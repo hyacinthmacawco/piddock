@@ -7,39 +7,60 @@
     const [fictionalizations, setFictionalizations] = React.useState([]);
     const [highlights, setHighlights] = React.useState([]);
     const [selection, setSelection] = React.useState(null);
+    const [hoverContext, setHoverContext] = React.useState(null);
+    const [menuMode, setMenuMode] = React.useState("hidden");
+    const [menuPosition, setMenuPosition] = React.useState(null);
     const nextId = React.useRef(1);
 
     function addFictionalization() {
       const id = "fictionalization-" + nextId.current++;
-      setFictionalizations((items) => items.concat({
-        id,
-        fictionalization: "",
-        fictionalized: "",
-        color: "#fff2a8",
-        context: ""
-      }));
+      setFictionalizations((items) => items.concat({ id, fictionalization: "", fictionalized: "", color: "#fff2a8", context: "" }));
     }
 
     function updateText(nextText) {
       let prefix = 0;
       while (prefix < text.length && prefix < nextText.length && text[prefix] === nextText[prefix]) prefix++;
-
       let suffix = 0;
-      while (
-        suffix < text.length - prefix &&
-        suffix < nextText.length - prefix &&
-        text[text.length - 1 - suffix] === nextText[nextText.length - 1 - suffix]
-      ) suffix++;
-
+      while (suffix < text.length - prefix && suffix < nextText.length - prefix && text[text.length - 1 - suffix] === nextText[nextText.length - 1 - suffix]) suffix++;
       const oldEnd = text.length - suffix;
+      const insertedLength = nextText.length - prefix - suffix;
       const delta = nextText.length - text.length;
 
-      setHighlights((items) => items.flatMap((item) => {
-        if (item.end <= prefix) return [item];
-        if (item.start >= oldEnd) return [{ ...item, start: item.start + delta, end: item.end + delta }];
-        return [];
-      }));
+      setHighlights((items) => items.map((item) => {
+        function mapPosition(position, isEnd) {
+          if (position <= prefix) return position;
+          if (position >= oldEnd) return position + delta;
+          return prefix + (isEnd ? insertedLength : 0);
+        }
+        const start = mapPosition(item.start, false);
+        const end = mapPosition(item.end, true);
+        return { ...item, start, end };
+      }).filter((item) => item.end > item.start && item.start < nextText.length));
       setText(nextText);
+    }
+
+    function handleSelection(nextSelection) {
+      setSelection(nextSelection);
+      setHoverContext(null);
+      if (nextSelection) {
+        setMenuPosition(nextSelection.position);
+        setMenuMode("full");
+      } else {
+        setMenuMode("hidden");
+      }
+    }
+
+    function handleHover(offset, position) {
+      if (selection || menuMode === "full") return;
+      const matching = offset === null ? null : highlights.find((item) => offset >= item.start && offset < item.end);
+      if (matching && position) {
+        setHoverContext({ start: matching.start, end: matching.end, fictionalizationId: matching.fictionalizationId });
+        setMenuPosition(position);
+        setMenuMode("compact");
+      } else {
+        setHoverContext(null);
+        setMenuMode("hidden");
+      }
     }
 
     function applyFictionalization(id) {
@@ -51,34 +72,30 @@
         fictionalizationId: id
       }));
       setSelection(null);
+      setMenuMode("hidden");
     }
 
-    return h(
-      React.Fragment,
-      null,
+    function clearContext() {
+      const target = selection || hoverContext;
+      if (!target) return;
+      setHighlights((items) => items.filter((item) => item.end <= target.start || item.start >= target.end));
+      setSelection(null);
+      setHoverContext(null);
+      setMenuMode("hidden");
+    }
+
+    return h(React.Fragment, null,
       h("main", { className: "workspace" },
         h(Text, {
-          value: text,
-          onChange: updateText,
-          highlights,
-          fictionalizations,
-          onSelectionChange: setSelection
+          value: text, onChange: updateText, highlights, fictionalizations,
+          onSelectionChange: handleSelection, onHoverContext: handleHover
         })
       ),
-      h(ToggleContext, {
-        isOpen: contextOpen,
-        onClick: () => setContextOpen((open) => !open)
-      }),
-      h(Context, {
-        isOpen: contextOpen,
-        fictionalizations,
-        onFictionalizationsChange: setFictionalizations,
-        onAddFictionalization: addFictionalization
-      }),
+      h(ToggleContext, { isOpen: contextOpen, onClick: () => setContextOpen((open) => !open) }),
+      h(Context, { isOpen: contextOpen, fictionalizations, onFictionalizationsChange: setFictionalizations, onAddFictionalization: addFictionalization }),
       h(ContextMenu, {
-        selection,
-        fictionalizations,
-        onApply: applyFictionalization
+        selection, hoverContext, mode: menuMode, position: menuPosition, fictionalizations,
+        onExpand: () => setMenuMode("full"), onApply: applyFictionalization, onClear: clearContext
       })
     );
   }
