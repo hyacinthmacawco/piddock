@@ -32,7 +32,7 @@
       pieces.push(h("mark", {
         key: "mark-" + item.id,
         style: { backgroundColor: fictionalization.color },
-        title: fictionalization.fictionalization + " → " + fictionalization.fictionalized
+        title: fictionalization.fictionalization + " → " + fictionalization.fictionalized + (fictionalization.context ? "\n" + fictionalization.context : "")
       }, value.slice(item.start, item.end)));
       cursor = item.end;
     });
