@@ -9,7 +9,10 @@
       setEditing(current => ({ ...current, [id]: !current[id] }));
     }
     function hypotextHref(value) {
-      return (value || "").trim();
+      const url = (value || "").trim();
+      if (!url) return "";
+      if (/^(https?:|mailto:|tel:|\/\/)/i.test(url)) return url;
+      return "https://" + url.replace(/^\/+/, "");
     }
     return h("section", { className: "allusions" },
       h("div", { className: "allusions-heading" },
