@@ -14,11 +14,12 @@
       dragRef.current = to;
     }
     function handlePointerDown(event, index) {
+      if (event.pointerType !== "touch") return;
       dragRef.current = index;
       event.currentTarget.setPointerCapture(event.pointerId);
     }
     function handlePointerMove(event) {
-      if (dragRef.current === null) return;
+      if (event.pointerType !== "touch" || dragRef.current === null) return;
       const rows = Array.from(event.currentTarget.closest(".narrative-structure-list").querySelectorAll(".narrative-part"));
       const target = rows.findIndex((row) => {
         const rect = row.getBoundingClientRect();
