@@ -1177,3 +1177,29 @@ body {
 .word-count-category input[type="radio"] { margin: 0 3px 0 0; }
 .length-word-count { display: flex; align-items: baseline; gap: 6px; margin: 0 0 12px; }
 .word-count-percentage { margin-left: auto; color: #77756f; }
+
+.word-count-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.word-count-category {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.word-count-category input[type="radio"] {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+}
+.word-count-category .word-count-type {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.word-count-category .word-count-value {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 11px;
+}
