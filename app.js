@@ -3,7 +3,7 @@
 
   function App() {
     const [text, setText] = React.useState("");
-    const [contextOpen, setContextOpen] = React.useState(false);
+    const [transtextOpen, setTranstextOpen] = React.useState(false);
     const [fictionalizations, setFictionalizations] = React.useState([]);
     const [highlights, setHighlights] = React.useState([]);
     const [selection, setSelection] = React.useState(null);
@@ -14,7 +14,7 @@
 
     function addFictionalization() {
       const id = "fictionalization-" + nextId.current++;
-      setFictionalizations((items) => items.concat({ id, fictionalization: "", fictionalized: "", color: "#fff2a8", context: "" }));
+      setFictionalizations((items) => items.concat({ id, fictionalization: "", fictionalized: "", color: "#fff2a8" }));
     }
 
     function updateText(nextText) {
@@ -38,9 +38,7 @@
           if (position >= oldEnd) return position + delta;
           return prefix + insertedLength;
         }
-        const start = mapStart(item.start);
-        const end = mapEnd(item.end);
-        return { ...item, start, end };
+        return { ...item, start: mapStart(item.start), end: mapEnd(item.end) };
       }).filter((item) => item.end > item.start && item.start < nextText.length));
       setText(nextText);
     }
@@ -61,7 +59,7 @@
       const matching = offset === null ? null : highlights.find((item) => offset >= item.start && offset < item.end);
       if (matching && position) {
         setHoverContext({ start: matching.start, end: matching.end, fictionalizationId: matching.fictionalizationId });
-        setMenuPosition(position);
+        setMenuPosition({ x: position.x, y: position.y + 40 });
         setMenuMode("compact");
       } else {
         setHoverContext(null);
@@ -99,8 +97,12 @@
           onSelectionChange: handleSelection, onHoverContext: handleHover
         })
       ),
-      h(ToggleContext, { isOpen: contextOpen, onClick: () => setContextOpen((open) => !open) }),
-      h(Context, { isOpen: contextOpen, fictionalizations, onFictionalizationsChange: setFictionalizations, onAddFictionalization: addFictionalization }),
+      h(ToggleTranstext, { isOpen: transtextOpen, onClick: () => setTranstextOpen((open) => !open) }),
+      h(Transtext, {
+        isOpen: transtextOpen, fictionalizations,
+        onFictionalizationsChange: setFictionalizations,
+        onAddFictionalization: addFictionalization
+      }),
       h(ContextMenu, {
         selection, hoverContext, mode: menuMode, position: menuPosition, fictionalizations,
         onExpand: () => setMenuMode("full"), onApply: applyFictionalization, onClear: clearContext
