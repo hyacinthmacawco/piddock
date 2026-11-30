@@ -770,3 +770,77 @@ body {
   .word-count-scale { min-width: 500px; }
   .word-count-target { align-items: flex-start; flex-direction: column; }
 }
+
+
+/* Architext syllable counts alongside the writing area */
+.syllable-gutter {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  display: flex;
+  width: 48px;
+  flex-direction: column;
+  align-items: flex-end;
+  overflow: hidden;
+  color: #aaa7a0;
+  pointer-events: none;
+  font: 400 11px/30.4px "Libre Baskerville", Georgia, serif;
+  text-align: right;
+}
+.syllable-line-count {
+  display: block;
+  width: 100%;
+  min-height: 30.4px;
+  padding-right: 5px;
+  white-space: nowrap;
+}
+
+/* Hypotext references attached to each allusion */
+.allusion-hypotext {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+}
+.allusion-hypotext-link,
+.allusion-hypotext-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #55534e;
+  overflow-wrap: anywhere;
+}
+.allusion-hypotext-link { text-decoration: underline; text-underline-offset: 2px; }
+.allusion-hypotext-fields {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 5px;
+}
+.allusion-hypotext-fields input {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid #dedcd6;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: #282724;
+  font: 400 10px/1.4 "Libre Baskerville", Georgia, serif;
+}
+.edit-hypotext {
+  display: grid;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #77756f;
+  cursor: pointer;
+}
+.edit-hypotext:hover { color: #111; }
