@@ -28,9 +28,7 @@
             h("div", { className: "allusion-main-row" },
               h("span", { className: "allusion-selected-text" }, item.selectedText),
               h("span", { className: "allusion-arrow", "aria-hidden": "true" },
-                h("svg", { viewBox: "0 0 24 24", width: 18, height: 18, fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" },
-                  h("path", { d: "M4 12h15M13 6l6 6-6 6" })
-                )
+                h("i", { "data-lucide": "arrow-right", "aria-hidden": "true" })
               ),
               h("div", { className: "allusion-hypotext" },
                 !editing[item.id]
@@ -42,9 +40,7 @@
                     h("input", { type: "text", value: url, placeholder: "URL", "aria-label": "Hypotext URL path", onChange: event => updateItem(item.id, { hypotextUrl: event.target.value }) })
                   ),
                 h("button", { type: "button", className: "edit-hypotext", onClick: () => toggleEditing(item.id), "aria-label": editing[item.id] ? "Finish editing" : "Edit hypotext link", title: editing[item.id] ? "Finish editing" : "Edit hypotext link" },
-                  h("svg", { viewBox: "0 0 24 24", width: 16, height: 16, fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
-                    editing[item.id] ? h("path", { d: "M5 12l4 4L19 6" }) : h("path", { d: "M12 20h9M16.5 3.5a2.1 2.1 0 013 3L8 18l-4 1 1-4Z" })
-                  )
+                  h("i", { "data-lucide": "arrow-right", "aria-hidden": "true" })
                 )
               )
             ),
