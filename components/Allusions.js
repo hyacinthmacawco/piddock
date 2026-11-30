@@ -1,22 +1,13 @@
 (function () {
   const h = React.createElement;
-
   function Allusions({ items, onChange, color, onColorChange }) {
     function updateItem(id, reference) {
       onChange(items.map((item) => item.id === id ? { ...item, reference } : item));
     }
-
     return h("section", { className: "allusions" },
       h("div", { className: "allusions-heading" },
         h("h3", null, "Allusions"),
-        h("input", {
-          className: "allusions-color",
-          type: "color",
-          value: color,
-          onChange: (event) => onColorChange(event.target.value),
-          "aria-label": "Allusion highlight colour",
-          title: "Allusion highlight colour"
-        })
+        h("input", { className: "allusions-color", type: "color", value: color, onChange: (event) => onColorChange(event.target.value), "aria-label": "Allusion highlight colour", title: "Allusion highlight colour" })
       ),
       h("div", { className: "allusions-list", "aria-label": "Allusions list" },
         items.map((item) => h("article", { className: "allusion-item", key: item.id },
@@ -26,18 +17,10 @@
               h("path", { d: "M4 12h15M13 6l6 6-6 6" })
             )
           ),
-          h("textarea", {
-            className: "allusion-reference",
-            value: item.reference,
-            placeholder: "Allusion to...",
-            rows: 1,
-            "aria-label": "Allusion to " + item.selectedText,
-            onChange: (event) => updateItem(item.id, event.target.value)
-          })
+          h("textarea", { className: "allusion-reference", value: item.reference, placeholder: "Allusion to...", rows: 1, "aria-label": "Allusion to " + item.selectedText, onChange: (event) => updateItem(item.id, event.target.value) })
         ))
       )
     );
   }
-
   window.Allusions = Allusions;
 })();
