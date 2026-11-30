@@ -1,167 +1,34 @@
-(function () {
-  const h = React.createElement;
-
-  function App() {
-    const [text, setText] = React.useState("");
-    const [transtextOpen, setTranstextOpen] = React.useState(false);
-    const [activeSidebarTab, setActiveSidebarTab] = React.useState("Intertext");
-    const [fictionalizations, setFictionalizations] = React.useState([]);
-    const [highlights, setHighlights] = React.useState([]);
-    const [allusions, setAllusions] = React.useState([]);
-    const [allusionColor, setAllusionColor] = React.useState("#d9e8ff");
-    const [narrativeParts, setNarrativeParts] = React.useState([]);
-    const [narrativeHighlights, setNarrativeHighlights] = React.useState([]);
-    const [paratext, setParatext] = React.useState({ title: "", preface: "", reviews: [] });
-    const [architext, setArchitext] = React.useState({
-      genres: "",
-      literatureTypes: "",
-      poeticForm: "",
-      wordCounts: [
-        { id: "flash-fiction", type: "Flash Fiction", words: 500 },
-        { id: "short-story", type: "Short Story", words: 5000 },
-        { id: "novelette", type: "Novelette", words: 17500 },
-        { id: "novella", type: "Novella", words: 40000 },
-        { id: "novel", type: "Novel", words: 80000 },
-        { id: "epic", type: "Epic", words: 120000 }
-      ]
-    });
-    const [targetWordCount, setTargetWordCount] = React.useState("");
-    const [selection, setSelection] = React.useState(null);
-    const [hoverContext, setHoverContext] = React.useState(null);
-    const [menuMode, setMenuMode] = React.useState("hidden");
-    const [menuPosition, setMenuPosition] = React.useState(null);
-    const nextId = React.useRef(1);
-
-    function addNarrativePart() {
-      setNarrativeParts((items) => items.concat({
-        id: "narrative-part-" + nextId.current++,
-        description: "",
-        color: "#d9ead3"
-      }));
-    }
-
-    function addFictionalization() {
-      const id = "fictionalization-" + nextId.current++;
-      setFictionalizations((items) => items.concat({ id, fictionalization: "", fictionalized: "", color: "#fff2a8" }));
-    }
-
-    function handleSelection(nextSelection) {
-      setSelection(nextSelection);
-      setHoverContext(null);
-      if (nextSelection) {
-        setMenuPosition(nextSelection.position);
-        setMenuMode("full");
-      } else {
-        setMenuMode("hidden");
-      }
-    }
-
-    function handleHover(nextHover, position) {
-      if (selection || menuMode === "full") return;
-      if (nextHover && position) {
-        setHoverContext(nextHover);
-        setMenuPosition({ x: position.x, y: position.y + 40 });
-        setMenuMode("compact");
-      } else {
-        setHoverContext(null);
-        setMenuMode("hidden");
-      }
-    }
-
-    function addAllusion() {
-      if (!selection || !selection.apply) return;
-      const id = "allusion-" + nextId.current++;
-      selection.apply({ id, type: "allusion", color: allusionColor });
-      setAllusions((items) => items.concat({ id, selectedText: selection.selectedText, reference: "" }));
-      setSelection(null);
-      setHoverContext(null);
-      setMenuMode("hidden");
-    }
-
-    function applyFictionalization(id) {
-      const target = selection || hoverContext;
-      const item = fictionalizations.find((entry) => entry.id === id);
-      if (!target || !item || !target.apply) return;
-      const annotationId = "fictionalized-text-" + nextId.current++;
-      target.apply({ id: annotationId, type: "fictionalization", color: item.color });
-      setHighlights((items) => items.concat({ id: annotationId, fictionalizationId: id }));
-      setSelection(null);
-      setHoverContext(null);
-      setMenuMode("hidden");
-    }
-
-    function applyNarrativePart(id) {
-      if (!selection || !selection.apply) return;
-      const part = narrativeParts.find((item) => item.id === id);
-      if (!part) return;
-      const annotationId = "narrative-" + nextId.current++;
-      selection.apply({ id: annotationId, type: "narrative", color: part.color, partId: id });
-      setNarrativeHighlights((items) => items.concat({ id: annotationId, partId: id }));
-      setSelection(null);
-      setHoverContext(null);
-      setMenuMode("hidden");
-    }
-
-    function clearContext() {
-      const target = selection || hoverContext;
-      if (target && target.clear) target.clear();
-      setSelection(null);
-      setHoverContext(null);
-      setMenuMode("hidden");
-    }
-
-    function updateAnnotatedText(textById) {
-      setAllusions((items) => items.map((item) => textById[item.id] !== undefined ? { ...item, selectedText: textById[item.id] } : item));
-    }
-
-    const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
-    const annotationStyles = [
-      ...allusions.map((item) => ({ id: item.id, type: "allusion", color: allusionColor })),
-      ...highlights.map((item) => {
-        const fictionalization = fictionalizations.find((entry) => entry.id === item.fictionalizationId);
-        return { id: item.id, type: "fictionalization", color: fictionalization ? fictionalization.color : "#fff2a8" };
-      }),
-      ...narrativeHighlights.map((highlight) => {
-        const part = narrativeParts.find((item) => item.id === highlight.partId);
-        return { id: highlight.id, type: "narrative", color: part ? part.color : "transparent" };
-      })
-    ];
-
-    return h(React.Fragment, null,
-      h("main", { className: "workspace" },
-        h(Text, {
-          value: text,
-          onChange: setText,
-          activeTab: activeSidebarTab,
-          annotationStyles,
-          onSelectionChange: handleSelection,
-          onHoverContext: handleHover,
-          onAnnotatedTextChange: updateAnnotatedText
-        })
-      ),
-      h(ToggleTranstext, { isOpen: transtextOpen, onClick: () => setTranstextOpen((open) => !open) }),
-      h(Transtext, {
-        isOpen: transtextOpen,
-        activeTab: activeSidebarTab,
-        onActiveTabChange: setActiveSidebarTab,
-        fictionalizations, onFictionalizationsChange: setFictionalizations, onAddFictionalization: addFictionalization,
-        allusions, onAllusionsChange: setAllusions, allusionColor, onAllusionColorChange: setAllusionColor,
-        paratext, onParatextChange: setParatext,
-        architext, onArchitextChange: setArchitext,
-        narrativeParts, onNarrativePartsChange: setNarrativeParts, onAddNarrativePart: addNarrativePart,
-        wordCount, targetWordCount, onTargetWordCountChange: setTargetWordCount
-      }),
-      h(ContextMenu, {
-        selection, hoverContext, mode: menuMode, position: menuPosition, fictionalizations,
-        sidebarActiveTab: activeSidebarTab,
-        paratext, onParatextChange: setParatext, architext, onArchitextChange: setArchitext,
-        narrativeParts, onApplyNarrativePart: applyNarrativePart,
-        onExpand: () => setMenuMode("full"), onApply: applyFictionalization,
-        onAddAllusion: addAllusion, onClear: clearContext
-      })
-    );
-  }
-
-  const root = ReactDOM.createRoot(document.getElementById("root"));
-  root.render(h(App));
-})();
+(function(){const h=React.createElement;function App(){
+const [text,setText]=React.useState(""),[transtextOpen,setTranstextOpen]=React.useState(false),[activeSidebarTab,setActiveSidebarTab]=React.useState("Intertext");
+const [fictionalizations,setFictionalizations]=React.useState([]),[highlights,setHighlights]=React.useState([]),[allusions,setAllusions]=React.useState([]),[allusionColor,setAllusionColor]=React.useState("#d9e8ff");
+const [narrativeParts,setNarrativeParts]=React.useState([]),[narrativeHighlights,setNarrativeHighlights]=React.useState([]);
+const [paratext,setParatext]=React.useState({title:"",titleColor:"#fce5cd",preface:"",prefaceColor:"#d9ead3",reviews:[]});
+const [architext,setArchitext]=React.useState({genres:[],literatureTypes:"",poeticForm:"",wordCounts:[{id:"flash-fiction",type:"Flash Fiction",words:500},{id:"short-story",type:"Short Story",words:5000},{id:"novelette",type:"Novelette",words:17500},{id:"novella",type:"Novella",words:40000},{id:"novel",type:"Novel",words:80000},{id:"epic",type:"Epic",words:120000}]});
+const [targetWordCount,setTargetWordCount]=React.useState(""),[selection,setSelection]=React.useState(null),[hoverContext,setHoverContext]=React.useState(null),[menuMode,setMenuMode]=React.useState("hidden"),[menuPosition,setMenuPosition]=React.useState(null),[annotationRecords,setAnnotationRecords]=React.useState([]);
+const nextId=React.useRef(1);
+function addNarrativePart(){setNarrativeParts(a=>a.concat({id:"narrative-part-"+nextId.current++,description:"",color:"#d9ead3"}));}
+function addFictionalization(){const id="fictionalization-"+nextId.current++;setFictionalizations(a=>a.concat({id,fictionalization:"",fictionalized:"",color:"#fff2a8"}));}
+function handleSelection(s){setSelection(s);setHoverContext(null);if(s){setMenuPosition(s.position);setMenuMode("full");}else if(!hoverContext)setMenuMode("hidden");}
+function handleHover(t,p){if(selection||menuMode==="full")return;if(t&&p){setHoverContext(t);setMenuPosition({x:p.x,y:p.y+40});setMenuMode("compact");}else{setHoverContext(null);setMenuMode("hidden");}}
+function applyAnnotation(type,entityId,color){const target=selection||hoverContext;if(!target||!target.apply)return;const id="annotation-"+nextId.current++;target.apply({id,type,color,entityId});setAnnotationRecords(a=>a.concat({id,type,entityId}));if(type==="allusion")setAllusions(a=>a.concat({id,selectedText:target.selectedText,reference:""}));if(type==="fictionalization")setHighlights(a=>a.concat({id,fictionalizationId:entityId}));if(type==="narrative")setNarrativeHighlights(a=>a.concat({id,partId:entityId}));setSelection(null);setHoverContext(null);setMenuMode("hidden");}
+function applyFictionalization(id){const x=fictionalizations.find(a=>a.id===id);if(x)applyAnnotation("fictionalization",id,x.color);}
+function applyNarrativePart(id){const x=narrativeParts.find(a=>a.id===id);if(x)applyAnnotation("narrative",id,x.color);}
+function applyParatext(field){applyAnnotation("paratext-"+field,field,field==="title"?paratext.titleColor:paratext.prefaceColor);}
+function applyGenre(id){const x=architext.genres.find(a=>a.id===id);if(x)applyAnnotation("genre",id,x.color);}
+function clearContext(){const t=selection||hoverContext;if(t&&t.clear)t.clear();setSelection(null);setHoverContext(null);setMenuMode("hidden");}
+function updateAnnotatedText(values){setAllusions(a=>a.map(x=>values[x.id]!==undefined?{...x,selectedText:values[x.id]}:x));}
+const wordCount=text.trim()?text.trim().split(/\s+/).length:0;
+const annotationStyles=[
+...allusions.map(x=>({id:x.id,type:"allusion",color:allusionColor})),
+...highlights.map(x=>{const f=fictionalizations.find(y=>y.id===x.fictionalizationId);return{id:x.id,type:"fictionalization",color:f?f.color:"#fff2a8"};}),
+...narrativeHighlights.map(x=>{const p=narrativeParts.find(y=>y.id===x.partId);return{id:x.id,type:"narrative",color:p?p.color:"transparent"};}),
+...annotationRecords.filter(x=>x.type.startsWith("paratext-")).map(x=>({id:x.id,type:x.type,color:x.type==="paratext-title"?paratext.titleColor:paratext.prefaceColor})),
+...annotationRecords.filter(x=>x.type==="genre").map(x=>{const g=architext.genres.find(y=>y.id===x.entityId);return{id:x.id,type:"genre",color:g?g.color:"transparent"};})
+];
+return h(React.Fragment,null,
+h("main",{className:"workspace"},h(Text,{value:text,onChange:setText,activeTab:activeSidebarTab,annotationStyles,onSelectionChange:handleSelection,onHoverContext:handleHover,onAnnotatedTextChange:updateAnnotatedText})),
+h(ToggleTranstext,{isOpen:transtextOpen,onClick:()=>setTranstextOpen(x=>!x)}),
+h(Transtext,{isOpen:transtextOpen,activeTab:activeSidebarTab,onActiveTabChange:setActiveSidebarTab,fictionalizations,onFictionalizationsChange:setFictionalizations,onAddFictionalization:addFictionalization,allusions,onAllusionsChange:setAllusions,allusionColor,onAllusionColorChange:setAllusionColor,paratext,onParatextChange:setParatext,architext,onArchitextChange:setArchitext,narrativeParts,onNarrativePartsChange:setNarrativeParts,onAddNarrativePart:addNarrativePart,wordCount,targetWordCount,onTargetWordCountChange:setTargetWordCount}),
+h(ContextMenu,{selection,hoverContext,mode:menuMode,position:menuPosition,fictionalizations,sidebarActiveTab:activeSidebarTab,paratext,architext,narrativeParts,onApplyParatext:applyParatext,onApplyGenre:applyGenre,onApplyNarrativePart:applyNarrativePart,onExpand:()=>setMenuMode("full"),onApply:applyFictionalization,onAddAllusion:()=>applyAnnotation("allusion",null,allusionColor),onClear:clearContext})
+);}
+const root=ReactDOM.createRoot(document.getElementById("root"));root.render(h(App));})();
