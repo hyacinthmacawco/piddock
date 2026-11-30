@@ -27,7 +27,7 @@
       panel = props.fictionalizations.length
         ? h("div", { className: "context-menu-options" },
             props.fictionalizations.map((item) => h("label", { className: "context-menu-option", key: item.id },
-              h("input", { type: "radio", name: "transtext-hypertext", value: item.id, disabled: !props.selection, onChange: () => props.onApply(item.id) }),
+              h("input", { type: "radio", name: "transtext-hypertext", value: item.id, disabled: !props.selection && !props.hoverContext, onChange: () => props.onApply(item.id) }),
               h("span", null, (item.fictionalization || "Untitled") + " → " + (item.fictionalized || "Untitled"))
             ))
           )
