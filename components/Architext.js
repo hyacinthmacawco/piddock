@@ -42,7 +42,7 @@
       h("section", { className: "architext-genres" },
         h("div", { className: "architext-section-heading" },
           h("h3", null, "Genres"),
-          h("button", { type: "button", className: "add-genre", onClick: addGenre, "aria-label": "Add genre" }, "+")
+          h("button", { type: "button", className: "add-genre", onClick: addGenre, "aria-label": "Add genre" }, h("i", { "data-lucide": "plus", "aria-hidden": "true" }))
         ),
         genreItems
       ),
