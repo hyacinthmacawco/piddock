@@ -132,7 +132,13 @@
       if (!editor || !selection || !selection.rangeCount) return;
       const range = selection.getRangeAt(0);
       if (!editor.contains(range.commonAncestorContainer)) return;
-      document.execCommand("insertText", false, "\n");
+      const lineBreak = document.createTextNode("\n");
+      range.deleteContents();
+      range.insertNode(lineBreak);
+      range.setStartAfter(lineBreak);
+      range.collapse(true);
+      selection.removeAllRanges();
+      selection.addRange(range);
       handleInput();
     }
 
@@ -176,7 +182,9 @@
           readAnnotationText();
         }
       };
-      onHoverContext(target, { x: event.clientX, y: event.clientY });
+      const editorRect = editor.getBoundingClientRect();
+      const anchorRect = node.getBoundingClientRect();
+      onHoverContext(target, { x: Math.min(anchorRect.right, editorRect.right - 36), y: Math.max(editorRect.top + 8, anchorRect.top - 8) });
     }
 
     const lines = value.split("\n");
