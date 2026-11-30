@@ -50,7 +50,7 @@
           ))
         : h("p", { className: "transtext-menu-empty" }, "Add genres in the Architext tab.")
       );
-    } else panel = h(Metatext, { narrativeParts: p.narrativeParts, menuMode: true, onApplyNarrativePart: p.onApplyNarrativePart });
+    } else panel = h(Metatext, { narrativeParts: p.narrativeParts, menuMode: true, onApplyNarrativePart: p.onApplyNarrativePart, selectedNarrativePartId: p.highlightedTranstext?.type === "narrative" ? p.highlightedTranstext.entityId : null });
     return h("div", {
       className: "transtext-menu",
       style: { left: p.position.x + "px", top: p.position.y + "px" },
