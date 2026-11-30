@@ -549,6 +549,7 @@ body {
   overflow: auto;
   background: transparent;
   color: #282724;
+  -webkit-text-fill-color: #282724;
   caret-color: #282724;
   font: 400 16px/1.9 "Libre Baskerville", Georgia, serif;
   white-space: pre-wrap;
