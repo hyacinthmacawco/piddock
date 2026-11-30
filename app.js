@@ -34,4 +34,9 @@ h(ToggleTranstext,{isOpen:transtextOpen,onClick:()=>setTranstextOpen(x=>!x)}),
 h(Transtext,{isOpen:transtextOpen,activeTab:activeSidebarTab,onActiveTabChange:setActiveSidebarTab,fictionalizations,onFictionalizationsChange:setFictionalizations,onAddFictionalization:addFictionalization,allusions,onAllusionsChange:setAllusions,allusionColor,onAllusionColorChange:updateAllusionColor,paratext,onParatextChange:setParatext,architext,onArchitextChange:setArchitext,wordCount,narrativeParts,onNarrativePartsChange:setNarrativeParts,onAddNarrativePart:addNarrativePart,targetWordCount,onTargetWordCountChange:setTargetWordCount}),
 h(ContextMenu,{selection,hoverContext,mode:menuMode,position:menuPosition,fictionalizations,sidebarActiveTab:activeSidebarTab,paratext,architext,narrativeParts,onApplyParatext:applyParatext,onApplyReview:applyReview,onApplyGenre:applyGenre,onApplyNarrativePart:applyNarrativePart,onExpand:()=>setMenuMode("full"),onApply:applyFictionalization,onAddAllusion:()=>applyAnnotation("allusion",null,allusionColor),onClear:clearContext})
 );}
-const root=ReactDOM.createRoot(document.getElementById("root"));root.render(h(App));})();
+const rootElement=document.getElementById("root");
+const root=ReactDOM.createRoot(rootElement);
+root.render(h(App));
+const renderIcons=()=>{if(window.lucide)window.lucide.createIcons({attrs:{"stroke-width":1.6}});};
+new MutationObserver(renderIcons).observe(rootElement,{childList:true,subtree:true});
+renderIcons();})();
