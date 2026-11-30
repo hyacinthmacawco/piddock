@@ -1,31 +1,61 @@
 (function () {
   const h = React.createElement;
 
-  function Text({ value, onChange, highlights, fictionalizations, onSelectionChange }) {
+  function Text({ value, onChange, highlights, fictionalizations, onSelectionChange, onHoverContext, onEditorPosition }) {
     const editorRef = React.useRef(null);
     const overlayRef = React.useRef(null);
+
+    function caretPoint(offset) {
+      const editor = editorRef.current;
+      if (!editor) return null;
+      const mirror = document.createElement("div");
+      const computed = window.getComputedStyle(editor);
+      ["font", "letterSpacing", "lineHeight", "textAlign", "textIndent", "textTransform", "wordSpacing", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth", "boxSizing", "whiteSpace", "overflowWrap", "wordBreak"].forEach((key) => {
+        mirror.style[key] = computed[key];
+      });
+      mirror.style.position = "fixed";
+      mirror.style.visibility = "hidden";
+      mirror.style.left = "-10000px";
+      mirror.style.top = "0";
+      mirror.style.width = editor.clientWidth + "px";
+      mirror.style.height = "auto";
+      mirror.style.overflow = "visible";
+      mirror.textContent = value.slice(0, offset);
+      const marker = document.createElement("span");
+      marker.textContent = value.slice(offset, offset + 1) || "\u200b";
+      mirror.appendChild(marker);
+      document.body.appendChild(mirror);
+      const rect = marker.getBoundingClientRect();
+      const editorRect = editor.getBoundingClientRect();
+      const point = { x: editorRect.left + rect.left - mirror.getBoundingClientRect().left, y: editorRect.top + rect.bottom - mirror.getBoundingClientRect().top - editor.scrollTop };
+      mirror.remove();
+      return point;
+    }
 
     function readSelection() {
       const editor = editorRef.current;
       if (!editor) return;
       const start = editor.selectionStart;
       const end = editor.selectionEnd;
-      onSelectionChange(start === end ? null : { start, end });
+      if (start !== end) {
+        onSelectionChange({ start, end, position: caretPoint(end) });
+        requestAnimationFrame(() => editor.blur());
+      } else {
+        onSelectionChange(null);
+        const point = caretPoint(start);
+        onHoverContext(start, point);
+      }
     }
 
     React.useEffect(() => {
       const editor = editorRef.current;
       if (!editor) return;
-
-      // Textarea selections, including mobile long-press selections, are
-      // reported through the document-level selectionchange event.
       function handleSelectionChange() {
         if (document.activeElement === editor) readSelection();
       }
-
       document.addEventListener("selectionchange", handleSelectionChange);
       return () => document.removeEventListener("selectionchange", handleSelectionChange);
-    }, [onSelectionChange]);
+    }, [onSelectionChange, value]);
 
     function syncScroll(event) {
       if (!overlayRef.current) return;
@@ -48,19 +78,15 @@
       pieces.push(h("mark", {
         key: "mark-" + item.id,
         style: { backgroundColor: fictionalization.color },
-        title: fictionalization.fictionalization + " → " + fictionalization.fictionalized + (fictionalization.context ? "\\n" + fictionalization.context : "")
+        title: fictionalization.fictionalization + " → " + fictionalization.fictionalized + (fictionalization.context ? "\n" + fictionalization.context : "")
       }, value.slice(item.start, item.end)));
       cursor = item.end;
     });
     if (cursor < value.length) pieces.push(h("span", { key: "plain-" + cursor }, value.slice(cursor)));
-    if (!value) pieces.push(h("span", { key: "empty" }, "\\u00a0"));
+    if (!value) pieces.push(h("span", { key: "empty" }, "\u00a10"));
 
     return h("div", { className: "text-editor-wrap" },
-      h("div", {
-        className: "text-highlight-layer",
-        ref: overlayRef,
-        "aria-hidden": "true"
-      }, pieces),
+      h("div", { className: "text-highlight-layer", ref: overlayRef, "aria-hidden": "true" }, pieces),
       h("textarea", {
         ref: editorRef,
         className: "text-editor",
@@ -72,6 +98,14 @@
         onMouseUp: readSelection,
         onTouchEnd: readSelection,
         onKeyUp: readSelection,
+        onClick: readSelection,
+        onMouseMove: () => {
+          const editor = editorRef.current;
+          if (editor && editor.selectionStart === editor.selectionEnd) {
+            onHoverContext(editor.selectionStart, caretPoint(editor.selectionStart));
+          }
+        },
+        onMouseLeave: () => onHoverContext(null, null),
         onScroll: syncScroll,
         spellCheck: true
       })
