@@ -10,7 +10,7 @@
       "aria-expanded": isOpen,
       title: isOpen ? "Close Transtext" : "Open Transtext"
     },
-      h("i", { "data-lucide": "book-open", "aria-hidden": "true" })
+      h(Icon, { name: "book-open" })
     );
   }
 

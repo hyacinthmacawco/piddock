@@ -39,8 +39,8 @@
     }
     return h("section", { className: "narrative-structure" },
       h("div", { className: "narrative-structure-heading" },
-        h("h3", null, "Narrative Structure"),
-        h("button", { type: "button", className: "add-narrative-part", onClick: onAdd, "aria-label": "Add part", title: "Add part" }, h("i", { "data-lucide": "plus", "aria-hidden": "true" }))
+        h("h2", null, "Narrative Structure"),
+        h("button", { type: "button", className: "add-narrative-part", onClick: onAdd, "aria-label": "Add part", title: "Add part" }, h(Icon, { name: "plus" }))
       ),
       h("div", { className: "narrative-structure-list" },
         parts.map((part, index) => h("article", {
@@ -60,7 +60,7 @@
             onPointerCancel: handlePointerUp,
             "aria-label": "Drag to reorder part " + (index + 1),
             title: "Drag to reorder"
-          }, h("i", { "data-lucide": "grip", "aria-hidden": "true" })),
+          }, h(Icon, { name: "grip" })),
           h("input", { className: "narrative-part-color", type: "color", value: part.color, onChange: (event) => updatePart(part.id, { color: event.target.value }), "aria-label": "Highlight colour for part " + (index + 1) }),
           h("textarea", { value: part.description, rows: 2, placeholder: "Describe this part...", "aria-label": "Narrative part " + (index + 1), onChange: (event) => updatePart(part.id, { description: event.target.value }) })
         ))

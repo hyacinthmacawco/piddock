@@ -16,7 +16,7 @@
     }
     return h("section", { className: "allusions" },
       h("div", { className: "allusions-heading" },
-        h("h3", null, "Allusions"),
+        h("h2", null, "Allusions"),
         h("input", { className: "allusions-color", type: "color", value: color, onChange: event => onColorChange(event.target.value), "aria-label": "Allusion highlight colour", title: "Allusion highlight colour" })
       ),
       h("div", { className: "allusions-list", "aria-label": "Allusions list" },
@@ -28,7 +28,7 @@
             h("div", { className: "allusion-main-row" },
               h("span", { className: "allusion-selected-text" }, item.selectedText),
               h("span", { className: "allusion-arrow", "aria-hidden": "true" },
-                h("i", { "data-lucide": "arrow-right", "aria-hidden": "true" })
+                h(Icon, { name: "arrow-right" })
               ),
               h("div", { className: "allusion-hypotext" },
                 !editing[item.id]
@@ -40,7 +40,7 @@
                     h("input", { type: "text", value: url, placeholder: "URL", "aria-label": "Hypotext URL path", onChange: event => updateItem(item.id, { hypotextUrl: event.target.value }) })
                   ),
                 h("button", { type: "button", className: "edit-hypotext", onClick: () => toggleEditing(item.id), "aria-label": editing[item.id] ? "Finish editing" : "Edit hypotext link", title: editing[item.id] ? "Finish editing" : "Edit hypotext link" },
-                  h("i", { "data-lucide": "pencil", "aria-hidden": "true" })
+                  h(Icon, { name: "pencil" })
                 )
               )
             ),

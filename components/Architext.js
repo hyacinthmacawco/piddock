@@ -26,7 +26,7 @@
       h("input", { type: "color", value: g.color || "#d9e8ff", onChange: e => updateGenre(g.id, { color: e.target.value }), "aria-label": "Genre highlight colour" }),
       h("input", { type: "text", value: g.name, placeholder: "Genre", onChange: e => updateGenre(g.id, { name: e.target.value }), "aria-label": "Genre" }),
       h("button", { type: "button", className: "delete-genre", onClick: () => deleteGenre(g.id), "aria-label": "Delete genre", title: "Delete genre" },
-        h("i", { "data-lucide": "trash-2", "aria-hidden": "true" })
+        h(Icon, { name: "trash-2" })
       )
     ));
 
@@ -41,17 +41,17 @@
     return h("section", { className: "transtext-tab-panel architext-panel", "aria-label": "Architext" },
       h("section", { className: "architext-genres" },
         h("div", { className: "architext-section-heading" },
-          h("h3", null, "Genres"),
-          h("button", { type: "button", className: "add-genre", onClick: addGenre, "aria-label": "Add genre" }, h("i", { "data-lucide": "plus", "aria-hidden": "true" }))
+          h("h2", null, "Genres"),
+          h("button", { type: "button", className: "add-genre", onClick: addGenre, "aria-label": "Add genre" }, h(Icon, { name: "plus" }))
         ),
         genreItems
       ),
       h("section", { className: "architext-form-section" },
-        h("h3", null, "Form"),
-        h("input", { className: "architext-form-input", type: "text", value: v.poeticForm || "", placeholder: "Poetic Form", onChange: e => change({ ...v, poeticForm: e.target.value }), "aria-label": "Poetic Form" })
+        h("h2", null, "Form"),
+        h("input", { className: "architext-poetic-form-input", type: "text", value: v.poeticForm || "", placeholder: "Poetic Form", onChange: e => change({ ...v, poeticForm: e.target.value }), "aria-label": "Poetic Form" })
       ),
       h("section", { className: "architext-word-count" },
-        h("h3", null, "Length Category"),
+        h("h2", null, "Length Category"),
         h("div", { className: "length-word-count" }, wordCount.toLocaleString()),
         h("div", { className: "word-count-categories" }, wordCountPoints)
       )

@@ -6,7 +6,7 @@
     return h("section", { className: "transtext-tab-panel hypertext-panel", "aria-label": "Hypertext" },
       h(Fictionalizations, { items: fictionalizations, onChange: onFictionalizationsChange, onAdd: onAddFictionalization }),
       h("section", { className: "hypertext-word-count" },
-        h("h3", null, "Word Count"),
+        h("h2", null, "Word Count"),
         h("div", { className: "word-count-summary" },
           h("strong", null, wordCount.toLocaleString()),
           h("span", null, "words"),

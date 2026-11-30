@@ -8,7 +8,7 @@
     return h("section", { className: "paratext-section epitext" },
       h("div", { className: "paratext-section-heading" },
         h("h2", null, "Reviews"),
-        h("button", { type: "button", className: "add-review", onClick: addReview, "aria-label": "Add review", title: "Add review" }, h("i", { "data-lucide": "plus", "aria-hidden": "true" }))
+        h("button", { type: "button", className: "add-review", onClick: addReview, "aria-label": "Add review", title: "Add review" }, h(Icon, { name: "plus" }))
       ),
       h("div", { className: "reviews-list" },
         reviews.map((review, index) => h("div", { className: "review-item", key: review.id },
@@ -22,7 +22,7 @@
             h("textarea", { value: review.text, rows: 3, placeholder: "Review", "aria-label": "Review " + (index + 1), onChange: event => updateReview(review.id, { text: event.target.value }) })
           ),
           h("button", { type: "button", className: "delete-review", onClick: () => deleteReview(review.id), "aria-label": "Delete review " + (index + 1), title: "Delete review" },
-            h("i", { "data-lucide": "trash-2", "aria-hidden": "true" })
+            h(Icon, { name: "trash-2" })
           )
         ))
       )
