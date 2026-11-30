@@ -7,23 +7,29 @@
   }
 
   function App() {
-    const [text, setText] = React.useState("");
-    const [transtextOpen, setTranstextOpen] = React.useState(false);
-    const [activeSidebarTab, setActiveSidebarTab] = React.useState("Intertext");
-    const [fictionalizations, setFictionalizations] = React.useState([]);
-    const [highlights, setHighlights] = React.useState([]);
-    const [allusions, setAllusions] = React.useState([]);
-    const [allusionColor, setAllusionColor] = React.useState("#d9e8ff");
-    const [narrativeParts, setNarrativeParts] = React.useState([]);
-    const [narrativeHighlights, setNarrativeHighlights] = React.useState([]);
-    const [paratext, setParatext] = React.useState({
+    const [initialProject] = React.useState(() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem("piddock-project"));
+        return saved && saved.format === "piddock" && saved.version === 1 ? saved.data : null;
+      } catch (error) { return null; }
+    });
+    const [text, setText] = React.useState(initialProject?.text || "");
+    const [transtextOpen, setTranstextOpen] = React.useState(initialProject?.transtextOpen ?? false);
+    const [activeSidebarTab, setActiveSidebarTab] = React.useState(initialProject?.activeSidebarTab || "Intertext");
+    const [fictionalizations, setFictionalizations] = React.useState(initialProject?.fictionalizations ?? []);
+    const [highlights, setHighlights] = React.useState(initialProject?.highlights ?? []);
+    const [allusions, setAllusions] = React.useState(initialProject?.allusions ?? []);
+    const [allusionColor, setAllusionColor] = React.useState(initialProject?.allusionColor || "#d9e8ff");
+    const [narrativeParts, setNarrativeParts] = React.useState(initialProject?.narrativeParts ?? []);
+    const [narrativeHighlights, setNarrativeHighlights] = React.useState(initialProject?.narrativeHighlights ?? []);
+    const [paratext, setParatext] = React.useState(initialProject?.paratext || {
       title: "",
       titleColor: "#fce5cd",
       preface: "",
       prefaceColor: "#d9ead3",
       reviews: []
     });
-    const [architext, setArchitext] = React.useState({
+    const [architext, setArchitext] = React.useState(initialProject?.architext || {
       genres: [{ id: "genre-default", name: "", color: randomHighlightColor() }],
       selectedLengthCategory: "short-story",
       poeticForm: "",
@@ -36,13 +42,13 @@
         { id: "epic", type: "Epic", words: 120000 }
       ]
     });
-    const [annotations, setAnnotations] = React.useState([]);
+    const [annotations, setAnnotations] = React.useState(initialProject?.annotations ?? []);
     const [selection, setSelection] = React.useState(null);
     const [hoverContext, setHoverContext] = React.useState(null);
     const [menuMode, setMenuMode] = React.useState("hidden");
     const [menuPosition, setMenuPosition] = React.useState(null);
     const [tooltipPosition, setTooltipPosition] = React.useState(null);
-    const [annotationRecords, setAnnotationRecords] = React.useState([]);
+    const [annotationRecords, setAnnotationRecords] = React.useState(initialProject?.annotationRecords ?? []);
     const nextId = React.useRef(1);
 
     function addNarrativePart() {
@@ -190,7 +196,7 @@
     }
 
     function projectData() {
-      return { text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords };
+      return { text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, transtextOpen, activeSidebarTab };
     }
 
     function restoreProject(data) {
@@ -205,11 +211,26 @@
       setParatext(data.paratext);
       setArchitext(data.architext);
       setAnnotationRecords(data.annotationRecords);
+      if (typeof data.transtextOpen === "boolean") setTranstextOpen(data.transtextOpen);
+      if (data.activeSidebarTab) setActiveSidebarTab(data.activeSidebarTab);
       nextId.current = Date.now();
       setSelection(null);
       setHoverContext(null);
       setMenuMode("hidden");
     }
+
+    React.useEffect(() => {
+      try {
+        localStorage.setItem("piddock-project", JSON.stringify({
+          format: "piddock",
+          version: 1,
+          savedAt: new Date().toISOString(),
+          data: projectData()
+        }));
+      } catch (error) {
+        console.warn("Unable to save the Piddock project locally.", error);
+      }
+    }, [text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, transtextOpen, activeSidebarTab]);
 
     const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
     const annotationStyles = [
@@ -304,7 +325,7 @@
         onAddNarrativePart: addNarrativePart,
       }),
       h(TranstextTooltip, {
-        position: menuPosition,
+        position: tooltipPosition,
         visible: menuMode === "tooltip" && !!hoverContext,
         onClick: () => setMenuMode("full")
       }),
