@@ -357,6 +357,7 @@ body {
 .transtext-menu-empty { margin: 0; font-size: 12px; line-height: 1.6; }
 
 @media (max-width: 700px) {
+  .project-actions { z-index: 19; }
   .workspace { padding: 76px 24px 32px; }
   .transtext-sidebar {
     width: 100vw;
