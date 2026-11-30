@@ -211,12 +211,7 @@
 
     function handlePointerMove(event) {
       const editor = editorRef.current;
-      if (!editor) return;
-      if (editor.selectionStart !== editor.selectionEnd) {
-        onHoverContext(null, null);
-        return;
-      }
-      onSelectionChange(null);
+      if (!editor || editor.selectionStart !== editor.selectionEnd) return;
 
       const annotation = annotations.find((item) => {
         const style = styleById.get(item.id) || item.style;
@@ -272,7 +267,6 @@
           syncScroll();
         },
         onMouseUp: () => { if (!touchActive.current) readSelection(); },
-        onSelect: readSelection,
         onKeyUp: event => { if (event.key !== "Escape") readSelection(); },
         onMouseMove: handlePointerMove,
         onMouseLeave: event => {
@@ -302,7 +296,8 @@
         style: {
           transform: "translateY(" + (-editorScrollTop) + "px)",
           right: sidebarOpen && window.innerWidth > 700 ? "calc(50vw - 9vw)" : "0",
-          display: sidebarOpen && window.innerWidth <= 700 ? "none" : "flex"
+          display: sidebarOpen && window.innerWidth <= 700 ? "none" : "flex",
+          color: "#000000"
         }
       }, syllableCounts.map((count, index) => h("span", {
         className: "syllable-line-count",
