@@ -49,6 +49,7 @@
     const [menuPosition, setMenuPosition] = React.useState(null);
     const [tooltipPosition, setTooltipPosition] = React.useState(null);
     const [annotationRecords, setAnnotationRecords] = React.useState(initialProject?.annotationRecords ?? []);
+    const [, setHistoryVersion] = React.useState(0);
     const nextId = React.useRef(1);
     const history = React.useRef(null);
     const pendingHistorySnapshot = React.useRef(null);
@@ -271,6 +272,7 @@
       const snapshot = source.pop();
       state.current = snapshot;
       pendingHistorySnapshot.current = snapshot;
+      setHistoryVersion(version => version + 1);
       restoreProject(JSON.parse(snapshot));
     }
 
@@ -285,6 +287,7 @@
         history.current.current = snapshot;
         history.current.future = [];
       }
+      setHistoryVersion(version => version + 1);
     }, [text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, transtextOpen, activeSidebarTab]);
 
     React.useEffect(() => {
