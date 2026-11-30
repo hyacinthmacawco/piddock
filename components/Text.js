@@ -31,10 +31,6 @@
       syncScroll();
     }, [value]);
 
-    React.useEffect(() => {
-      setAnnotations((current) => current.map((item) => ({ ...item, style: styleById.get(item.id) || item.style })));
-    }, [annotationStyles]);
-
     function syncScroll() {
       const editor = editorRef.current;
       const mirror = mirrorRef.current;
@@ -51,7 +47,7 @@
 
     function renderMirrorText() {
       const editorValue = value || "";
-      if (!editorValue) return h("span", { className: "text-editor-placeholder" }, "...");
+      if (!editorValue) return null;
       const boundaries = new Set([0, editorValue.length]);
       annotations.forEach((item) => {
         if (item.start < item.end) {
@@ -69,7 +65,7 @@
         const content = editorValue.slice(start, end);
         if (!matching) children.push(h("span", { key: start }, content));
         else {
-          const style = matching.style || styleById.get(matching.id) || {};
+          const style = styleById.get(matching.id) || matching.style || {};
           const active = isActive({ ...matching, type: style.type || matching.type });
           children.push(h("mark", {
             key: start,
@@ -219,8 +215,8 @@
       if (!editor || editor.selectionStart !== editor.selectionEnd) return;
       const offset = offsetAtPoint(event);
       const annotation = annotations.find((item) => item.start <= offset && offset < item.end &&
-        (item.style || styleById.get(item.id)) &&
-        isActive({ ...item, type: (item.style || styleById.get(item.id)).type || item.type }));
+        (styleById.get(item.id) || item.style) &&
+        isActive({ ...item, type: (styleById.get(item.id) || item.style).type || item.type }));
       if (!annotation) {
         onHoverContext(null, null);
         return;
