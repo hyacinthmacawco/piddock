@@ -109,7 +109,7 @@
       if (!target) {
         setHoverContext(null);
         setHighlightedTranstext(null);
-        if (!selection) setMenuMode("hidden");
+        setMenuMode("hidden");
         return;
       }
       const record = annotationRecords.find(item => item.id === target.annotationId);
@@ -198,6 +198,7 @@
       if (target && target.clear) target.clear();
       setSelection(null);
       setHoverContext(null);
+      setHighlightedTranstext(null);
       setMenuMode("hidden");
     }
 
@@ -250,6 +251,7 @@
       setAnnotationRecords([]);
       setSelection(null);
       setHoverContext(null);
+      setHighlightedTranstext(null);
       setMenuMode("hidden");
       nextId.current = 1;
     }
@@ -271,6 +273,7 @@
       nextId.current = Date.now();
       setSelection(null);
       setHoverContext(null);
+      setHighlightedTranstext(null);
       setMenuMode("hidden");
     }
 
