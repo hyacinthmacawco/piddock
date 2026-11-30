@@ -1260,3 +1260,22 @@ body {
 
 /* Start the sidebar below the fixed sidebar toggle button. */
 .transtext-sidebar { top: 60px; }
+
+
+/* Clear transtext action in the floating menu's category strip. */
+.transtext-menu-tabs { align-items: center; }
+.transtext-menu-clear {
+  display: grid;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  margin: 0 0 0 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #77756f;
+  cursor: pointer;
+}
+.transtext-menu-clear:hover { color: #111; }
+.transtext-menu-clear .icon { width: 15px; height: 15px; }
