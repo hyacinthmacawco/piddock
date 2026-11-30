@@ -92,7 +92,7 @@
     function handleSelection(nextSelection) {
       setSelection(nextSelection);
       setHoverContext(null);
-      setHighlightedTranstext(null);
+      setHighlightedTranstext([]);
       if (nextSelection) {
         const position = nextSelection.position || {
           x: window.innerWidth / 2,
@@ -108,18 +108,26 @@
     function handleHover(target, position) {
       if (!target) {
         setHoverContext(null);
-        setHighlightedTranstext(null);
+        setHighlightedTranstext([]);
         setMenuMode("hidden");
         return;
       }
-      const record = annotationRecords.find(item => item.id === target.annotationId);
-      const type = record ? record.type : target.annotationType;
-      const tab = type === "allusion" ? "Intertext"
-        : type === "fictionalization" ? "Hypertext"
-          : type && type.startsWith("paratext-") ? "Paratext"
-            : type === "genre" ? "Architext"
-              : type === "narrative" ? "Metatext" : null;
-      setHighlightedTranstext(record ? { ...record, tab, annotationId: target.annotationId } : null);
+      const ids = target.annotationIds || [target.annotationId];
+      const records = annotationRecords.filter(item => ids.includes(item.id));
+      const tabsByType = {
+        allusion: "Intertext",
+        fictionalization: "Hypertext",
+        "paratext-title": "Paratext",
+        "paratext-preface": "Paratext",
+        "paratext-review": "Paratext",
+        genre: "Architext",
+        narrative: "Metatext"
+      };
+      setHighlightedTranstext(records.map(record => ({
+        ...record,
+        tab: tabsByType[record.type] || null,
+        annotationId: record.id
+      })));
       setHoverContext(target);
       setSelection(null);
       if (position) {
@@ -198,7 +206,7 @@
       if (target && target.clear) target.clear();
       setSelection(null);
       setHoverContext(null);
-      setHighlightedTranstext(null);
+      setHighlightedTranstext([]);
       setMenuMode("hidden");
     }
 
@@ -251,7 +259,7 @@
       setAnnotationRecords([]);
       setSelection(null);
       setHoverContext(null);
-      setHighlightedTranstext(null);
+      setHighlightedTranstext([]);
       setMenuMode("hidden");
       nextId.current = 1;
     }
@@ -273,7 +281,7 @@
       nextId.current = Date.now();
       setSelection(null);
       setHoverContext(null);
-      setHighlightedTranstext(null);
+      setHighlightedTranstext([]);
       setMenuMode("hidden");
     }
 
@@ -289,10 +297,33 @@
       if (!source.length) return;
       destination.push(state.current);
       const snapshot = source.pop();
+      const previousData = JSON.parse(state.current);
+      const nextData = JSON.parse(snapshot);
+      const changedKeys = Object.keys(nextData).filter(key =>
+        JSON.stringify(previousData[key]) !== JSON.stringify(nextData[key])
+      );
+      const textChanged = previousData.text !== nextData.text;
+      const tabForKey = {
+        allusions: "Intertext",
+        allusionColor: "Intertext",
+        fictionalizations: "Hypertext",
+        highlights: "Hypertext",
+        paratext: "Paratext",
+        architext: "Architext",
+        narrativeParts: "Metatext",
+        narrativeHighlights: "Metatext"
+      };
+      const modifiedTab = changedKeys.map(key => tabForKey[key]).find(Boolean);
+      if (textChanged || !modifiedTab) {
+        setTranstextOpen(false);
+      } else {
+        setTranstextOpen(true);
+        setActiveSidebarTab(modifiedTab);
+      }
       state.current = snapshot;
       pendingHistorySnapshot.current = snapshot;
       setHistoryVersion(version => version + 1);
-      restoreProject(JSON.parse(snapshot));
+      restoreProject(nextData);
     }
 
     React.useEffect(() => {
