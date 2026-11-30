@@ -15,7 +15,8 @@ function applyAnnotation(type,entityId,color){const target=selection||hoverConte
 function applyFictionalization(id){const x=fictionalizations.find(a=>a.id===id);if(x)applyAnnotation("fictionalization",id,x.color);}
 function applyNarrativePart(id){const x=narrativeParts.find(a=>a.id===id);if(x)applyAnnotation("narrative",id,x.color);}
 function applyParatext(field){applyAnnotation("paratext-"+field,field,field==="title"?paratext.titleColor:paratext.prefaceColor);}
-function applyReview(id){const review=paratext.reviews.find(x=>x.id===id);if(review)applyAnnotation("paratext-review",id,review.color);}\nfunction updateAllusionColor(color){setAllusionColor(color);setAllusions(items=>items.map(item=>({...item,color})));}
+function applyReview(id){const review=paratext.reviews.find(x=>x.id===id);if(review)applyAnnotation("paratext-review",id,review.color);}
+function updateAllusionColor(color){setAllusionColor(color);setAllusions(items=>items.map(item=>({...item,color})));}
 function applyGenre(id){const x=architext.genres.find(a=>a.id===id);if(x)applyAnnotation("genre",id,x.color);}
 function clearContext(){const t=selection||hoverContext;if(t&&t.clear)t.clear();setSelection(null);setHoverContext(null);setMenuMode("hidden");}
 function updateAnnotatedText(values){setAllusions(a=>a.map(x=>values[x.id]!==undefined?{...x,selectedText:values[x.id]}:x));}
