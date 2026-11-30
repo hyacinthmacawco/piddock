@@ -10,7 +10,7 @@
       if (p.sidebarActiveTab) setTab(p.sidebarActiveTab);
       was.current = visible;
     }, [p.mode, p.sidebarActiveTab]);
-    if (!target || !p.position || p.mode === "hidden") return null;
+    if (!target || !p.position || p.mode !== "full") return null;
     const tabs = ["Intertext", "Hypertext", "Paratext", "Architext", "Metatext"];
     const hasTarget = !!(p.selection || p.hoverContext);
     let panel;
