@@ -39,4 +39,5 @@ const root=ReactDOM.createRoot(rootElement);
 root.render(h(App));
 const renderIcons=()=>{if(window.lucide)window.lucide.createIcons({attrs:{"stroke-width":1.6}});};
 new MutationObserver(renderIcons).observe(rootElement,{childList:true,subtree:true});
-renderIcons();})();
+renderIcons();
+window.addEventListener("load",renderIcons,{once:true});})();
