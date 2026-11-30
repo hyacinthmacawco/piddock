@@ -17,10 +17,11 @@
     function updateWordCount(id, rawValue) {
       const index = counts.findIndex(item => item.id === id);
       if (index < 0) return;
-      const previous = index > 0 ? Number(counts[index - 1].words) || 0 : 0;
-      const next = index < counts.length - 1 ? Number(counts[index + 1].words) || Infinity : Infinity;
-      let value = Math.max(0, Number(rawValue) || 0);
-      value = Math.max(previous, Math.min(next, value));
+      if (rawValue === "") return;
+      const previous = index > 0 ? Number(counts[index - 1].words) : -1;
+      const next = index < counts.length - 1 ? Number(counts[index + 1].words) : Infinity;
+      const value = Number(rawValue);
+      if (!Number.isFinite(value) || value < 0 || value <= previous || value >= next) return;
       change({ ...v, wordCounts: counts.map(item => item.id === id ? { ...item, words: value } : item) });
     }
 
@@ -34,7 +35,7 @@
       )
     ));
 
-    const wordCountPoints = counts.map(x => h("div", { className: "word-count-point", key: x.id, style: { left: "calc(8% + " + scalePosition(x.words) * 0.84 + "%)" } },
+    const wordCountPoints = counts.map((x, index) => h("div", { className: "word-count-point", key: x.id, style: { left: "calc(8% + " + (counts.length <= 1 ? 0 : index / (counts.length - 1) * 84) + "%)" } },
       h("span", { className: "word-count-type" }, x.type),
       h("span", { className: "word-count-dot" }),
       h("label", { className: "word-count-value" },
