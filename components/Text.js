@@ -1,7 +1,7 @@
 (function () {
   const h = React.createElement;
 
-  function Text({ value, onChange, highlights, fictionalizations, onSelectionChange, onHoverContext, onEditorPosition }) {
+  function Text({ value, onChange, highlights, fictionalizations, onSelectionChange, onHoverContext }) {
     const editorRef = React.useRef(null);
     const overlayRef = React.useRef(null);
 
@@ -26,8 +26,12 @@
       mirror.appendChild(marker);
       document.body.appendChild(mirror);
       const rect = marker.getBoundingClientRect();
+      const mirrorRect = mirror.getBoundingClientRect();
       const editorRect = editor.getBoundingClientRect();
-      const point = { x: editorRect.left + rect.left - mirror.getBoundingClientRect().left, y: editorRect.top + rect.bottom - mirror.getBoundingClientRect().top - editor.scrollTop };
+      const point = {
+        x: editorRect.left + rect.left - mirrorRect.left,
+        y: editorRect.top + rect.bottom - mirrorRect.top - editor.scrollTop
+      };
       mirror.remove();
       return point;
     }
@@ -59,11 +63,9 @@
       const end = editor.selectionEnd;
       if (start !== end) {
         onSelectionChange({ start, end, position: caretPoint(end) });
-        requestAnimationFrame(() => editor.blur());
       } else {
         onSelectionChange(null);
-        const point = caretPoint(start);
-        onHoverContext(start, point);
+        onHoverContext(start, caretPoint(start));
       }
     }
 
@@ -99,7 +101,7 @@
         key: "mark-" + item.id,
         "data-start": item.start,
         style: { backgroundColor: fictionalization.color },
-        title: fictionalization.fictionalization + " → " + fictionalization.fictionalized + (fictionalization.context ? "\n" + fictionalization.context : "")
+        title: fictionalization.fictionalization + " → " + fictionalization.fictionalized
       }, value.slice(item.start, item.end)));
       cursor = item.end;
     });
