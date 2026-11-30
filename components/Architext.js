@@ -10,10 +10,10 @@
     const change = props.onChange || props.onArchitextChange || (() => {});
     const genres = Array.isArray(value.genres) ? value.genres : [];
     const counts = value.wordCounts || [];
+    const wordCount = Number(props.wordCount) || 0;
     const selectedCategory = value.selectedLengthCategory || (counts[0] && counts[0].id);
     const selectedCount = counts.find(item => item.id === selectedCategory);
     const percentage = selectedCount && Number(selectedCount.words) > 0 ? Math.round((wordCount / Number(selectedCount.words)) * 100) + "%" : "—";
-    const wordCount = Number(props.wordCount) || 0;
 
     function randomColor() {
       const channel = () => Math.floor(75 + Math.random() * 170)
@@ -49,32 +49,6 @@
       });
     }
 
-    function updateWordCount(id, rawValue) {
-      const index = counts.findIndex(item => item.id === id);
-      if (index < 0 || rawValue === "") return;
-
-      const previous = index > 0 ? Number(counts[index - 1].words) : -1;
-      const next = index < counts.length - 1
-        ? Number(counts[index + 1].words)
-        : Infinity;
-      const nextValue = Number(rawValue);
-
-      if (
-        !Number.isFinite(nextValue) ||
-        nextValue < 0 ||
-        nextValue <= previous ||
-        nextValue >= next
-      ) {
-        return;
-      }
-
-      change({
-        ...value,
-        wordCounts: counts.map(item =>
-          item.id === id ? { ...item, words: nextValue } : item
-        )
-      });
-    }
 
     const genreItems = genres.map(genre =>
       h(
@@ -109,23 +83,17 @@
 
     const wordCountPoints = counts.map(item =>
       h(
-        "div",
+        "label",
         { className: "word-count-category", key: item.id },
-        h("input", { type: "radio", name: "length-category", checked: selectedCategory === item.id, onChange: () => change({ ...value, selectedLengthCategory: item.id }), "aria-label": "Use " + item.type + " as length category" }),
+        h("input", {
+          type: "radio",
+          name: "length-category",
+          checked: selectedCategory === item.id,
+          onChange: () => change({ ...value, selectedLengthCategory: item.id }),
+          "aria-label": "Use " + item.type + " as length category"
+        }),
         h("span", { className: "word-count-type" }, item.type),
-        h(
-          "label",
-          { className: "word-count-value" },
-          h("input", {
-            type: "number",
-            min: "0",
-            step: "1",
-            value: item.words,
-            onChange: event => updateWordCount(item.id, event.target.value),
-            "aria-label": item.type + " average word count"
-          }),
-          h("span", null, "words")
-        )
+        h("span", { className: "word-count-value" }, Number(item.words).toLocaleString() + " words")
       )
     );
 
