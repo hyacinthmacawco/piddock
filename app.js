@@ -10,6 +10,7 @@
     const [allusions, setAllusions] = React.useState([]);
     const [allusionColor, setAllusionColor] = React.useState("#d9e8ff");
     const [narrativeParts, setNarrativeParts] = React.useState([]);
+    const [narrativeHighlights, setNarrativeHighlights] = React.useState([]);
     const [paratext, setParatext] = React.useState({ title: "", preface: "", reviews: [] });
     const [architext, setArchitext] = React.useState({
       genres: "",
@@ -29,6 +30,14 @@
     const [menuMode, setMenuMode] = React.useState("hidden");
     const [menuPosition, setMenuPosition] = React.useState(null);
     const nextId = React.useRef(1);
+
+    function addNarrativePart() {
+      setNarrativeParts((items) => items.concat({
+        id: "narrative-part-" + nextId.current++,
+        description: "",
+        color: "#d9ead3"
+      }));
+    }
 
     function addFictionalization() {
       const id = "fictionalization-" + nextId.current++;
@@ -84,7 +93,9 @@
       if (!selection || !selection.apply) return;
       const part = narrativeParts.find((item) => item.id === id);
       if (!part) return;
-      selection.apply({ id: "narrative-" + nextId.current++, type: "narrative", color: part.color, partId: id });
+      const annotationId = "narrative-" + nextId.current++;
+      selection.apply({ id: annotationId, type: "narrative", color: part.color, partId: id });
+      setNarrativeHighlights((items) => items.concat({ id: annotationId, partId: id }));
       setSelection(null);
       setHoverContext(null);
       setMenuMode("hidden");
@@ -109,7 +120,10 @@
         const fictionalization = fictionalizations.find((entry) => entry.id === item.fictionalizationId);
         return { id: item.id, type: "fictionalization", color: fictionalization ? fictionalization.color : "#fff2a8" };
       }),
-      ...narrativeParts.map((item) => ({ id: item.id, type: "narrative", color: item.color }))
+      ...narrativeHighlights.map((highlight) => {
+        const part = narrativeParts.find((item) => item.id === highlight.partId);
+        return { id: highlight.id, type: "narrative", color: part ? part.color : "transparent" };
+      })
     ];
 
     return h(React.Fragment, null,
@@ -133,7 +147,7 @@
         allusions, onAllusionsChange: setAllusions, allusionColor, onAllusionColorChange: setAllusionColor,
         paratext, onParatextChange: setParatext,
         architext, onArchitextChange: setArchitext,
-        narrativeParts, onNarrativePartsChange: setNarrativeParts,
+        narrativeParts, onNarrativePartsChange: setNarrativeParts, onAddNarrativePart: addNarrativePart,
         wordCount, targetWordCount, onTargetWordCountChange: setTargetWordCount
       }),
       h(ContextMenu, {
