@@ -1164,3 +1164,16 @@ body {
 
 /* Lightweight inline SVG icons */
 .icon { display: block; width: 1em; height: 1em; flex: 0 0 auto; }
+
+
+.project-actions { position: fixed; z-index: 31; top: 20px; left: 22px; display: flex; align-items: center; gap: 12px; }
+.project-action, .transtext-tooltip { display: grid; width: 36px; height: 36px; place-items: center; padding: 0; border: 0; border-radius: 0; background: #fff; color: #77756f; cursor: pointer; }
+.project-action:hover, .project-action:focus-visible, .transtext-tooltip:hover, .transtext-tooltip:focus-visible { color: #222; }
+.project-action:focus-visible, .transtext-tooltip:focus-visible { outline: 1px solid #aaa7a0; outline-offset: 3px; }
+.project-action .icon, .transtext-tooltip .icon { width: 20px; height: 20px; }
+.transtext-tooltip { position: fixed; z-index: 39; width: 28px; height: 28px; border: 1px solid #777; }
+.epitext-heading { margin: 0 0 16px; font: 400 22px/1.25 "Gloock", Georgia, serif; }
+.word-count-category { display: flex; align-items: center; gap: 10px; }
+.word-count-category input[type="radio"] { margin: 0 3px 0 0; }
+.length-word-count { display: flex; align-items: baseline; gap: 6px; margin: 0 0 12px; }
+.word-count-percentage { margin-left: auto; color: #77756f; }
