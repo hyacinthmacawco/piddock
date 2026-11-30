@@ -1256,3 +1256,7 @@ body {
 /* Keep the sidebar beneath its toggle and remove tab-strip padding. */
 .transtext-sidebar { z-index: 29; }
 .transtext-tabs { padding: 0 !important; }
+
+
+/* Start the sidebar below the fixed sidebar toggle button. */
+.transtext-sidebar { top: 60px; }
