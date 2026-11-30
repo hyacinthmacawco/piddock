@@ -231,9 +231,7 @@
 
       const annotation = matchingAnnotations[0];
       const target = makeTarget(annotation.start, annotation.end, annotation.id);
-      target.annotationIds = matchingAnnotations
-        .filter(item => item.start === annotation.start && item.end === annotation.end)
-        .map(item => item.id);
+      target.annotationIds = matchingAnnotations.map(item => item.id);
       const mobile = event.pointerType === "touch" || window.matchMedia("(max-width: 700px)").matches;
       onHoverContext(target, {
         x: Math.max(8, Math.min(event.clientX, window.innerWidth - 36)),
