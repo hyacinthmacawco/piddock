@@ -1203,3 +1203,17 @@ body {
   margin-left: auto;
   font-size: 11px;
 }
+
+
+/* Final sidebar tab alignment: position tabs level with the toggle button. */
+.transtext-sidebar { padding-top: 0 !important; }
+.transtext-tabs {
+  margin-top: 18px !important;
+  padding-top: 0 !important;
+  padding-bottom: 10px !important;
+  align-items: center;
+}
+@media (max-width:700px) {
+  .transtext-sidebar { padding-top: 0 !important; }
+  .transtext-tabs { margin-top: 18px !important; padding-top: 0 !important; padding-bottom: 10px !important; }
+}
