@@ -2,7 +2,7 @@
   const h = React.createElement;
   function Hypertext({ fictionalizations, onFictionalizationsChange, onAddFictionalization, wordCount, targetWordCount, onTargetWordCountChange }) {
     const target = Math.max(0, Number(targetWordCount) || 0);
-    const percentage = target ? Math.round((wordCount / target) * 100) : 0;
+    const percentage = target ? Math.round((wordCount / target) * 100) + "%" : "—";
     return h("section", { className: "transtext-tab-panel hypertext-panel", "aria-label": "Hypertext" },
       h(Fictionalizations, { items: fictionalizations, onChange: onFictionalizationsChange, onAdd: onAddFictionalization }),
       h("section", { className: "hypertext-word-count" },
@@ -10,7 +10,7 @@
         h("div", { className: "word-count-summary" },
           h("strong", null, wordCount.toLocaleString()),
           h("span", null, "words"),
-          h("span", { className: "word-count-percentage" }, percentage + "%")
+          h("span", { className: "word-count-percentage" }, percentage)
         ),
         h("label", { className: "word-count-target" },
           h("span", null, "Target word count"),
