@@ -132,13 +132,7 @@
       if (!editor || !selection || !selection.rangeCount) return;
       const range = selection.getRangeAt(0);
       if (!editor.contains(range.commonAncestorContainer)) return;
-      range.deleteContents();
-      const newline = document.createTextNode("\n");
-      range.insertNode(newline);
-      range.setStartAfter(newline);
-      range.collapse(true);
-      selection.removeAllRanges();
-      selection.addRange(range);
+      document.execCommand("insertText", false, "\n");
       handleInput();
     }
 
