@@ -179,7 +179,7 @@
       ));
     }
 
-    const wordCount = text.trim() ? text.trim().split(/\\s+/).length : 0;
+    const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
     const annotationStyles = [
       ...allusions.map(item => ({
         id: item.id,

@@ -1,61 +1,178 @@
 (function () {
   const h = React.createElement;
-  function Architext(p) {
-    const v = p.value || p.architext || { genres: [], poeticForm: "", wordCounts: [] };
-    const change = p.onChange || p.onArchitextChange || (() => {});
-    const genres = Array.isArray(v.genres) ? v.genres : [];
-    const counts = v.wordCounts || [];
-    const wordCount = Number(p.wordCount) || 0;
 
-    function randomColor() { const channel = () => Math.floor(75 + Math.random() * 170).toString(16).padStart(2, "0"); return "#" + channel() + channel() + channel(); }
-    function updateGenre(id, changes) { change({ ...v, genres: genres.map(g => g.id === id ? { ...g, ...changes } : g) }); }
-    function addGenre() { change({ ...v, genres: genres.concat({ id: "genre-" + Date.now() + "-" + genres.length, name: "", color: randomColor() }) }); }
-    function deleteGenre(id) { change({ ...v, genres: genres.filter(g => g.id !== id) }); }
-    function updateWordCount(id, rawValue) {
-      const index = counts.findIndex(item => item.id === id);
-      if (index < 0) return;
-      if (rawValue === "") return;
-      const previous = index > 0 ? Number(counts[index - 1].words) : -1;
-      const next = index < counts.length - 1 ? Number(counts[index + 1].words) : Infinity;
-      const value = Number(rawValue);
-      if (!Number.isFinite(value) || value < 0 || value <= previous || value >= next) return;
-      change({ ...v, wordCounts: counts.map(item => item.id === id ? { ...item, words: value } : item) });
+  function Architext(props) {
+    const value = props.value || props.architext || {
+      genres: [],
+      poeticForm: "",
+      wordCounts: []
+    };
+    const change = props.onChange || props.onArchitextChange || (() => {});
+    const genres = Array.isArray(value.genres) ? value.genres : [];
+    const counts = value.wordCounts || [];
+    const wordCount = Number(props.wordCount) || 0;
+
+    function randomColor() {
+      const channel = () => Math.floor(75 + Math.random() * 170)
+        .toString(16)
+        .padStart(2, "0");
+      return "#" + channel() + channel() + channel();
     }
 
-    const genreItems = genres.map(g => h("div", { className: "genre-item", key: g.id },
-      h("input", { type: "color", value: g.color || "#d9e8ff", onChange: e => updateGenre(g.id, { color: e.target.value }), "aria-label": "Genre highlight colour" }),
-      h("input", { type: "text", value: g.name, placeholder: "Genre", onChange: e => updateGenre(g.id, { name: e.target.value }), "aria-label": "Genre" }),
-      h("button", { type: "button", className: "delete-genre", onClick: () => deleteGenre(g.id), "aria-label": "Delete genre", title: "Delete genre" },
-        h(Icon, { name: "trash-2" })
-      )
-    ));
+    function updateGenre(id, changes) {
+      change({
+        ...value,
+        genres: genres.map(genre =>
+          genre.id === id ? { ...genre, ...changes } : genre
+        )
+      });
+    }
 
-    const wordCountPoints = counts.map((x) => h("div", { className: "word-count-category", key: x.id },
-      h("span", { className: "word-count-type" }, x.type),
-      h("label", { className: "word-count-value" },
-        h("input", { type: "number", min: "0", step: "1", value: x.words, onChange: e => updateWordCount(x.id, e.target.value), "aria-label": x.type + " average word count" }),
-        h("span", null, "words")
-      )
-    ));
+    function addGenre() {
+      change({
+        ...value,
+        genres: genres.concat({
+          id: "genre-" + Date.now() + "-" + genres.length,
+          name: "",
+          color: randomColor()
+        })
+      });
+    }
 
-    return h("section", { className: "transtext-tab-panel architext-panel", "aria-label": "Architext" },
-      h("section", { className: "architext-genres" },
-        h("div", { className: "architext-section-heading" },
+    function deleteGenre(id) {
+      change({
+        ...value,
+        genres: genres.filter(genre => genre.id !== id)
+      });
+    }
+
+    function updateWordCount(id, rawValue) {
+      const index = counts.findIndex(item => item.id === id);
+      if (index < 0 || rawValue === "") return;
+
+      const previous = index > 0 ? Number(counts[index - 1].words) : -1;
+      const next = index < counts.length - 1
+        ? Number(counts[index + 1].words)
+        : Infinity;
+      const nextValue = Number(rawValue);
+
+      if (
+        !Number.isFinite(nextValue) ||
+        nextValue < 0 ||
+        nextValue <= previous ||
+        nextValue >= next
+      ) {
+        return;
+      }
+
+      change({
+        ...value,
+        wordCounts: counts.map(item =>
+          item.id === id ? { ...item, words: nextValue } : item
+        )
+      });
+    }
+
+    const genreItems = genres.map(genre =>
+      h(
+        "div",
+        { className: "genre-item", key: genre.id },
+        h("input", {
+          type: "color",
+          value: genre.color || "#d9e8ff",
+          onChange: event => updateGenre(genre.id, { color: event.target.value }),
+          "aria-label": "Genre highlight colour"
+        }),
+        h("input", {
+          type: "text",
+          value: genre.name,
+          placeholder: "Genre",
+          onChange: event => updateGenre(genre.id, { name: event.target.value }),
+          "aria-label": "Genre"
+        }),
+        h(
+          "button",
+          {
+            type: "button",
+            className: "delete-genre",
+            onClick: () => deleteGenre(genre.id),
+            "aria-label": "Delete genre",
+            title: "Delete genre"
+          },
+          h(Icon, { name: "trash-2" })
+        )
+      )
+    );
+
+    const wordCountPoints = counts.map(item =>
+      h(
+        "div",
+        { className: "word-count-category", key: item.id },
+        h("span", { className: "word-count-type" }, item.type),
+        h(
+          "label",
+          { className: "word-count-value" },
+          h("input", {
+            type: "number",
+            min: "0",
+            step: "1",
+            value: item.words,
+            onChange: event => updateWordCount(item.id, event.target.value),
+            "aria-label": item.type + " average word count"
+          }),
+          h("span", null, "words")
+        )
+      )
+    );
+
+    return h(
+      "section",
+      {
+        className: "transtext-tab-panel architext-panel",
+        "aria-label": "Architext"
+      },
+      h(
+        "section",
+        { className: "architext-genres" },
+        h(
+          "div",
+          { className: "architext-section-heading" },
           h("h2", null, "Genres"),
-          h("button", { type: "button", className: "add-genre", onClick: addGenre, "aria-label": "Add genre" }, h(Icon, { name: "plus" }))
+          h(
+            "button",
+            {
+              type: "button",
+              className: "add-genre",
+              onClick: addGenre,
+              "aria-label": "Add genre"
+            },
+            h(Icon, { name: "plus" })
+          )
         ),
         genreItems
       ),
-      h("section", { className: "architext-form-section" },
+      h(
+        "section",
+        { className: "architext-form-section" },
         h("h2", null, "Form"),
-        h("input", { className: "architext-poetic-form-input", type: "text", value: v.poeticForm || "", placeholder: "Poetic Form", onChange: e => change({ ...v, poeticForm: e.target.value }), "aria-label": "Poetic Form" })
+        h("input", {
+          className: "architext-poetic-form-input",
+          type: "text",
+          value: value.poeticForm || "",
+          placeholder: "Poetic Form",
+          onChange: event => change({ ...value, poeticForm: event.target.value }),
+          "aria-label": "Poetic Form"
+        })
       ),
-      h("section", { className: "architext-word-count" },
+      h(
+        "section",
+        { className: "architext-word-count" },
         h("h2", null, "Length Category"),
         h("div", { className: "length-word-count" }, wordCount.toLocaleString()),
         h("div", { className: "word-count-categories" }, wordCountPoints)
       )
     );
   }
+
   window.Architext = Architext;
 })();
