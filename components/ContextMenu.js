@@ -3,6 +3,7 @@
   function ContextMenu(props) {
     const target = props.selection || props.hoverContext;
     const [activeTab, setActiveTab] = React.useState("Intertext");
+    React.useEffect(() => { if (props.selection) setActiveTab("Intertext"); }, [props.selection && props.selection.start, props.selection && props.selection.end]);
     if (!target || !props.position || props.mode === "hidden") return null;
     if (props.mode === "compact") {
       return h("button", {
