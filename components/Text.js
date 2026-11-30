@@ -217,8 +217,7 @@
         const style = styleById.get(item.id) || item.style;
         if (!style || !isActive({ ...item, type: style.type || item.type })) return false;
         const range = rangeForOffsets(item.start, item.end);
-        if (!range) return false;
-        return Array.from(range.getClientRects()).some((rect) =>
+        return range && Array.from(range.getClientRects()).some((rect) =>
           event.clientX >= rect.left && event.clientX <= rect.right &&
           event.clientY >= rect.top && event.clientY <= rect.bottom
         );
@@ -229,9 +228,10 @@
         return;
       }
 
-      const target = makeTarget(annotation.start, annotation.end, annotation.id);
-      const rect = positionForOffsets(annotation.start, annotation.end);
-      onHoverContext(target, rect ? { x: rect.x, y: rect.y } : null);
+      onHoverContext(makeTarget(annotation.start, annotation.end, annotation.id), {
+        x: Math.max(8, Math.min(event.clientX, window.innerWidth - 36)),
+        y: Math.max(8, Math.min(event.clientY + 12, window.innerHeight - 36))
+      });
     }
 
     const lines = value.split("\n");
