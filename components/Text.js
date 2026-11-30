@@ -151,7 +151,7 @@
           readAnnotationText();
         }
       };
-      onHoverContext(target, { x: event.clientX, y: rect.bottom });
+      onHoverContext(target, { x: event.clientX, y: event.clientY });
     }
 
     const lines = value.split("\n");
@@ -166,7 +166,7 @@
       h("div", {
         ref: editorRef,
         className: "text-editor",
-        contentEditable: true,
+        contentEditable: "plaintext-only",
         suppressContentEditableWarning: true,
         role: "textbox",
         "aria-label": "Write your fiction",
