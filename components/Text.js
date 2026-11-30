@@ -269,6 +269,11 @@
         onMouseUp: readSelection,
         onKeyUp: readSelection,
         onMouseMove: handlePointerMove,
+        onMouseLeave: event => {
+          const next = event.relatedTarget;
+          if (next && next.closest && next.closest(".transtext-tooltip")) return;
+          onHoverContext(null, null);
+        },
         onTouchStart: event => { const touch = event.touches[0]; if (touch) handlePointerMove({ clientX: touch.clientX, clientY: touch.clientY }); },
         onTouchMove: event => { const touch = event.touches[0]; if (touch) handlePointerMove({ clientX: touch.clientX, clientY: touch.clientY }); },
         spellCheck: true
