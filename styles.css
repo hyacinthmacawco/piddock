@@ -199,7 +199,8 @@ body {
 .add-fictionalization:focus-visible { color: #000; }
 
 .fictionalizations-list {
-  max-height: 60vh;
+  height: 40vh;
+  max-height: 40vh;
   overflow-y: auto;
   padding-right: 8px;
 }
@@ -362,9 +363,172 @@ body {
     margin-bottom: 25px;
   }
   .transtext-tab { font-size: 17px; }
-  .fictionalizations-list { max-height: 60vh; }
+  .fictionalizations-list { height: 40vh; max-height: 40vh; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .transtext-sidebar, .toggle-transtext, .transtext-tab { transition: none; }
 }
+
+/* Intertext: Allusions */
+.allusions-heading,
+.paratext-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 0 18px;
+}
+.allusions-heading h3,
+.paratext-section h3 {
+  margin: 0;
+  color: #292824;
+  font: 400 22px/1.25 "Gloock", Georgia, serif;
+}
+.allusions-color {
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.allusions-color::-webkit-color-swatch-wrapper { padding: 2px; }
+.allusions-color::-webkit-color-swatch { border: 0; border-radius: 50%; }
+.allusions-color::-moz-color-swatch { border: 0; border-radius: 50%; }
+.allusions-list {
+  height: 40vh;
+  max-height: 40vh;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+.allusion-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 0 13px;
+  margin: 0 0 13px;
+  border-bottom: 1px solid #e5e5e5;
+}
+.allusion-selected-text {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.allusion-arrow {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #77756f;
+}
+.allusion-reference {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 0;
+  padding: 5px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: 400 12px/1.5 "Libre Baskerville", Georgia, serif;
+  resize: none;
+  box-shadow: none;
+}
+.allusion-reference:focus { outline: 0; }
+
+/* Paratext and Architext fields */
+.paratext-panel { display: grid; gap: 30px; }
+.paratext-section h3 { margin-bottom: 14px; }
+.paratext-field,
+.architext-field {
+  display: grid;
+  gap: 7px;
+  margin: 0 0 16px;
+  color: #55534e;
+  font-size: 11px;
+}
+.paratext-field textarea,
+.architext-field textarea,
+.review-item textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: #282724;
+  font: 400 13px/1.6 "Libre Baskerville", Georgia, serif;
+  resize: vertical;
+  box-shadow: none;
+}
+.paratext-field textarea:focus,
+.architext-field textarea:focus,
+.review-item textarea:focus { outline: 0; }
+.paratext-section-heading { margin-bottom: 12px; }
+.add-review {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #555;
+  font: 300 25px/1 Arial, sans-serif;
+  cursor: pointer;
+}
+.add-review:hover { color: #000; }
+.review-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 0 0 12px;
+  margin: 0 0 12px;
+  border-bottom: 1px solid #e5e5e5;
+}
+.review-item textarea { flex: 1 1 auto; }
+.delete-review {
+  display: grid;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #77756f;
+  cursor: pointer;
+}
+.delete-review:hover { color: #111; }
+
+/* The floating Transtext menu mirrors the sidebar's category tabs. */
+.context-menu { width: min(380px, calc(100vw - 32px)); }
+.context-menu-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 13px;
+  margin: 0 0 14px;
+}
+.context-menu-tab {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #888783;
+  font: 400 14px/1.4 "Gloock", Georgia, serif;
+  cursor: pointer;
+}
+.context-menu-tab.is-active { color: #111; }
+.context-menu-tab:hover { color: #444; }
+.context-menu .paratext-panel { gap: 12px; }
+.context-menu .allusions-list,
+.context-menu .fictionalizations-list { height: auto; max-height: 24vh; }
+.context-menu .allusions-heading { margin-bottom: 10px; }
+.context-menu .allusions-heading h3,
+.context-menu .paratext-section h3 { font-size: 17px; }
+.context-menu .fictionalizations-heading h3 { font-size: 18px; }
