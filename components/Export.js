@@ -7,7 +7,7 @@
     function exportMarkdown() {
       const sections = [
         ["Text", data.text || ""],
-        ["Intertext", (data.allusions || []).map(item => [item.selectedText, item.hypotextName || item.reference, item.hypotextUrl, item.description].filter(Boolean).join("\\n")).filter(Boolean).join("\\n\\n")],
+        ["Intertext", (data.allusions || []).map(item => [item.selectedText, item.hypotextName || item.reference, item.hypotextUrl, item.description].filter(Boolean).join("\n")).filter(Boolean).join("\n\n")],
         ["Hypertext", lines(data.fictionalizations, ["fictionalization", "fictionalized", "description"])],
         ["Paratext", [data.paratext.title && "Title\n" + data.paratext.title, data.paratext.preface && "Preface\n" + data.paratext.preface, lines(data.paratext.reviews, ["title", "url", "text"])].filter(Boolean).join("\n\n")],
         ["Architext", ["Genres\n" + (data.architext.genres || []).map(item => item.name).filter(Boolean).join("\n"), data.architext.poeticForm && "Poetic Form\n" + data.architext.poeticForm, "Length Category\n" + (() => { const category = (data.architext.wordCounts || []).find(item => item.id === data.architext.selectedLengthCategory); return category ? category.type + " (" + Number(category.words).toLocaleString() + " words)" : ""; })()].filter(Boolean).join("\n\n")],
