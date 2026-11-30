@@ -137,7 +137,7 @@
           const wrapper = document.createElement("span");
           wrapper.dataset.annotationId = annotation.id;
           wrapper.dataset.annotationType = annotation.type;
-          wrapper.style.backgroundColor = annotation.type === activeType ? annotation.color : "transparent";
+          wrapper.style.backgroundColor = (activeType === "paratext" ? annotation.type.startsWith("paratext-") : annotation.type === activeType) ? annotation.color : "transparent";
           wrapper.appendChild(savedRange.extractContents());
           savedRange.insertNode(wrapper);
           onChange(editorText());
