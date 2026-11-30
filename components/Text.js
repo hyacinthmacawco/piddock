@@ -1,7 +1,7 @@
 (function () {
   const h = React.createElement;
 
-  function Text({ value, onChange, highlights, fictionalizations, onSelectionChange, onHoverContext }) {
+  function Text({ value, onChange, highlights, fictionalizations, allusions, allusionColor, onSelectionChange, onHoverContext }) {
     const editorRef = React.useRef(null);
     const overlayRef = React.useRef(null);
 
@@ -61,9 +61,8 @@
       if (!editor) return;
       const start = editor.selectionStart;
       const end = editor.selectionEnd;
-      if (start !== end) {
-        onSelectionChange({ start, end, position: caretPoint(end) });
-      } else {
+      if (start !== end) onSelectionChange({ start, end, position: caretPoint(end) });
+      else {
         onSelectionChange(null);
         onHoverContext(start, caretPoint(start));
       }
@@ -85,23 +84,27 @@
       overlayRef.current.scrollLeft = event.target.scrollLeft;
     }
 
-    const byId = new Map(fictionalizations.map((item) => [item.id, item]));
-    const ordered = highlights
-      .filter((item) => item.start >= 0 && item.end <= value.length && item.end > item.start && byId.has(item.fictionalizationId))
-      .slice()
-      .sort((a, b) => a.start - b.start);
+    const fictionalizationById = new Map(fictionalizations.map((item) => [item.id, item]));
+    const ranges = [];
+    highlights.forEach((item) => {
+      const entry = fictionalizationById.get(item.fictionalizationId);
+      if (entry) ranges.push({ ...item, color: entry.color, kind: "fictionalization", label: entry.fictionalization + " → " + entry.fictionalized });
+    });
+    allusions.forEach((item) => ranges.push({ ...item, color: allusionColor, kind: "allusion", label: "Allusion: " + item.reference }));
+    const ordered = ranges
+      .filter((item) => item.start >= 0 && item.end <= value.length && item.end > item.start)
+      .sort((a, b) => a.start - b.start || (a.kind === "allusion" ? -1 : 1));
 
     const pieces = [];
     let cursor = 0;
     ordered.forEach((item) => {
       if (item.start < cursor) return;
       if (item.start > cursor) pieces.push(h("span", { key: "plain-" + cursor }, value.slice(cursor, item.start)));
-      const fictionalization = byId.get(item.fictionalizationId);
       pieces.push(h("mark", {
-        key: "mark-" + item.id,
+        key: "mark-" + item.kind + "-" + item.id,
         "data-start": item.start,
-        style: { backgroundColor: fictionalization.color },
-        title: fictionalization.fictionalization + " → " + fictionalization.fictionalized
+        style: { backgroundColor: item.color },
+        title: item.label
       }, value.slice(item.start, item.end)));
       cursor = item.end;
     });
