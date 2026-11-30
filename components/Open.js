@@ -15,7 +15,8 @@
             !Array.isArray(data.annotations) || !Array.isArray(data.fictionalizations) ||
             !Array.isArray(data.highlights) || !Array.isArray(data.allusions) ||
             !Array.isArray(data.narrativeParts) || !Array.isArray(data.narrativeHighlights) ||
-            !Array.isArray(data.annotationRecords) || !data.paratext || !data.architext) {
+            !Array.isArray(data.annotationRecords) || !data.paratext || !Array.isArray(data.paratext.reviews) ||
+            !data.architext || !Array.isArray(data.architext.genres) || !Array.isArray(data.architext.wordCounts)) {
             throw new Error("This is not a valid Piddock project file.");
           }
           onOpen(data);
