@@ -128,7 +128,7 @@ body {
   display: flex;
   flex-direction: column;
   width: 50vw;
-  padding: 38px 30px 32px;
+  padding: 10px 30px 32px;
   background: #fff;
   border-left: 1px solid #111;
   transform: translateX(101%);
@@ -360,7 +360,7 @@ body {
   .workspace { padding: 76px 24px 32px; }
   .transtext-sidebar {
     width: 100vw;
-    padding: 72px 24px 32px;
+    padding: 10px 24px 32px;
   }
   .transtext-tabs {
     gap: 10px 15px;
@@ -924,18 +924,18 @@ body {
   font:400 12px/1.5 "Libre Baskerville",Georgia,serif;
 }
 .transtext-menu, .transtext-menu-compact { transform:none; }
-.transtext-sidebar { padding-top:18px; }
+.transtext-sidebar { padding-top:10px; }
 .transtext-tabs { margin:0 58px 25px 0; gap:10px 16px; }
 .transtext-tab { font-size:14px; }
 @media (max-width:700px) {
-  .transtext-sidebar { padding:18px 24px 32px; }
+  .transtext-sidebar { padding:10px 24px 32px; }
   .transtext-tabs { margin:0 58px 22px 0; gap:9px 13px; }
   .transtext-tab { font-size:13px; }
 }
 
 
 /* One-line horizontally scrollable category navigation */
-.transtext-sidebar { padding-top:18px; }
+.transtext-sidebar { padding-top:10px; }
 .transtext-tabs {
   flex:0 0 auto;
   flex-wrap:nowrap;
@@ -1097,7 +1097,7 @@ body {
 .delete-genre { color:#77756f; }
 .delete-genre:hover { color:#111; }
 @media (max-width:700px) {
-  .transtext-sidebar { padding:18px 24px 32px; }
+  .transtext-sidebar { padding:10px 24px 32px; }
   .transtext-tabs { padding-right:58px; margin-bottom:22px; gap:13px; }
   .transtext-tab { font-size:12px; }
   .toggle-transtext { top:18px; right:18px; }
