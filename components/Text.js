@@ -216,7 +216,7 @@
 
       const matchingAnnotations = annotations.filter((item) => {
         const style = styleById.get(item.id) || item.style;
-        if (!style || !isActive({ ...item, type: style.type || item.type })) return false;
+        if (!style) return false;
         const range = rangeForOffsets(item.start, item.end);
         return range && Array.from(range.getClientRects()).some((rect) =>
           event.clientX >= rect.left && event.clientX <= rect.right &&
