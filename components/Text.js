@@ -196,7 +196,7 @@
       : [];
 
     return h("div", { className: "text-editor-wrap" },
-      h("div", {
+      h("textarea", {
         ref: editorRef,
         className: "text-editor",
         contentEditable: "plaintext-only",
