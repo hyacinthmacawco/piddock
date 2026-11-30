@@ -14,16 +14,22 @@
       h("div", { className: "fictionalizations-list", "aria-label": "Fictionalizations list" },
         items.map((item, index) =>
           h("article", { className: "fictionalization-item", key: item.id },
-            h("h4", { className: "fictionalization-pair" },
+            h("div", { className: "fictionalization-pair" },
+              h("input", {
+                className: "fictionalization-color",
+                type: "color",
+                value: item.color,
+                "aria-label": "Highlight colour for " + (item.fictionalization || "fictionalization " + (index + 1)),
+                onChange: (event) => updateItem(item.id, { color: event.target.value })
+              }),
               h("textarea", { className: "fictionalization-name", value: item.fictionalization, placeholder: "Fictionalization", "aria-label": "Fictionalization " + (index + 1), rows: 1, onChange: (event) => updateItem(item.id, { fictionalization: event.target.value }) }),
-              h("span", { className: "fictionalization-arrow", "aria-hidden": "true" }, "→"),
+              h("span", { className: "fictionalization-arrow", "aria-hidden": "true" },
+                h("svg", { viewBox: "0 0 24 24", width: 18, height: 18, fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" },
+                  h("path", { d: "M4 12h15M13 6l6 6-6 6" })
+                )
+              ),
               h("textarea", { className: "fictionalized-name", value: item.fictionalized, placeholder: "Fictionalized", "aria-label": "Fictionalized " + (index + 1), rows: 1, onChange: (event) => updateItem(item.id, { fictionalized: event.target.value }) })
-            ),
-            h("label", { className: "fictionalization-color" },
-              h("span", null, "Highlight colour"),
-              h("input", { type: "color", value: item.color, "aria-label": "Highlight colour for " + (item.fictionalization || "fictionalization " + (index + 1)), onChange: (event) => updateItem(item.id, { color: event.target.value }) })
-            ),
-            h("textarea", { className: "fictionalization-context", value: item.context, placeholder: "Context about this fictionalization...", "aria-label": "Context about " + (item.fictionalization || "fictionalization " + (index + 1)), rows: 3, onChange: (event) => updateItem(item.id, { context: event.target.value }) })
+            )
           )
         )
       )
