@@ -21,7 +21,7 @@
 
     function editorText() {
       const editor = editorRef.current;
-      return editor ? editor.innerText.replace(/\r/g, "") : "";
+      return editor ? editor.textContent.replace(/\r\n?/g, "\n") : "";
     }
 
     function readAnnotationText() {
@@ -180,6 +180,7 @@
         onKeyUp: readSelection,
         onMouseMove: handleMouseMove,
         onMouseOver: handleMouseMove,
+        onMouseLeave: () => onHoverContext(null, null),
         spellCheck: true
       }),
       showSyllables && h("aside", { className: "syllable-gutter", "aria-label": "Syllable count per line", style: { transform: "translateY(" + (-editorScrollTop) + "px)" } },
