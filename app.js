@@ -1,4 +1,4 @@
-(function(){const h=React.createElement;function randomHighlightColor(){return "hsl("+Math.floor(Math.random()*360)+", 78%, 78%)";}function App(){
+(function(){const h=React.createElement;function randomHighlightColor(){const channel=()=>Math.floor(75+Math.random()*170).toString(16).padStart(2,"0");return "#"+channel()+channel()+channel();}function App(){
 const [text,setText]=React.useState(""),[transtextOpen,setTranstextOpen]=React.useState(false),[activeSidebarTab,setActiveSidebarTab]=React.useState("Intertext");
 const [fictionalizations,setFictionalizations]=React.useState([]),[highlights,setHighlights]=React.useState([]),[allusions,setAllusions]=React.useState([]),[allusionColor,setAllusionColor]=React.useState("#d9e8ff");
 const [narrativeParts,setNarrativeParts]=React.useState([]),[narrativeHighlights,setNarrativeHighlights]=React.useState([]);
@@ -14,7 +14,8 @@ function handleHover(t,p){if(selection||menuMode==="full")return;if(t&&p){setHov
 function applyAnnotation(type,entityId,color){const target=selection||hoverContext;if(!target||!target.apply)return;if(type==="allusion"){color=randomHighlightColor();setAllusionColor(color);}const id="annotation-"+nextId.current++;target.apply({id,type,color,entityId});setAnnotationRecords(a=>a.concat({id,type,entityId}));if(type==="allusion")setAllusions(a=>a.concat({id,selectedText:target.selectedText,reference:"",description:"",hypotextName:"",hypotextUrl:"",color}));if(type==="fictionalization")setHighlights(a=>a.concat({id,fictionalizationId:entityId}));if(type==="narrative")setNarrativeHighlights(a=>a.concat({id,partId:entityId}));setSelection(null);setHoverContext(null);setMenuMode("hidden");}
 function applyFictionalization(id){const x=fictionalizations.find(a=>a.id===id);if(x)applyAnnotation("fictionalization",id,x.color);}
 function applyNarrativePart(id){const x=narrativeParts.find(a=>a.id===id);if(x)applyAnnotation("narrative",id,x.color);}
-function applyParatext(field){applyAnnotation("paratext-"+field,field,field==="title"?paratext.titleColor:paratext.prefaceColor);}\nfunction applyReview(id){const review=paratext.reviews.find(x=>x.id===id);if(review)applyAnnotation("paratext-review",id,review.color);}\nfunction updateAllusionColor(color){setAllusionColor(color);setAllusions(items=>items.map(item=>({...item,color})));}
+function applyParatext(field){applyAnnotation("paratext-"+field,field,field==="title"?paratext.titleColor:paratext.prefaceColor);}
+function applyReview(id){const review=paratext.reviews.find(x=>x.id===id);if(review)applyAnnotation("paratext-review",id,review.color);}\nfunction updateAllusionColor(color){setAllusionColor(color);setAllusions(items=>items.map(item=>({...item,color})));}
 function applyGenre(id){const x=architext.genres.find(a=>a.id===id);if(x)applyAnnotation("genre",id,x.color);}
 function clearContext(){const t=selection||hoverContext;if(t&&t.clear)t.clear();setSelection(null);setHoverContext(null);setMenuMode("hidden");}
 function updateAnnotatedText(values){setAllusions(a=>a.map(x=>values[x.id]!==undefined?{...x,selectedText:values[x.id]}:x));}
