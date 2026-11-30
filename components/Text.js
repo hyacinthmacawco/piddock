@@ -107,7 +107,8 @@
 
     function handleMouseMove(event) {
       if (window.getSelection && !window.getSelection().isCollapsed) return;
-      const node = event.target.closest && event.target.closest("[data-annotation-id]");
+      const eventElement = event.target.nodeType === Node.ELEMENT_NODE ? event.target : event.target.parentElement;
+      const node = eventElement && eventElement.closest("[data-annotation-id]");
       if (!node || node.dataset.highlightActive !== "true") {
         onHoverContext(null, null);
         return;
