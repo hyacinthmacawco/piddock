@@ -1,11 +1,5 @@
-(function () {
-  const h = React.createElement;
-  function Paratext({ value, onChange }) {
-    function updateReviews(reviews) { onChange({ ...value, reviews }); }
-    return h("section", { className: "transtext-tab-panel paratext-panel", "aria-label": "Paratext" },
-      h(Peritext, { value, onChange }),
-      h(Epitext, { reviews: value.reviews, onChange: updateReviews })
-    );
-  }
-  window.Paratext = Paratext;
-})();
+(function(){const h=React.createElement;function Paratext(p){const v=p.value||p.paratext||{title:"",preface:"",reviews:[]},change=p.onChange||p.onParatextChange||(()=>{});function update(k,x){change({...v,[k]:x});}return h("section",{className:"transtext-tab-panel paratext-panel","aria-label":"Paratext"},
+h("section",{className:"paratext-section peritext"},h("h3",null,"Peritext"),
+h("label",{className:"paratext-field"},h("span",null,"Title"),h("div",{className:"paratext-highlight-row"},h("input",{type:"color",value:v.titleColor||"#fce5cd",onChange:e=>update("titleColor",e.target.value),"aria-label":"Title highlight colour"}),h("textarea",{value:v.title||"",rows:1,placeholder:"Title",onChange:e=>update("title",e.target.value)}))),
+h("label",{className:"paratext-field"},h("span",null,"Preface"),h("div",{className:"paratext-highlight-row"},h("input",{type:"color",value:v.prefaceColor||"#d9ead3",onChange:e=>update("prefaceColor",e.target.value),"aria-label":"Preface highlight colour"}),h("textarea",{value:v.preface||"",rows:4,placeholder:"Preface",onChange:e=>update("preface",e.target.value)})))),
+h(Epitext,{reviews:v.reviews||[],onChange:reviews=>change({...v,reviews})}));}window.Paratext=Paratext;})();
