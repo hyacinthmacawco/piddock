@@ -19,7 +19,7 @@
       return () => window.removeEventListener("syllable-counter-ready", ready);
     }, []);
 
-    function editorText() {
+    function textColorFor(background) {\n      const match = (background || "").match(/^#([0-9a-f]{6})$/i);\n      if (!match) return "#282724";\n      const hex = match[1];\n      const channels = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));\n      const luminance = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];\n      return luminance < 0.42 ? "#ffffff" : "#282724";\n    }\n\n    function editorText() {
       const editor = editorRef.current;
       return editor ? editor.textContent.replace(/\r\n?/g, "\n") : "";
     }
@@ -73,7 +73,7 @@
           const wrapper = document.createElement("span");
           wrapper.dataset.annotationId = annotation.id;
           wrapper.dataset.annotationType = annotation.type;
-          wrapper.style.backgroundColor = (activeType === "paratext" ? annotation.type.startsWith("paratext-") : annotation.type === activeType) ? annotation.color : "transparent";
+          const active = activeType === "paratext" ? annotation.type.startsWith("paratext-") : annotation.type === activeType;\n          wrapper.style.backgroundColor = active ? annotation.color : "transparent";\n          wrapper.style.color = active ? textColorFor(annotation.color) : "#282724";
           wrapper.appendChild(savedRange.extractContents());
           savedRange.insertNode(wrapper);
           const editor = editorRef.current;
@@ -113,7 +113,7 @@
       else onSelectionChange(null);
     }
 
-    function handleInput() {
+    function handleKeyDown(event) {\n      if (event.key !== "Enter") return;\n      event.preventDefault();\n      const editor = editorRef.current;\n      const selection = window.getSelection();\n      if (!editor || !selection || !selection.rangeCount) return;\n      const range = selection.getRangeAt(0);\n      if (!editor.contains(range.commonAncestorContainer)) return;\n      range.deleteContents();\n      const newline = document.createTextNode("\\n");\n      range.insertNode(newline);\n      range.setStartAfter(newline);\n      range.collapse(true);\n      selection.removeAllRanges();\n      selection.addRange(range);\n      handleInput();\n    }\n\n    function handleInput() {
       onChange(editorText());
       readAnnotationText();
       readSelection();
@@ -173,7 +173,7 @@
         "aria-multiline": "true",
         "data-placeholder": "...",
         style: { paddingRight: showSyllables ? "54px" : "0" },
-        onInput: handleInput,
+        onInput: handleInput,\n        onKeyDown: handleKeyDown,
         onScroll: (event) => setEditorScrollTop(event.currentTarget.scrollTop),
         onMouseUp: readSelection,
         onTouchEnd: readSelection,
