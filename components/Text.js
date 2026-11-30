@@ -150,6 +150,7 @@
       const selectedText = (editorRef.current?.value || "").slice(start, end);
       return {
         selectedText,
+        annotationId: annotationId || null,
         position: positionForOffsets(start, end),
         apply(annotation) {
           onAnnotationsChange((current) => current.concat({
