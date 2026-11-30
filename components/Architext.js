@@ -10,7 +10,7 @@
     const scalePosition = value => Math.max(0, Math.min(100, Math.log(Math.max(0, Number(value) || 0) + 1) / Math.log(maxWords + 1) * 100));
     const currentPosition = scalePosition(wordCount);
 
-    function randomColor() { return "hsl(" + Math.floor(Math.random() * 360) + ", 78%, 78%)"; }
+    function randomColor() { const channel = () => Math.floor(75 + Math.random() * 170).toString(16).padStart(2, "0"); return "#" + channel() + channel() + channel(); }
     function updateGenre(id, changes) { change({ ...v, genres: genres.map(g => g.id === id ? { ...g, ...changes } : g) }); }
     function addGenre() { change({ ...v, genres: genres.concat({ id: "genre-" + Date.now() + "-" + genres.length, name: "", color: randomColor() }) }); }
     function deleteGenre(id) { change({ ...v, genres: genres.filter(g => g.id !== id) }); }
