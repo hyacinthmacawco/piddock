@@ -29,7 +29,7 @@ const annotationStyles=[
 ...annotationRecords.filter(x=>x.type==="genre").map(x=>{const g=architext.genres.find(y=>y.id===x.entityId);return{id:x.id,type:"genre",color:g?g.color:"transparent"};})
 ];
 return h(React.Fragment,null,
-h("main",{className:"workspace"},h(Text,{value:text,onChange:setText,activeTab:activeSidebarTab,annotationStyles,onSelectionChange:handleSelection,onHoverContext:handleHover,onAnnotatedTextChange:updateAnnotatedText})),
+h("main",{className:"workspace"},h(Text,{value:text,onChange:setText,activeTab:activeSidebarTab,sidebarOpen:transtextOpen,annotationStyles,onSelectionChange:handleSelection,onHoverContext:handleHover,onAnnotatedTextChange:updateAnnotatedText})),
 h(ToggleTranstext,{isOpen:transtextOpen,onClick:()=>setTranstextOpen(x=>!x)}),
 h(Transtext,{isOpen:transtextOpen,activeTab:activeSidebarTab,onActiveTabChange:setActiveSidebarTab,fictionalizations,onFictionalizationsChange:setFictionalizations,onAddFictionalization:addFictionalization,allusions,onAllusionsChange:setAllusions,allusionColor,onAllusionColorChange:updateAllusionColor,paratext,onParatextChange:setParatext,architext,onArchitextChange:setArchitext,wordCount,narrativeParts,onNarrativePartsChange:setNarrativeParts,onAddNarrativePart:addNarrativePart,targetWordCount,onTargetWordCountChange:setTargetWordCount}),
 h(ContextMenu,{selection,hoverContext,mode:menuMode,position:menuPosition,fictionalizations,sidebarActiveTab:activeSidebarTab,paratext,architext,narrativeParts,onApplyParatext:applyParatext,onApplyReview:applyReview,onApplyGenre:applyGenre,onApplyNarrativePart:applyNarrativePart,onExpand:()=>setMenuMode("full"),onApply:applyFictionalization,onAddAllusion:()=>applyAnnotation("allusion",null,allusionColor),onClear:clearContext})
