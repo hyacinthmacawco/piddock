@@ -25,6 +25,7 @@
     });
     const [architext, setArchitext] = React.useState({
       genres: [{ id: "genre-default", name: "", color: randomHighlightColor() }],
+      selectedLengthCategory: "short-story",
       poeticForm: "",
       wordCounts: [
         { id: "flash-fiction", type: "Flash Fiction", words: 500 },
@@ -35,7 +36,7 @@
         { id: "epic", type: "Epic", words: 120000 }
       ]
     });
-    const [targetWordCount, setTargetWordCount] = React.useState("100");
+    const [annotations, setAnnotations] = React.useState([]);
     const [selection, setSelection] = React.useState(null);
     const [hoverContext, setHoverContext] = React.useState(null);
     const [menuMode, setMenuMode] = React.useState("hidden");
@@ -95,7 +96,7 @@
       setSelection(null);
       if (position) {
         setMenuPosition(placeMenu(position.x, position.y));
-        setMenuMode("compact");
+        setMenuMode("tooltip");
       } else {
         setMenuMode("hidden");
       }
@@ -179,6 +180,27 @@
       ));
     }
 
+    function projectData() {
+      return { text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords };
+    }
+
+    function restoreProject(data) {
+      setText(data.text);
+      setAnnotations(data.annotations);
+      setFictionalizations(data.fictionalizations);
+      setHighlights(data.highlights);
+      setAllusions(data.allusions);
+      setAllusionColor(data.allusionColor);
+      setNarrativeParts(data.narrativeParts);
+      setNarrativeHighlights(data.narrativeHighlights);
+      setParatext(data.paratext);
+      setArchitext(data.architext);
+      setAnnotationRecords(data.annotationRecords);
+      setSelection(null);
+      setHoverContext(null);
+      setMenuMode("hidden");
+    }
+
     const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
     const annotationStyles = [
       ...allusions.map(item => ({
@@ -228,6 +250,11 @@
     return h(
       React.Fragment,
       null,
+      h("div", { className: "project-actions", "aria-label": "Project files" },
+        h(Save, { data: projectData() }),
+        h(Open, { onOpen: restoreProject }),
+        h(Export, { data: projectData() })
+      ),
       h("main", { className: "workspace" },
         h(Text, {
           value: text,
@@ -237,6 +264,8 @@
           annotationStyles,
           onSelectionChange: handleSelection,
           onHoverContext: handleHover,
+          annotations,
+          onAnnotationsChange: setAnnotations,
           onAnnotatedTextChange: updateAnnotatedText
         })
       ),
@@ -263,8 +292,11 @@
         narrativeParts,
         onNarrativePartsChange: setNarrativeParts,
         onAddNarrativePart: addNarrativePart,
-        targetWordCount,
-        onTargetWordCountChange: setTargetWordCount
+      }),
+      h(TranstextTooltip, {
+        position: menuPosition,
+        visible: menuMode === "tooltip" && !!hoverContext,
+        onClick: () => setMenuMode("full")
       }),
       h(TranstextMenu, {
         selection,
