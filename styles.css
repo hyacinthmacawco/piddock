@@ -32,13 +32,9 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
-html,
-body,
-#root {
+html, body, #root {
   width: 100%;
   min-width: 320px;
   height: 100%;
@@ -57,32 +53,76 @@ body {
   padding: 72px 9vw 56px;
 }
 
-.text-editor {
-  display: block;
+.text-editor-wrap {
+  position: relative;
   width: 100%;
   height: 100%;
+  overflow: hidden;
+}
+
+.text-highlight-layer,
+.text-editor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   padding: 0;
-  resize: none;
   border: 0;
-  outline: 0;
-  background: transparent;
-  color: inherit;
   font: 400 16px/1.9 "Libre Baskerville", Georgia, serif;
-  caret-color: #77746e;
+  letter-spacing: normal;
+  text-align: left;
+  tab-size: 4;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.text-highlight-layer {
+  z-index: 0;
+  overflow: hidden;
+  color: #282724;
+  pointer-events: none;
+}
+
+.text-highlight-layer mark {
+  color: inherit;
+  border-radius: 0;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.text-editor {
+  z-index: 1;
+  display: block;
+  resize: none;
+  outline: 0;
+  overflow: auto;
+  background: transparent;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: #282724;
+  scrollbar-width: thin;
 }
 
 .text-editor::placeholder {
   color: #aaa7a0;
+  -webkit-text-fill-color: #aaa7a0;
   opacity: 1;
+}
+
+.text-editor::selection {
+  background: rgba(75, 110, 180, 0.28);
 }
 
 .context-sidebar {
   position: fixed;
   z-index: 20;
   inset: 0 0 0 auto;
-  width: min(390px, 38vw);
+  width: 50vw;
   padding: 82px 30px 32px;
-  background: #efeee9;
+  background: #fff;
+  border-left: 1px solid #111;
   transform: translateX(101%);
   transition: transform 240ms ease;
   visibility: hidden;
@@ -94,7 +134,7 @@ body {
   visibility: visible;
 }
 
-.context-sidebar h3 {
+.context-heading h3 {
   margin: 0;
   font: 400 25px/1.25 "Gloock", Georgia, serif;
   color: #292824;
@@ -119,29 +159,153 @@ body {
 }
 
 .toggle-context:hover,
-.toggle-context:focus-visible {
-  color: #4d4c48;
-}
+.toggle-context:focus-visible { color: #4d4c48; }
 
 .toggle-context:focus-visible {
   outline: 1px solid #aaa7a0;
   outline-offset: 3px;
 }
 
-@media (max-width: 700px) {
-  .workspace {
-    padding: 76px 24px 32px;
-  }
+.fictionalizations {
+  position: relative;
+  margin-top: 22px;
+}
 
+.fictionalizations-list {
+  height: 40vh;
+  min-height: 180px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.fictionalization-item {
+  padding: 0 0 20px;
+  margin: 0 0 18px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.fictionalization-pair {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font: 400 14px/1.4 "Libre Baskerville", Georgia, serif;
+}
+
+.fictionalization-pair textarea,
+.fictionalization-context {
+  min-width: 0;
+  padding: 5px 0;
+  border: 0;
+  border-bottom: 1px solid #bdbdbd;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: 400 13px/1.5 "Libre Baskerville", Georgia, serif;
+  resize: vertical;
+}
+
+.fictionalization-name,
+.fictionalized-name { flex: 1 1 0; width: 0; }
+
+.fictionalization-pair textarea:focus,
+.fictionalization-context:focus { border-bottom-color: #111; }
+
+.fictionalization-arrow {
+  flex: 0 0 auto;
+  font-size: 18px;
+}
+
+.fictionalization-color {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 10px;
+  font-size: 11px;
+}
+
+.fictionalization-color input {
+  width: 34px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.fictionalization-context {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+}
+
+.add-fictionalization {
+  position: absolute;
+  top: -47px;
+  right: 0;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #555;
+  font: 300 27px/1 Arial, sans-serif;
+  cursor: pointer;
+}
+
+.add-fictionalization:hover,
+.add-fictionalization:focus-visible { color: #000; }
+
+.context-menu {
+  position: fixed;
+  z-index: 40;
+  top: 68px;
+  right: 22px;
+  width: min(320px, calc(100vw - 32px));
+  max-height: 45vh;
+  overflow-y: auto;
+  padding: 16px;
+  border: 1px solid #222;
+  background: #fff;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.context-menu h4 {
+  margin: 0 0 12px;
+  font: 400 14px/1.4 "Libre Baskerville", Georgia, serif;
+}
+
+.context-menu-options {
+  display: grid;
+  gap: 10px;
+}
+
+.context-menu-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 12px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.context-menu-option input { margin: 2px 0 0; }
+.context-menu-empty { margin: 0; font-size: 12px; line-height: 1.6; }
+
+@media (max-width: 700px) {
+  .workspace { padding: 76px 24px 32px; }
   .context-sidebar {
     width: 100%;
     padding: 82px 24px 32px;
   }
+  .fictionalizations-list { height: 40vh; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .context-sidebar,
-  .toggle-context {
-    transition: none;
-  }
+  .context-sidebar, .toggle-context { transition: none; }
 }
