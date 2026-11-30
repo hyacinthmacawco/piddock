@@ -41,6 +41,7 @@
     const [hoverContext, setHoverContext] = React.useState(null);
     const [menuMode, setMenuMode] = React.useState("hidden");
     const [menuPosition, setMenuPosition] = React.useState(null);
+    const [tooltipPosition, setTooltipPosition] = React.useState(null);
     const [annotationRecords, setAnnotationRecords] = React.useState([]);
     const nextId = React.useRef(1);
 
@@ -71,6 +72,13 @@
       };
     }
 
+    function placeTooltip(x, y) {
+      return {
+        x: Math.max(8, Math.min(x + 10, window.innerWidth - 36)),
+        y: Math.max(8, Math.min(y + 10, window.innerHeight - 36))
+      };
+    }
+
     function handleSelection(nextSelection) {
       setSelection(nextSelection);
       setHoverContext(null);
@@ -96,6 +104,7 @@
       setSelection(null);
       if (position) {
         setMenuPosition(placeMenu(position.x, position.y));
+        setTooltipPosition(placeTooltip(position.x, position.y));
         setMenuMode("tooltip");
       } else {
         setMenuMode("hidden");
@@ -295,9 +304,13 @@
         onAddNarrativePart: addNarrativePart,
       }),
       h(TranstextTooltip, {
-        position: menuPosition,
+        position: tooltipPosition,
         visible: menuMode === "tooltip" && !!hoverContext,
-        onClick: () => setMenuMode("full")
+        onClick: () => {
+          if (tooltipPosition) setMenuPosition(placeMenu(tooltipPosition.x, tooltipPosition.y));
+          setMenuMode("full");
+        },
+        onDismiss: () => handleHover(null, null)
       }),
       h(TranstextMenu, {
         selection,
