@@ -1130,7 +1130,7 @@ body {
 .paratext-section.epitext > .paratext-section-heading h2 { font-size: 16px; }
 
 
-/* Lucide icon sizing and simplified length category layout */
+/* Inline SVG icon sizing and simplified length category layout */
 .icon { width: 18px; height: 18px; stroke-width: 1.6; vertical-align: middle; }
 .add-fictionalization .icon, .add-review .icon, .add-genre .icon, .add-narrative-part .icon { width: 19px; height: 19px; }
 .highlight-menu-button .icon, .toggle-transtext .icon { width: 21px; height: 21px; }
