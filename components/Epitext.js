@@ -1,7 +1,7 @@
 (function () {
   const h = React.createElement;
   function Epitext({ reviews, onChange }) {
-    function addReview() { onChange(reviews.concat({ id: "review-" + Date.now() + "-" + reviews.length, title: "", url: "", text: "", color: "hsl(" + Math.floor(Math.random() * 360) + ", 78%, 78%)" })); }
+    function addReview() { onChange(reviews.concat({ id: "review-" + Date.now() + "-" + reviews.length, title: "", url: "", text: "", color: "#" + [0,1,2].map(() => Math.floor(75 + Math.random() * 170).toString(16).padStart(2,"0")).join("") })); }
     function updateReview(id, changes) { onChange(reviews.map(review => review.id === id ? { ...review, ...changes } : review)); }
     function deleteReview(id) { onChange(reviews.filter(review => review.id !== id)); }
     function reviewHref(url) { const value = (url || "").trim(); return value ? (/^https?:\/\//i.test(value) ? value : "https://" + value) : ""; }
