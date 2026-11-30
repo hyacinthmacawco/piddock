@@ -6,6 +6,7 @@
     function deleteReview(id) { onChange(reviews.filter(review => review.id !== id)); }
     function reviewHref(url) { const value = (url || "").trim(); return value ? (/^https?:\/\//i.test(value) ? value : "https://" + value) : ""; }
     return h("section", { className: "paratext-section epitext" },
+      h("h2", { className: "epitext-heading" }, "Epitext"),
       h("div", { className: "paratext-section-heading" },
         h("h2", null, "Reviews"),
         h("button", { type: "button", className: "add-review", onClick: addReview, "aria-label": "Add review", title: "Add review" }, h(Icon, { name: "plus" }))
