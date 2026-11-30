@@ -196,6 +196,7 @@
       setParatext(data.paratext);
       setArchitext(data.architext);
       setAnnotationRecords(data.annotationRecords);
+      nextId.current = Date.now();
       setSelection(null);
       setHoverContext(null);
       setMenuMode("hidden");
