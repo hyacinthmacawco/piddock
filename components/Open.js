@@ -28,7 +28,7 @@
     }
     return h(React.Fragment, null,
       h("button", { type: "button", className: "project-action", onClick: () => inputRef.current && inputRef.current.click(), title: "Open project", "aria-label": "Open project" }, h(Icon, { name: "folder" })),
-      h("input", { ref: inputRef, type: "file", accept: ".pdk", hidden: true, onChange: readFile })
+      h("input", { ref: inputRef, type: "file", accept: ".json", hidden: true, onChange: readFile })
     );
   }
   window.Open = Open;
