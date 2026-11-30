@@ -7,7 +7,7 @@
     function reviewHref(url) { const value = (url || "").trim(); return value ? (/^https?:\/\//i.test(value) ? value : "https://" + value) : ""; }
     return h("section", { className: "paratext-section epitext" },
       h("div", { className: "paratext-section-heading" },
-        h("h3", null, "Epitext"),
+        h("h3", null, "Review"),
         h("button", { type: "button", className: "add-review", onClick: addReview, "aria-label": "Add review", title: "Add review" }, "+")
       ),
       h("div", { className: "reviews-list" },
