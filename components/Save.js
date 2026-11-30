@@ -8,7 +8,7 @@
       const link = document.createElement("a");
       link.href = url;
       const safeTitle = (title || "").trim().replace(/[\\/:*?"<>|]/g, "").replace(/[. ]+$/g, "").trim();
-      link.download = (safeTitle || "Untitled") + ".pdk";
+      link.download = (safeTitle || "Untitled") + ".json";
       link.click();
       URL.revokeObjectURL(url);
     }
