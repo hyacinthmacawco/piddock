@@ -48,7 +48,7 @@
       ),
       h("section", { className: "architext-form-section" },
         h("h3", null, "Form"),
-        h("input", { className: "architext-form-input", type: "text", value: v.poeticForm || "", placeholder: "Form", onChange: e => change({ ...v, poeticForm: e.target.value }), "aria-label": "Form" })
+        h("input", { className: "architext-form-input", type: "text", value: v.poeticForm || "", placeholder: "Poetic Form", onChange: e => change({ ...v, poeticForm: e.target.value }), "aria-label": "Poetic Form" })
       ),
       h("section", { className: "architext-word-count" },
         h("h3", null, "Length Category"),
