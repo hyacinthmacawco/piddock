@@ -1,0 +1,1 @@
+(function () { window.Peritext = function Peritext() { return null; }; })();
