@@ -9,14 +9,11 @@
         "aria-hidden": !isOpen,
         "aria-label": "Context"
       },
-      h("div", { className: "context-heading" },
-        h("h3", null, "Fictionalizations"),
-        h(Fictionalizations, {
-          items: fictionalizations,
-          onChange: onFictionalizationsChange,
-          onAdd: onAddFictionalization
-        })
-      )
+      h(Fictionalizations, {
+        items: fictionalizations,
+        onChange: onFictionalizationsChange,
+        onAdd: onAddFictionalization
+      })
     );
   }
 
