@@ -14,6 +14,10 @@
         h("span", null, "Literary Types"),
         h("textarea", { rows: 2, value: value.literatureTypes || "", placeholder: "Literary Types", onChange: (event) => onChange({ ...value, literatureTypes: event.target.value }) })
       ),
+      h("label", { className: "architext-field poetic-form-field" },
+        h("span", null, "Poetic Form"),
+        h("textarea", { rows: 2, value: value.poeticForm || "", placeholder: "Poetic Form", onChange: (event) => onChange({ ...value, poeticForm: event.target.value }) })
+      ),
       h("section", { className: "architext-word-count" },
         h("h3", null, "Word Count"),
         h("div", { className: "word-count-scale" },
