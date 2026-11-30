@@ -187,10 +187,16 @@
 
     function offsetAtPoint(event) {
       const mirror = mirrorRef.current;
-      if (!mirror) return null;
+      const editor = editorRef.current;
+      if (!mirror || !editor) return null;
+
+      const previousPointerEvents = editor.style.pointerEvents;
+      editor.style.pointerEvents = "none";
+
       let range = null;
-      if (document.caretRangeFromPoint) range = document.caretRangeFromPoint(event.clientX, event.clientY);
-      else if (document.caretPositionFromPoint) {
+      if (document.caretRangeFromPoint) {
+        range = document.caretRangeFromPoint(event.clientX, event.clientY);
+      } else if (document.caretPositionFromPoint) {
         const point = document.caretPositionFromPoint(event.clientX, event.clientY);
         if (point) {
           range = document.createRange();
@@ -198,7 +204,10 @@
           range.collapse(true);
         }
       }
+
+      editor.style.pointerEvents = previousPointerEvents;
       if (!range || !mirror.contains(range.startContainer)) return null;
+
       const walker = document.createTreeWalker(mirror, NodeFilter.SHOW_TEXT);
       let node;
       let offset = 0;
