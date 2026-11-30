@@ -1,7 +1,7 @@
 (function () {
   const h = React.createElement;
 
-  function Text({ value, onChange, activeTab, annotationStyles, onSelectionChange, onHoverContext }) {
+  function Text({ value, onChange, activeTab, sidebarOpen, annotationStyles, onSelectionChange, onHoverContext }) {
     const editorRef = React.useRef(null);
     const mirrorRef = React.useRef(null);
     const previousValue = React.useRef(value);
@@ -268,7 +268,11 @@
       showSyllables && h("aside", {
         className: "syllable-gutter",
         "aria-label": "Syllable count per line",
-        style: { transform: "translateY(" + (-editorScrollTop) + "px)" }
+        style: {
+          transform: "translateY(" + (-editorScrollTop) + "px)",
+          right: sidebarOpen && window.innerWidth > 700 ? "calc(50vw - 9vw)" : "0",
+          display: sidebarOpen && window.innerWidth <= 700 ? "none" : "flex"
+        }
       }, syllableCounts.map((count, index) => h("span", {
         className: "syllable-line-count",
         key: index,
