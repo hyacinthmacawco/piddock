@@ -32,6 +32,26 @@
       return point;
     }
 
+    function findHoveredOffset(clientX, clientY) {
+      const layer = overlayRef.current;
+      if (!layer) return null;
+      const marks = layer.querySelectorAll("mark[data-start]");
+      for (const mark of marks) {
+        const node = mark.firstChild;
+        if (!node || node.nodeType !== Node.TEXT_NODE) continue;
+        const range = document.createRange();
+        for (let index = 0; index < node.textContent.length; index++) {
+          range.setStart(node, index);
+          range.setEnd(node, index + 1);
+          const rect = range.getBoundingClientRect();
+          if (clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom) {
+            return Number(mark.dataset.start) + index;
+          }
+        }
+      }
+      return null;
+    }
+
     function readSelection() {
       const editor = editorRef.current;
       if (!editor) return;
@@ -77,6 +97,7 @@
       const fictionalization = byId.get(item.fictionalizationId);
       pieces.push(h("mark", {
         key: "mark-" + item.id,
+        "data-start": item.start,
         style: { backgroundColor: fictionalization.color },
         title: fictionalization.fictionalization + " → " + fictionalization.fictionalized + (fictionalization.context ? "\n" + fictionalization.context : "")
       }, value.slice(item.start, item.end)));
@@ -99,10 +120,11 @@
         onTouchEnd: readSelection,
         onKeyUp: readSelection,
         onClick: readSelection,
-        onMouseMove: () => {
+        onMouseMove: (event) => {
           const editor = editorRef.current;
           if (editor && editor.selectionStart === editor.selectionEnd) {
-            onHoverContext(editor.selectionStart, caretPoint(editor.selectionStart));
+            const hoveredOffset = findHoveredOffset(event.clientX, event.clientY);
+            if (hoveredOffset !== null) onHoverContext(hoveredOffset, { x: event.clientX, y: event.clientY });
           }
         },
         onMouseLeave: () => onHoverContext(null, null),
