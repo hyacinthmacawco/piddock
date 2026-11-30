@@ -125,6 +125,7 @@
           if (editor && editor.selectionStart === editor.selectionEnd) {
             const hoveredOffset = findHoveredOffset(event.clientX, event.clientY);
             if (hoveredOffset !== null) onHoverContext(hoveredOffset, { x: event.clientX, y: event.clientY });
+            else onHoverContext(null, null);
           }
         },
         onMouseLeave: () => onHoverContext(null, null),
