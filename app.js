@@ -261,7 +261,7 @@
       React.Fragment,
       null,
       h("div", { className: "project-actions", "aria-label": "Project files" },
-        h(Save, { data: projectData() }),
+        h(Save, { data: projectData(), title: paratext.title }),
         h(Open, { onOpen: restoreProject }),
         h(Export, { data: projectData() })
       ),
@@ -304,13 +304,9 @@
         onAddNarrativePart: addNarrativePart,
       }),
       h(TranstextTooltip, {
-        position: tooltipPosition,
+        position: menuPosition,
         visible: menuMode === "tooltip" && !!hoverContext,
-        onClick: () => {
-          if (tooltipPosition) setMenuPosition(placeMenu(tooltipPosition.x, tooltipPosition.y));
-          setMenuMode("full");
-        },
-        onDismiss: () => handleHover(null, null)
+        onClick: () => setMenuMode("full")
       }),
       h(TranstextMenu, {
         selection,
