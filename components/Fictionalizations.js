@@ -7,6 +7,16 @@
     }
 
     return h("section", { className: "fictionalizations" },
+      h("div", { className: "fictionalizations-heading" },
+        h("h3", null, "Fictionalizations"),
+        h("button", {
+          type: "button",
+          className: "add-fictionalization",
+          onClick: onAdd,
+          "aria-label": "Add fictionalization",
+          title: "Add fictionalization"
+        }, "+")
+      ),
       h("div", { className: "fictionalizations-list", "aria-label": "Fictionalizations list" },
         items.map((item, index) =>
           h("article", { className: "fictionalization-item", key: item.id },
@@ -48,14 +58,7 @@
             })
           )
         )
-      ),
-      h("button", {
-        type: "button",
-        className: "add-fictionalization",
-        onClick: onAdd,
-        "aria-label": "Add fictionalization",
-        title: "Add fictionalization"
-      }, "+")
+      )
     );
   }
 
