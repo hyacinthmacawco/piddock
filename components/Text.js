@@ -267,7 +267,7 @@
           syncScroll();
         },
         onMouseUp: () => { if (!touchActive.current) readSelection(); },
-        onKeyUp: readSelection,
+        onKeyUp: event => { if (event.key !== "Escape") readSelection(); },
         onMouseMove: handlePointerMove,
         onMouseLeave: event => {
           const next = event.relatedTarget;
