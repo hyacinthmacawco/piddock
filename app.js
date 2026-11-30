@@ -50,6 +50,8 @@
     const [tooltipPosition, setTooltipPosition] = React.useState(null);
     const [annotationRecords, setAnnotationRecords] = React.useState(initialProject?.annotationRecords ?? []);
     const nextId = React.useRef(1);
+    const history = React.useRef(null);
+    const pendingHistorySnapshot = React.useRef(null);
 
     function addNarrativePart() {
       setNarrativeParts(items => items.concat({
@@ -199,6 +201,42 @@
       return { text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, transtextOpen, activeSidebarTab };
     }
 
+    function createNewProject() {
+      setText("");
+      setAnnotations([]);
+      setFictionalizations([]);
+      setHighlights([]);
+      setAllusions([]);
+      setAllusionColor("#d9e8ff");
+      setNarrativeParts([]);
+      setNarrativeHighlights([]);
+      setParatext({
+        title: "",
+        titleColor: "#fce5cd",
+        preface: "",
+        prefaceColor: "#d9ead3",
+        reviews: []
+      });
+      setArchitext({
+        genres: [{ id: "genre-default", name: "", color: randomHighlightColor() }],
+        selectedLengthCategory: "short-story",
+        poeticForm: "",
+        wordCounts: [
+          { id: "flash-fiction", type: "Flash Fiction", words: 500 },
+          { id: "short-story", type: "Short Story", words: 5000 },
+          { id: "novelette", type: "Novelette", words: 17500 },
+          { id: "novella", type: "Novella", words: 40000 },
+          { id: "novel", type: "Novel", words: 80000 },
+          { id: "epic", type: "Epic", words: 120000 }
+        ]
+      });
+      setAnnotationRecords([]);
+      setSelection(null);
+      setHoverContext(null);
+      setMenuMode("hidden");
+      nextId.current = 1;
+    }
+
     function restoreProject(data) {
       setText(data.text);
       setAnnotations(data.annotations);
@@ -218,6 +256,36 @@
       setHoverContext(null);
       setMenuMode("hidden");
     }
+
+    if (!history.current) {
+      history.current = { past: [], future: [], current: JSON.stringify(projectData()) };
+    }
+
+    function travelHistory(direction) {
+      const state = history.current;
+      if (!state) return;
+      const source = direction === "undo" ? state.past : state.future;
+      const destination = direction === "undo" ? state.future : state.past;
+      if (!source.length) return;
+      destination.push(state.current);
+      const snapshot = source.pop();
+      state.current = snapshot;
+      pendingHistorySnapshot.current = snapshot;
+      restoreProject(JSON.parse(snapshot));
+    }
+
+    React.useEffect(() => {
+      const snapshot = JSON.stringify(projectData());
+      if (pendingHistorySnapshot.current === snapshot) {
+        history.current.current = snapshot;
+        pendingHistorySnapshot.current = null;
+      } else if (snapshot !== history.current.current) {
+        history.current.past.push(history.current.current);
+        if (history.current.past.length > 100) history.current.past.shift();
+        history.current.current = snapshot;
+        history.current.future = [];
+      }
+    }, [text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, transtextOpen, activeSidebarTab]);
 
     React.useEffect(() => {
       try {
@@ -282,6 +350,7 @@
       React.Fragment,
       null,
       h("div", { className: "project-actions", "aria-label": "Project files" },
+        h(New, { onClick: createNewProject }),
         h(Save, { data: projectData(), title: paratext.title }),
         h(Open, { onOpen: restoreProject }),
         h(Export, { data: projectData() })
@@ -299,6 +368,10 @@
           onAnnotationsChange: setAnnotations,
           onAnnotatedTextChange: updateAnnotatedText
         })
+      ),
+      h("div", { className: "history-actions", "aria-label": "Undo and redo" },
+        h(Undo, { disabled: history.current.past.length === 0, onClick: () => travelHistory("undo") }),
+        h(Redo, { disabled: history.current.future.length === 0, onClick: () => travelHistory("redo") })
       ),
       h(ToggleTranstext, {
         isOpen: transtextOpen,
