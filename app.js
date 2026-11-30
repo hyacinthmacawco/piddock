@@ -65,7 +65,7 @@
 
     function handleHover(offset, position) {
       if (selection || menuMode === "full") return;
-      const matching = offset === null ? null : highlights.find((item) => offset >= item.start && offset < item.end);
+      const matching = offset === null ? null : highlights.find((item) => offset >= item.start && offset < item.end) || allusions.find((item) => offset >= item.start && offset < item.end);
       if (matching && position) {
         setHoverContext({ start: matching.start, end: matching.end, fictionalizationId: matching.fictionalizationId });
         setMenuPosition({ x: position.x, y: position.y + 40 });
