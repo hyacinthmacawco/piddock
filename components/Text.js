@@ -5,16 +5,32 @@
     const editorRef = React.useRef(null);
     const overlayRef = React.useRef(null);
 
+    function readSelection() {
+      const editor = editorRef.current;
+      if (!editor) return;
+      const start = editor.selectionStart;
+      const end = editor.selectionEnd;
+      onSelectionChange(start === end ? null : { start, end });
+    }
+
+    React.useEffect(() => {
+      const editor = editorRef.current;
+      if (!editor) return;
+
+      // Textarea selections, including mobile long-press selections, are
+      // reported through the document-level selectionchange event.
+      function handleSelectionChange() {
+        if (document.activeElement === editor) readSelection();
+      }
+
+      document.addEventListener("selectionchange", handleSelectionChange);
+      return () => document.removeEventListener("selectionchange", handleSelectionChange);
+    }, [onSelectionChange]);
+
     function syncScroll(event) {
       if (!overlayRef.current) return;
       overlayRef.current.scrollTop = event.target.scrollTop;
       overlayRef.current.scrollLeft = event.target.scrollLeft;
-    }
-
-    function reportSelection(event) {
-      const start = event.target.selectionStart;
-      const end = event.target.selectionEnd;
-      onSelectionChange(start === end ? null : { start, end });
     }
 
     const byId = new Map(fictionalizations.map((item) => [item.id, item]));
@@ -32,12 +48,12 @@
       pieces.push(h("mark", {
         key: "mark-" + item.id,
         style: { backgroundColor: fictionalization.color },
-        title: fictionalization.fictionalization + " → " + fictionalization.fictionalized + (fictionalization.context ? "\n" + fictionalization.context : "")
+        title: fictionalization.fictionalization + " → " + fictionalization.fictionalized + (fictionalization.context ? "\\n" + fictionalization.context : "")
       }, value.slice(item.start, item.end)));
       cursor = item.end;
     });
     if (cursor < value.length) pieces.push(h("span", { key: "plain-" + cursor }, value.slice(cursor)));
-    if (!value) pieces.push(h("span", { key: "empty" }, "\u00a0"));
+    if (!value) pieces.push(h("span", { key: "empty" }, "\\u00a0"));
 
     return h("div", { className: "text-editor-wrap" },
       h("div", {
@@ -52,9 +68,10 @@
         placeholder: "...",
         value,
         onChange: (event) => onChange(event.target.value),
-        onSelect: reportSelection,
-        onMouseUp: reportSelection,
-        onKeyUp: reportSelection,
+        onSelect: readSelection,
+        onMouseUp: readSelection,
+        onTouchEnd: readSelection,
+        onKeyUp: readSelection,
         onScroll: syncScroll,
         spellCheck: true
       })
