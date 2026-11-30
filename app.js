@@ -15,6 +15,7 @@
     const [architext, setArchitext] = React.useState({
       genres: "",
       literatureTypes: "",
+      poeticForm: "",
       wordCounts: [
         { id: "flash-fiction", type: "Flash Fiction", words: 500 },
         { id: "short-story", type: "Short Story", words: 5000 },
