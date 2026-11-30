@@ -844,3 +844,16 @@ body {
   cursor: pointer;
 }
 .edit-hypotext:hover { color: #111; }
+
+.paratext-highlight-row{display:flex;align-items:flex-start;gap:10px}
+.paratext-highlight-row input[type=color],.genre-item input[type=color]{flex:0 0 25px;width:25px;height:25px;padding:0;border:0;background:transparent;cursor:pointer;appearance:none;-webkit-appearance:none}
+.paratext-highlight-row input[type=color]::-webkit-color-swatch,.genre-item input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
+.paratext-highlight-row input[type=color]::-moz-color-swatch,.genre-item input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
+.paratext-highlight-row textarea{flex:1 1 auto;min-width:0}
+.architext-section-heading{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+.architext-section-heading h3{margin:0;font:400 22px/1.25 "Gloock",Georgia,serif}
+.add-genre{width:28px;height:28px;padding:0;border:0;background:transparent;font:300 25px/1 Arial,sans-serif;cursor:pointer}
+.genre-item{display:flex;align-items:flex-start;gap:9px;padding:0 0 12px;margin:0 0 12px;border-bottom:1px solid #e5e5e5}
+.genre-item textarea{flex:1 1 auto;min-width:0;width:0;padding:5px 0;border:0;outline:0;background:transparent;font:400 13px/1.6 "Libre Baskerville",Georgia,serif;resize:vertical}
+.delete-genre{display:grid;flex:0 0 25px;width:25px;height:25px;place-items:center;padding:0;border:0;background:transparent;color:#77756f;font-size:20px;cursor:pointer}
+.context-menu{z-index:100}
