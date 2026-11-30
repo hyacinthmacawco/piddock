@@ -1251,3 +1251,8 @@ body {
 .history-action:hover:not(:disabled) { color: #222; }
 .history-action:disabled { opacity: .3; cursor: default; }
 .syllable-gutter { color: #000 !important; }
+
+
+/* Keep the sidebar beneath its toggle and remove tab-strip padding. */
+.transtext-sidebar { z-index: 29; }
+.transtext-tabs { padding: 0 !important; }
