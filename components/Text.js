@@ -4,6 +4,7 @@
   function Text({ value, onChange, activeTab, sidebarOpen, annotationStyles, onSelectionChange, onHoverContext, annotations = [], onAnnotationsChange = () => {} }) {
     const editorRef = React.useRef(null);
     const mirrorRef = React.useRef(null);
+    const touchActive = React.useRef(false);
     const previousValue = React.useRef(value);
     const [syllableCounterReady, setSyllableCounterReady] = React.useState(!!window.syllableCount);
     const [editorScrollTop, setEditorScrollTop] = React.useState(0);
@@ -266,7 +267,7 @@
           setEditorScrollTop(event.currentTarget.scrollTop);
           syncScroll();
         },
-        onMouseUp: readSelection,
+        onMouseUp: () => { if (!touchActive.current) readSelection(); },
         onKeyUp: readSelection,
         onMouseMove: handlePointerMove,
         onMouseLeave: event => {
@@ -274,8 +275,20 @@
           if (next && next.closest && next.closest(".transtext-tooltip")) return;
           onHoverContext(null, null);
         },
-        onTouchStart: event => { const touch = event.touches[0]; if (touch) handlePointerMove({ clientX: touch.clientX, clientY: touch.clientY }); },
-        onTouchMove: event => { const touch = event.touches[0]; if (touch) handlePointerMove({ clientX: touch.clientX, clientY: touch.clientY }); },
+        onTouchStart: event => {
+          touchActive.current = true;
+          const touch = event.touches[0];
+          if (touch) handlePointerMove({ clientX: touch.clientX, clientY: touch.clientY });
+        },
+        onTouchMove: event => {
+          const touch = event.touches[0];
+          if (touch) handlePointerMove({ clientX: touch.clientX, clientY: touch.clientY });
+        },
+        onTouchEnd: () => {
+          const editor = editorRef.current;
+          if (editor && editor.selectionStart !== editor.selectionEnd) readSelection();
+          setTimeout(() => { touchActive.current = false; }, 800);
+        },
         spellCheck: true
       }),
       showSyllables && h("aside", {
