@@ -2,8 +2,8 @@
   const h = React.createElement;
   function ContextMenu(props) {
     const target = props.selection || props.hoverContext;
-    const [activeTab, setActiveTab] = React.useState("Intertext");
-    React.useEffect(() => { if (props.selection) setActiveTab("Intertext"); }, [props.selection && props.selection.start, props.selection && props.selection.end]);
+    const [activeTab, setActiveTab] = React.useState(props.sidebarActiveTab || "Intertext");
+    React.useEffect(() => { setActiveTab(props.sidebarActiveTab || "Intertext"); }, [props.sidebarActiveTab]);
     if (!target || !props.position || props.mode === "hidden") return null;
     if (props.mode === "compact") {
       return h("button", {
@@ -27,7 +27,7 @@
       panel = props.fictionalizations.length
         ? h("div", { className: "context-menu-options" },
             props.fictionalizations.map((item) => h("label", { className: "context-menu-option", key: item.id },
-              h("input", { type: "radio", name: "transtext-hypertext", value: item.id, onChange: () => props.onApply(item.id) }),
+              h("input", { type: "radio", name: "transtext-hypertext", value: item.id, disabled: !props.selection, onChange: () => props.onApply(item.id) }),
               h("span", null, (item.fictionalization || "Untitled") + " → " + (item.fictionalized || "Untitled"))
             ))
           )
@@ -37,7 +37,7 @@
     } else if (activeTab === "Architext") {
       panel = h(Architext, { value: props.architext, onChange: props.onArchitextChange });
     } else {
-      panel = h(Metatext);
+      panel = h(Metatext, { narrativeParts: props.narrativeParts, menuMode: true, onApplyNarrativePart: props.onApplyNarrativePart });
     }
 
     return h("div", {
