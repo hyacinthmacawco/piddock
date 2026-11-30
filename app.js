@@ -27,13 +27,19 @@
       const delta = nextText.length - text.length;
 
       setHighlights((items) => items.map((item) => {
-        function mapPosition(position, isEnd) {
+        function mapStart(position) {
+          if (position < prefix) return position;
+          if (position > oldEnd || (oldEnd === prefix && position === prefix)) return position + delta;
+          if (position === oldEnd && oldEnd > prefix) return position + delta;
+          return prefix;
+        }
+        function mapEnd(position) {
           if (position <= prefix) return position;
           if (position >= oldEnd) return position + delta;
-          return prefix + (isEnd ? insertedLength : 0);
+          return prefix + insertedLength;
         }
-        const start = mapPosition(item.start, false);
-        const end = mapPosition(item.end, true);
+        const start = mapStart(item.start);
+        const end = mapEnd(item.end);
         return { ...item, start, end };
       }).filter((item) => item.end > item.start && item.start < nextText.length));
       setText(nextText);
