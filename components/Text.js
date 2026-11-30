@@ -4,6 +4,7 @@
   function Text({ value, onChange, activeTab, annotationStyles, onSelectionChange, onHoverContext, onAnnotatedTextChange }) {
     const editorRef = React.useRef(null);
     const [syllableCounterReady, setSyllableCounterReady] = React.useState(!!window.syllableCount);
+    const [editorScrollTop, setEditorScrollTop] = React.useState(0);
     const styleById = new Map(annotationStyles.map((item) => [item.id, item]));
     const activeType = activeTab === "Intertext" ? "allusion" : activeTab === "Hypertext" ? "fictionalization" : activeTab === "Metatext" ? "narrative" : null;
     const showSyllables = activeTab === "Architext";
@@ -172,13 +173,14 @@
         "data-placeholder": "...",
         style: { paddingRight: showSyllables ? "54px" : "0" },
         onInput: handleInput,
+        onScroll: (event) => setEditorScrollTop(event.currentTarget.scrollTop),
         onMouseUp: readSelection,
         onTouchEnd: readSelection,
         onKeyUp: readSelection,
         onMouseMove: handleMouseMove,
         spellCheck: true
       }),
-      showSyllables && h("aside", { className: "syllable-gutter", "aria-label": "Syllable count per line" },
+      showSyllables && h("aside", { className: "syllable-gutter", "aria-label": "Syllable count per line", style: { transform: "translateY(" + (-editorScrollTop) + "px)" } },
         syllableCounts.map((count, index) => h("span", { className: "syllable-line-count", key: index, title: "Line " + (index + 1) }, count))
       )
     );
