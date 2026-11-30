@@ -1138,3 +1138,21 @@ body {
 .word-count-category .word-count-type { min-height: 0; align-items: flex-start; font-size: 12px; }
 .word-count-category .word-count-value { align-items: flex-start; font-size: 10px; }
 .length-word-count { margin-top: 8px; color: #282724; font-size: 15px; font-variant-numeric: tabular-nums; }
+
+
+/* Textarea-backed editor mirror: the textarea owns input and selection;
+   this synchronized layer paints annotation ranges beneath its transparent text. */
+.text-highlight-layer {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.text-highlight-content {
+  min-height: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.text-editor-placeholder {
+  color: #aaa7a0;
+}
