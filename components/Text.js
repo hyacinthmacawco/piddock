@@ -31,6 +31,29 @@
       syncScroll();
     }, [value]);
 
+    React.useEffect(() => {
+      function dismissOutside(event) {
+        const target = event.target;
+        if (editorRef.current && editorRef.current.contains(target)) return;
+        if (target.closest && target.closest(".transtext-menu, .transtext-tooltip")) return;
+        onSelectionChange(null);
+        onHoverContext(null, null);
+      }
+
+      function dismissWithEscape(event) {
+        if (event.key !== "Escape") return;
+        onSelectionChange(null);
+        onHoverContext(null, null);
+      }
+
+      document.addEventListener("pointerdown", dismissOutside);
+      document.addEventListener("keydown", dismissWithEscape);
+      return () => {
+        document.removeEventListener("pointerdown", dismissOutside);
+        document.removeEventListener("keydown", dismissWithEscape);
+      };
+    }, [onSelectionChange, onHoverContext]);
+
     function syncScroll() {
       const editor = editorRef.current;
       const mirror = mirrorRef.current;
@@ -186,50 +209,26 @@
       readSelection();
     }
 
-    function offsetAtPoint(event) {
-      const mirror = mirrorRef.current;
-      const editor = editorRef.current;
-      if (!mirror || !editor) return null;
-
-      const previousPointerEvents = editor.style.pointerEvents;
-      editor.style.pointerEvents = "none";
-
-      let range = null;
-      if (document.caretRangeFromPoint) {
-        range = document.caretRangeFromPoint(event.clientX, event.clientY);
-      } else if (document.caretPositionFromPoint) {
-        const point = document.caretPositionFromPoint(event.clientX, event.clientY);
-        if (point) {
-          range = document.createRange();
-          range.setStart(point.offsetNode, point.offset);
-          range.collapse(true);
-        }
-      }
-
-      editor.style.pointerEvents = previousPointerEvents;
-      if (!range || !mirror.contains(range.startContainer)) return null;
-
-      const walker = document.createTreeWalker(mirror, NodeFilter.SHOW_TEXT);
-      let node;
-      let offset = 0;
-      while ((node = walker.nextNode())) {
-        if (node === range.startContainer) return offset + range.startOffset;
-        offset += node.nodeValue.length;
-      }
-      return null;
-    }
-
     function handlePointerMove(event) {
       const editor = editorRef.current;
       if (!editor || editor.selectionStart !== editor.selectionEnd) return;
-      const offset = offsetAtPoint(event);
-      const annotation = annotations.find((item) => item.start <= offset && offset < item.end &&
-        (styleById.get(item.id) || item.style) &&
-        isActive({ ...item, type: (styleById.get(item.id) || item.style).type || item.type }));
+
+      const annotation = annotations.find((item) => {
+        const style = styleById.get(item.id) || item.style;
+        if (!style || !isActive({ ...item, type: style.type || item.type })) return false;
+        const range = rangeForOffsets(item.start, item.end);
+        if (!range) return false;
+        return Array.from(range.getClientRects()).some((rect) =>
+          event.clientX >= rect.left && event.clientX <= rect.right &&
+          event.clientY >= rect.top && event.clientY <= rect.bottom
+        );
+      });
+
       if (!annotation) {
         onHoverContext(null, null);
         return;
       }
+
       const target = makeTarget(annotation.start, annotation.end, annotation.id);
       const rect = positionForOffsets(annotation.start, annotation.end);
       onHoverContext(target, rect ? { x: rect.x, y: rect.y } : null);
