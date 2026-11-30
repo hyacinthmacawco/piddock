@@ -24,7 +24,7 @@
         { id: "epic", type: "Epic", words: 120000 }
       ]
     });
-    const [targetWordCount, setTargetWordCount] = React.useState("50000");
+    const [targetWordCount, setTargetWordCount] = React.useState("");
     const [selection, setSelection] = React.useState(null);
     const [hoverContext, setHoverContext] = React.useState(null);
     const [menuMode, setMenuMode] = React.useState("hidden");
