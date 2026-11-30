@@ -258,12 +258,10 @@
           syncScroll();
         },
         onMouseUp: readSelection,
-        onTouchEnd: readSelection,
         onKeyUp: readSelection,
         onMouseMove: handlePointerMove,
         onTouchStart: event => { const touch = event.touches[0]; if (touch) handlePointerMove({ clientX: touch.clientX, clientY: touch.clientY }); },
         onTouchMove: event => { const touch = event.touches[0]; if (touch) handlePointerMove({ clientX: touch.clientX, clientY: touch.clientY }); },
-        onMouseLeave: () => onHoverContext(null, null),
         spellCheck: true
       }),
       showSyllables && h("aside", {
