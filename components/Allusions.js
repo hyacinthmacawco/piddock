@@ -40,7 +40,7 @@
                     h("input", { type: "text", value: url, placeholder: "URL", "aria-label": "Hypotext URL path", onChange: event => updateItem(item.id, { hypotextUrl: event.target.value }) })
                   ),
                 h("button", { type: "button", className: "edit-hypotext", onClick: () => toggleEditing(item.id), "aria-label": editing[item.id] ? "Finish editing" : "Edit hypotext link", title: editing[item.id] ? "Finish editing" : "Edit hypotext link" },
-                  h("i", { "data-lucide": "arrow-right", "aria-hidden": "true" })
+                  h("i", { "data-lucide": "pencil", "aria-hidden": "true" })
                 )
               )
             ),
