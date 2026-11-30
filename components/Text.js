@@ -3,8 +3,20 @@
 
   function Text({ value, onChange, activeTab, annotationStyles, onSelectionChange, onHoverContext, onAnnotatedTextChange }) {
     const editorRef = React.useRef(null);
+    const [syllableCounterReady, setSyllableCounterReady] = React.useState(!!window.syllableCount);
     const styleById = new Map(annotationStyles.map((item) => [item.id, item]));
     const activeType = activeTab === "Intertext" ? "allusion" : activeTab === "Hypertext" ? "fictionalization" : activeTab === "Metatext" ? "narrative" : null;
+    const showSyllables = activeTab === "Architext";
+
+    React.useEffect(() => {
+      if (window.syllableCount) {
+        setSyllableCounterReady(true);
+        return;
+      }
+      const ready = () => setSyllableCounterReady(true);
+      window.addEventListener("syllable-counter-ready", ready);
+      return () => window.removeEventListener("syllable-counter-ready", ready);
+    }, []);
 
     function editorText() {
       const editor = editorRef.current;
@@ -140,6 +152,14 @@
       onHoverContext(target, { x: event.clientX, y: rect.bottom });
     }
 
+    const lines = value.split("\n");
+    const syllableCounts = showSyllables && syllableCounterReady && window.syllableCount
+      ? lines.map((line) => {
+          try { return window.syllableCount(line); }
+          catch (error) { return "—"; }
+        })
+      : [];
+
     return h("div", { className: "text-editor-wrap" },
       h("div", {
         ref: editorRef,
@@ -150,13 +170,17 @@
         "aria-label": "Write your fiction",
         "aria-multiline": "true",
         "data-placeholder": "...",
+        style: { paddingRight: showSyllables ? "54px" : "0" },
         onInput: handleInput,
         onMouseUp: readSelection,
         onTouchEnd: readSelection,
         onKeyUp: readSelection,
         onMouseMove: handleMouseMove,
         spellCheck: true
-      })
+      }),
+      showSyllables && h("aside", { className: "syllable-gutter", "aria-label": "Syllable count per line" },
+        syllableCounts.map((count, index) => h("span", { className: "syllable-line-count", key: index, title: "Line " + (index + 1) }, count))
+      )
     );
   }
 
