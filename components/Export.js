@@ -1,0 +1,28 @@
+(function () {
+  const h = React.createElement;
+  function lines(items, fields) {
+    return (items || []).map(item => fields.map(field => item[field] || "").filter(Boolean).join("\n")).filter(Boolean).join("\n\n");
+  }
+  function Export({ data }) {
+    function exportMarkdown() {
+      const sections = [
+        ["Text", data.text || ""],
+        ["Intertext", lines(data.allusions, ["selectedText", "reference", "description", "hypotextName", "hypotextUrl"])],
+        ["Hypertext", lines(data.fictionalizations, ["fictionalization", "fictionalized", "description"])],
+        ["Paratext", [data.paratext.title && "Title\n" + data.paratext.title, data.paratext.preface && "Preface\n" + data.paratext.preface, lines(data.paratext.reviews, ["title", "url", "text"])].filter(Boolean).join("\n\n")],
+        ["Architext", ["Genres\n" + (data.architext.genres || []).map(item => item.name).filter(Boolean).join("\n"), data.architext.poeticForm && "Poetic Form\n" + data.architext.poeticForm, "Length Category\n" + (((data.architext.wordCounts || []).find(item => item.id === data.architext.selectedLengthCategory) || {}).type || "")].filter(Boolean).join("\n\n")],
+        ["Metatext", lines(data.narrativeParts, ["description"])]
+      ];
+      const markdown = sections.map(([title, content]) => "# " + title + "\n\n" + content).join("\n\n");
+      const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "piddock-export.md";
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+    return h("button", { type: "button", className: "project-action", onClick: exportMarkdown, title: "Export Markdown", "aria-label": "Export Markdown" }, h(Icon, { name: "download" }));
+  }
+  window.Export = Export;
+})();
