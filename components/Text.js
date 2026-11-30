@@ -1,138 +1,155 @@
 (function () {
   const h = React.createElement;
 
-  function Text({ value, onChange, highlights, fictionalizations, allusions, allusionColor, onSelectionChange, onHoverContext }) {
+  function Text({ value, onChange, activeTab, annotationStyles, onSelectionChange, onHoverContext, onAnnotatedTextChange }) {
     const editorRef = React.useRef(null);
-    const overlayRef = React.useRef(null);
+    const styleById = new Map(annotationStyles.map((item) => [item.id, item]));
+    const activeType = activeTab === "Intertext" ? "allusion" : activeTab === "Hypertext" ? "fictionalization" : activeTab === "Metatext" ? "narrative" : null;
 
-    function caretPoint(offset) {
+    function editorText() {
       const editor = editorRef.current;
-      if (!editor) return null;
-      const mirror = document.createElement("div");
-      const computed = window.getComputedStyle(editor);
-      ["font", "letterSpacing", "lineHeight", "textAlign", "textIndent", "textTransform", "wordSpacing", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth", "boxSizing", "whiteSpace", "overflowWrap", "wordBreak"].forEach((key) => {
-        mirror.style[key] = computed[key];
-      });
-      mirror.style.position = "fixed";
-      mirror.style.visibility = "hidden";
-      mirror.style.left = "-10000px";
-      mirror.style.top = "0";
-      mirror.style.width = editor.clientWidth + "px";
-      mirror.style.height = "auto";
-      mirror.style.overflow = "visible";
-      mirror.textContent = value.slice(0, offset);
-      const marker = document.createElement("span");
-      marker.textContent = value.slice(offset, offset + 1) || "\u200b";
-      mirror.appendChild(marker);
-      document.body.appendChild(mirror);
-      const rect = marker.getBoundingClientRect();
-      const mirrorRect = mirror.getBoundingClientRect();
-      const editorRect = editor.getBoundingClientRect();
-      const point = {
-        x: editorRect.left + rect.left - mirrorRect.left,
-        y: editorRect.top + rect.bottom - mirrorRect.top - editor.scrollTop
-      };
-      mirror.remove();
-      return point;
+      return editor ? editor.innerText.replace(/\r/g, "") : "";
     }
 
-    function findHoveredOffset(clientX, clientY) {
-      const layer = overlayRef.current;
-      if (!layer) return null;
-      const marks = layer.querySelectorAll("mark[data-start]");
-      for (const mark of marks) {
-        const node = mark.firstChild;
-        if (!node || node.nodeType !== Node.TEXT_NODE) continue;
-        const range = document.createRange();
-        for (let index = 0; index < node.textContent.length; index++) {
-          range.setStart(node, index);
-          range.setEnd(node, index + 1);
-          const rect = range.getBoundingClientRect();
-          if (clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom) {
-            return Number(mark.dataset.start) + index;
-          }
-        }
-      }
-      return null;
-    }
-
-    function readSelection() {
+    function readAnnotationText() {
       const editor = editorRef.current;
       if (!editor) return;
-      const start = editor.selectionStart;
-      const end = editor.selectionEnd;
-      if (start !== end) onSelectionChange({ start, end, position: caretPoint(end) });
-      else {
-        onSelectionChange(null);
-        onHoverContext(start, caretPoint(start));
-      }
+      const values = {};
+      editor.querySelectorAll("[data-annotation-id]").forEach((node) => {
+        values[node.dataset.annotationId] = node.innerText;
+      });
+      onAnnotatedTextChange(values);
+    }
+
+    function updateHighlightVisibility() {
+      const editor = editorRef.current;
+      if (!editor) return;
+      editor.querySelectorAll("[data-annotation-id]").forEach((node) => {
+        const annotation = styleById.get(node.dataset.annotationId);
+        if (!annotation) return;
+        node.style.backgroundColor = annotation.type === activeType ? annotation.color : "transparent";
+        node.dataset.highlightActive = annotation.type === activeType ? "true" : "false";
+      });
     }
 
     React.useEffect(() => {
       const editor = editorRef.current;
       if (!editor) return;
-      function handleSelectionChange() {
-        if (document.activeElement === editor) readSelection();
-      }
-      document.addEventListener("selectionchange", handleSelectionChange);
-      return () => document.removeEventListener("selectionchange", handleSelectionChange);
-    }, [onSelectionChange, value]);
+      if (editorText() !== value) editor.textContent = value;
+      updateHighlightVisibility();
+    });
 
-    function syncScroll(event) {
-      if (!overlayRef.current) return;
-      overlayRef.current.scrollTop = event.target.scrollTop;
-      overlayRef.current.scrollLeft = event.target.scrollLeft;
+    function caretPosition(range) {
+      if (!range) return null;
+      const rect = range.getBoundingClientRect();
+      const editorRect = editorRef.current.getBoundingClientRect();
+      return { x: rect.left, y: rect.bottom, editorBottom: editorRect.bottom };
     }
 
-    const fictionalizationById = new Map(fictionalizations.map((item) => [item.id, item]));
-    const ranges = [];
-    highlights.forEach((item) => {
-      const entry = fictionalizationById.get(item.fictionalizationId);
-      if (entry) ranges.push({ ...item, color: entry.color, kind: "fictionalization", label: entry.fictionalization + " → " + entry.fictionalized });
-    });
-    allusions.forEach((item) => ranges.push({ ...item, color: allusionColor, kind: "allusion", label: "Allusion: " + item.reference }));
-    const ordered = ranges
-      .filter((item) => item.start >= 0 && item.end <= value.length && item.end > item.start)
-      .sort((a, b) => a.start - b.start || (a.kind === "allusion" ? -1 : 1));
+    function makeTarget(range) {
+      const savedRange = range.cloneRange();
+      return {
+        selectedText: savedRange.toString(),
+        position: caretPosition(savedRange),
+        apply(annotation) {
+          const wrapper = document.createElement("span");
+          wrapper.dataset.annotationId = annotation.id;
+          wrapper.dataset.annotationType = annotation.type;
+          wrapper.style.backgroundColor = annotation.type === activeType ? annotation.color : "transparent";
+          wrapper.appendChild(savedRange.extractContents());
+          savedRange.insertNode(wrapper);
+          const editor = editorRef.current;
+          onChange(editorText());
+          readAnnotationText();
+          if (document.getSelection) {
+            const selection = document.getSelection();
+            selection.removeAllRanges();
+          }
+        },
+        clear() {
+          const editor = editorRef.current;
+          if (!editor) return;
+          const nodes = Array.from(editor.querySelectorAll("[data-annotation-id]"));
+          nodes.forEach((node) => {
+            try {
+              if (savedRange.intersectsNode(node)) {
+                const parent = node.parentNode;
+                while (node.firstChild) parent.insertBefore(node.firstChild, node);
+                parent.removeChild(node);
+              }
+            } catch (error) {}
+          });
+          onChange(editorText());
+          readAnnotationText();
+        }
+      };
+    }
 
-    const pieces = [];
-    let cursor = 0;
-    ordered.forEach((item) => {
-      if (item.start < cursor) return;
-      if (item.start > cursor) pieces.push(h("span", { key: "plain-" + cursor }, value.slice(cursor, item.start)));
-      pieces.push(h("mark", {
-        key: "mark-" + item.kind + "-" + item.id,
-        "data-start": item.start,
-        style: { backgroundColor: item.color },
-        title: item.label
-      }, value.slice(item.start, item.end)));
-      cursor = item.end;
-    });
-    if (cursor < value.length) pieces.push(h("span", { key: "plain-" + cursor }, value.slice(cursor)));
+    function readSelection() {
+      const editor = editorRef.current;
+      const selection = window.getSelection();
+      if (!editor || !selection || selection.rangeCount === 0) return;
+      const range = selection.getRangeAt(0);
+      if (!editor.contains(range.commonAncestorContainer)) return;
+      if (!range.collapsed && range.toString()) onSelectionChange(makeTarget(range));
+      else onSelectionChange(null);
+    }
+
+    function handleInput() {
+      onChange(editorText());
+      readAnnotationText();
+      readSelection();
+    }
+
+    function handleMouseMove(event) {
+      if (window.getSelection && !window.getSelection().isCollapsed) return;
+      const node = event.target.closest && event.target.closest("[data-annotation-id]");
+      if (!node || node.dataset.highlightActive !== "true") {
+        onHoverContext(null, null);
+        return;
+      }
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const rect = range.getBoundingClientRect();
+      const savedRange = range.cloneRange();
+      const target = {
+        selectedText: savedRange.toString(),
+        apply(annotation) {
+          const wrapper = document.createElement("span");
+          wrapper.dataset.annotationId = annotation.id;
+          wrapper.dataset.annotationType = annotation.type;
+          wrapper.style.backgroundColor = annotation.type === activeType ? annotation.color : "transparent";
+          wrapper.appendChild(savedRange.extractContents());
+          savedRange.insertNode(wrapper);
+          onChange(editorText());
+          readAnnotationText();
+        },
+        clear() {
+          const parent = node.parentNode;
+          while (node.firstChild) parent.insertBefore(node.firstChild, node);
+          parent.removeChild(node);
+          onChange(editorText());
+          readAnnotationText();
+        }
+      };
+      onHoverContext(target, { x: event.clientX, y: rect.bottom });
+    }
 
     return h("div", { className: "text-editor-wrap" },
-      h("div", { className: "text-highlight-layer", ref: overlayRef, "aria-hidden": "true" }, pieces),
-      h("textarea", {
+      h("div", {
         ref: editorRef,
         className: "text-editor",
+        contentEditable: true,
+        suppressContentEditableWarning: true,
+        role: "textbox",
         "aria-label": "Write your fiction",
-        placeholder: "...",
-        value,
-        onChange: (event) => onChange(event.target.value),
-        onSelect: readSelection,
+        "aria-multiline": "true",
+        "data-placeholder": "...",
+        onInput: handleInput,
         onMouseUp: readSelection,
         onTouchEnd: readSelection,
         onKeyUp: readSelection,
-        onClick: readSelection,
-        onMouseMove: (event) => {
-          const editor = editorRef.current;
-          if (editor && editor.selectionStart === editor.selectionEnd) {
-            const hoveredOffset = findHoveredOffset(event.clientX, event.clientY);
-            if (hoveredOffset !== null) onHoverContext(hoveredOffset, { x: event.clientX, y: event.clientY });
-            else onHoverContext(null, null);
-          }
-        },
-        onScroll: syncScroll,
+        onMouseMove: handleMouseMove,
         spellCheck: true
       })
     );
