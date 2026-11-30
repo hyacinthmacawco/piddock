@@ -11,12 +11,7 @@
       was.current = visible;
     }, [p.mode, p.sidebarActiveTab]);
     if (!target || !p.position || p.mode === "hidden") return null;
-    if (p.mode === "compact") return h("button", {
-      type: "button", className: "context-menu-compact",
-      style: { left: p.position.x + "px", top: p.position.y + "px" },
-      onMouseDown: e => e.preventDefault(), onClick: p.onExpand,
-      "aria-label": "Show Transtext options", title: "Show Transtext options"
-    }, "＋");
+    if (p.mode === "compact") return h(HighlightMenuButton, { position: p.position, onClick: p.onExpand });
     const tabs = ["Intertext", "Hypertext", "Paratext", "Architext", "Metatext"];
     const hasTarget = !!(p.selection || p.hoverContext);
     let panel;
