@@ -70,14 +70,16 @@
     }
 
     function applyFictionalization(id) {
-      if (!selection) return;
-      setHighlights((items) => items.filter((item) => item.end <= selection.start || item.start >= selection.end).concat({
+      const target = selection || hoverContext;
+      if (!target) return;
+      setHighlights((items) => items.filter((item) => item.end <= target.start || item.start >= target.end).concat({
         id: "highlight-" + Date.now() + "-" + nextId.current++,
-        start: selection.start,
-        end: selection.end,
+        start: target.start,
+        end: target.end,
         fictionalizationId: id
       }));
       setSelection(null);
+      setHoverContext(null);
       setMenuMode("hidden");
     }
 
