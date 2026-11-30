@@ -7,33 +7,38 @@
     const counts = v.wordCounts || [];
     const wordCount = Number(p.wordCount) || 0;
     const maxWords = Math.max(1, ...counts.map(x => Number(x.words) || 0));
-    const position = Math.max(0, Math.min(100, wordCount / maxWords * 100));
+    const scalePosition = value => Math.max(0, Math.min(100, Math.log(Math.max(0, Number(value) || 0) + 1) / Math.log(maxWords + 1) * 100));
+    const currentPosition = scalePosition(wordCount);
 
-    function updateGenre(id, changes) {
-      change({ ...v, genres: genres.map(g => g.id === id ? { ...g, ...changes } : g) });
-    }
-    function addGenre() {
-      change({ ...v, genres: genres.concat({ id: "genre-" + Date.now() + "-" + genres.length, name: "", color: "#d9e8ff" }) });
-    }
-    function deleteGenre(id) {
-      change({ ...v, genres: genres.filter(g => g.id !== id) });
+    function randomColor() { return "hsl(" + Math.floor(Math.random() * 360) + ", 78%, 78%)"; }
+    function updateGenre(id, changes) { change({ ...v, genres: genres.map(g => g.id === id ? { ...g, ...changes } : g) }); }
+    function addGenre() { change({ ...v, genres: genres.concat({ id: "genre-" + Date.now() + "-" + genres.length, name: "", color: randomColor() }) }); }
+    function deleteGenre(id) { change({ ...v, genres: genres.filter(g => g.id !== id) }); }
+    function updateWordCount(id, rawValue) {
+      const index = counts.findIndex(item => item.id === id);
+      if (index < 0) return;
+      const previous = index > 0 ? Number(counts[index - 1].words) || 0 : 0;
+      const next = index < counts.length - 1 ? Number(counts[index + 1].words) || Infinity : Infinity;
+      let value = Math.max(0, Number(rawValue) || 0);
+      value = Math.max(previous, Math.min(next, value));
+      change({ ...v, wordCounts: counts.map(item => item.id === id ? { ...item, words: value } : item) });
     }
 
     const genreItems = genres.map(g => h("div", { className: "genre-item", key: g.id },
       h("input", { type: "color", value: g.color || "#d9e8ff", onChange: e => updateGenre(g.id, { color: e.target.value }), "aria-label": "Genre highlight colour" }),
       h("input", { type: "text", value: g.name, placeholder: "Genre", onChange: e => updateGenre(g.id, { name: e.target.value }), "aria-label": "Genre" }),
-      h("button", { type: "button", className: "delete-genre", onClick: () => deleteGenre(g.id), "aria-label": "Delete genre" }, h("span", null, "×"))
+      h("button", { type: "button", className: "delete-genre", onClick: () => deleteGenre(g.id), "aria-label": "Delete genre", title: "Delete genre" },
+        h("svg", { viewBox: "0 0 24 24", width: 17, height: 17, fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
+          h("path", { d: "M4 7h16M9 7V4h6v3M7 7l1 13h10l1-13M10 11v5M14 11v5" })
+        )
+      )
     ));
 
-    const wordCountPoints = counts.map(x => h("div", { className: "word-count-point", key: x.id },
+    const wordCountPoints = counts.map(x => h("div", { className: "word-count-point", key: x.id, style: { left: "calc(8% + " + scalePosition(x.words) * 0.84 + "%)" } },
       h("span", { className: "word-count-type" }, x.type),
       h("span", { className: "word-count-dot" }),
       h("label", { className: "word-count-value" },
-        h("input", {
-          type: "number", min: "0", step: "1", value: x.words,
-          onChange: e => change({ ...v, wordCounts: counts.map(y => y.id === x.id ? { ...y, words: e.target.value } : y) }),
-          "aria-label": x.type + " average word count"
-        }),
+        h("input", { type: "number", min: "0", step: "1", value: x.words, onChange: e => updateWordCount(x.id, e.target.value), "aria-label": x.type + " average word count" }),
         h("span", null, "words")
       )
     ));
@@ -46,20 +51,20 @@
         ),
         genreItems
       ),
-      h("label", { className: "architext-field" },
-        h("span", null, "Poetic Form"),
-        h("input", { type: "text", value: v.poeticForm || "", placeholder: "Poetic Form", onChange: e => change({ ...v, poeticForm: e.target.value }) })
+      h("section", { className: "architext-form-section" },
+        h("h3", null, "Form"),
+        h("input", { className: "architext-form-input", type: "text", value: v.poeticForm || "", placeholder: "Form", onChange: e => change({ ...v, poeticForm: e.target.value }), "aria-label": "Form" })
       ),
       h("section", { className: "architext-word-count" },
-        h("h3", null, "Word Count"),
+        h("h3", null, "Length Category"),
         h("div", { className: "word-count-scale-scroll" },
           h("div", { className: "word-count-scale" },
+            h("div", { className: "word-count-current-label", style: { left: "calc(8% + " + currentPosition * 0.84 + "%)" } }, wordCount.toLocaleString()),
             h("div", { className: "word-count-scale-line" }),
             wordCountPoints,
-            h("span", { className: "word-count-current-point", style: { left: "calc(8% + " + (position * 0.84) + "%)" }, "aria-label": "Current text word count position" })
+            h("span", { className: "word-count-current-point", style: { left: "calc(8% + " + currentPosition * 0.84 + "%)" }, "aria-label": "Current text word count position" })
           )
-        ),
-        h("p", { className: "word-count-current-label" }, wordCount.toLocaleString() + " words in text")
+        )
       )
     );
   }
