@@ -1,7 +1,7 @@
 (function () {
   const h = React.createElement;
 
-  function Context({ isOpen }) {
+  function Context({ isOpen, fictionalizations, onFictionalizationsChange, onAddFictionalization }) {
     return h(
       "aside",
       {
@@ -9,7 +9,14 @@
         "aria-hidden": !isOpen,
         "aria-label": "Context"
       },
-      h("h3", null, "Fictionalizations")
+      h("div", { className: "context-heading" },
+        h("h3", null, "Fictionalizations"),
+        h(Fictionalizations, {
+          items: fictionalizations,
+          onChange: onFictionalizationsChange,
+          onAdd: onAddFictionalization
+        })
+      )
     );
   }
 
