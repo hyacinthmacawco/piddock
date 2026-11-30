@@ -26,7 +26,11 @@
       if (!editor) return;
       editor.querySelectorAll("[data-annotation-id]").forEach((node) => {
         const annotation = styleById.get(node.dataset.annotationId);
-        if (!annotation) return;
+        if (!annotation) {
+          node.style.backgroundColor = "transparent";
+          node.dataset.highlightActive = "false";
+          return;
+        }
         node.style.backgroundColor = annotation.type === activeType ? annotation.color : "transparent";
         node.dataset.highlightActive = annotation.type === activeType ? "true" : "false";
       });
