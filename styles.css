@@ -22,7 +22,11 @@
   font-display: swap;
 }
 
-h1, h2, h3, h4, h5, h6 {\n  font-family: "Gloock", Georgia, serif;\n}\n\n:root {
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Gloock", Georgia, serif;
+}
+
+:root {
   font-family: "Libre Baskerville", Georgia, serif;
   color: #282724;
   background: #fff;
@@ -1156,4 +1160,7 @@ body {
 .text-editor-placeholder {
   color: #aaa7a0;
 }
-\n\n/* Lightweight inline SVG icons */\n.icon { display: block; width: 1em; height: 1em; flex: 0 0 auto; }\n
+
+
+/* Lightweight inline SVG icons */
+.icon { display: block; width: 1em; height: 1em; flex: 0 0 auto; }
