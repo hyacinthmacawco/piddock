@@ -1099,3 +1099,28 @@ body {
   .toggle-transtext { top:18px; right:18px; }
   .word-count-scale { width:720px; min-width:720px; }
 }
+
+
+/* Piddock interface refinements */
+.highlight-menu-button {
+  position: fixed;
+  z-index: 120;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #777;
+  border-radius: 0;
+  background: #fff;
+  color: #333;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,.16);
+}
+.paratext-field h4 {
+  margin: 0;
+  color: #55534e;
+  font: 400 13px/1.4 "Gloock", Georgia, serif;
+}
+.paratext-field { gap: 6px; }
+.paratext-section.epitext > .paratext-section-heading h3 { font-size: 16px; }
