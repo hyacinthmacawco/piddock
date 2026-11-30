@@ -10,6 +10,9 @@
     const change = props.onChange || props.onArchitextChange || (() => {});
     const genres = Array.isArray(value.genres) ? value.genres : [];
     const counts = value.wordCounts || [];
+    const selectedCategory = value.selectedLengthCategory || (counts[0] && counts[0].id);
+    const selectedCount = counts.find(item => item.id === selectedCategory);
+    const percentage = selectedCount && Number(selectedCount.words) > 0 ? Math.round((wordCount / Number(selectedCount.words)) * 100) + "%" : "—";
     const wordCount = Number(props.wordCount) || 0;
 
     function randomColor() {
@@ -108,6 +111,7 @@
       h(
         "div",
         { className: "word-count-category", key: item.id },
+        h("input", { type: "radio", name: "length-category", checked: selectedCategory === item.id, onChange: () => change({ ...value, selectedLengthCategory: item.id }), "aria-label": "Use " + item.type + " as length category" }),
         h("span", { className: "word-count-type" }, item.type),
         h(
           "label",
@@ -168,7 +172,7 @@
         "section",
         { className: "architext-word-count" },
         h("h2", null, "Length Category"),
-        h("div", { className: "length-word-count" }, wordCount.toLocaleString()),
+        h("div", { className: "length-word-count" }, h("strong", null, wordCount.toLocaleString()), h("span", null, " words"), h("span", { className: "word-count-percentage" }, percentage)),
         h("div", { className: "word-count-categories" }, wordCountPoints)
       )
     );
