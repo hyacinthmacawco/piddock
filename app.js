@@ -313,7 +313,27 @@
         narrativeParts: "Metatext",
         narrativeHighlights: "Metatext"
       };
-      const modifiedTab = changedKeys.map(key => tabForKey[key]).find(Boolean);
+      let modifiedTab = changedKeys.map(key => tabForKey[key]).find(Boolean);
+      if (!modifiedTab && changedKeys.includes("annotations")) {
+        const oldIds = new Set((previousData.annotations || []).map(item => item.id));
+        const newIds = new Set((nextData.annotations || []).map(item => item.id));
+        const changedIds = [...oldIds].filter(id => !newIds.has(id))
+          .concat([...newIds].filter(id => !oldIds.has(id)));
+        const records = (previousData.annotationRecords || []).concat(nextData.annotationRecords || []);
+        const tabByType = {
+          allusion: "Intertext",
+          fictionalization: "Hypertext",
+          "paratext-title": "Paratext",
+          "paratext-preface": "Paratext",
+          "paratext-review": "Paratext",
+          genre: "Architext",
+          narrative: "Metatext"
+        };
+        modifiedTab = changedIds.map(id => {
+          const record = records.find(item => item.id === id);
+          return record && tabByType[record.type];
+        }).find(Boolean);
+      }
       if (textChanged || !modifiedTab) {
         setTranstextOpen(false);
       } else {
