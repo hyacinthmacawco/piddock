@@ -1224,3 +1224,30 @@ body {
 @media (max-width:700px) {
   .transtext-tabs { padding-bottom: 20px !important; }
 }
+
+
+/* History controls sit beside the sidebar toggle, beneath the toggle's layer. */
+.history-actions {
+  position: fixed;
+  z-index: 21;
+  top: 20px;
+  right: 66px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.history-action {
+  display: grid;
+  width: 34px;
+  height: 36px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #77756f;
+  cursor: pointer;
+}
+.history-action .icon { width: 19px; height: 19px; }
+.history-action:hover:not(:disabled) { color: #222; }
+.history-action:disabled { opacity: .3; cursor: default; }
+.syllable-gutter { color: #000 !important; }
