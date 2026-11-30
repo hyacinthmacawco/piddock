@@ -214,7 +214,7 @@
       const editor = editorRef.current;
       if (!editor || editor.selectionStart !== editor.selectionEnd) return;
 
-      const annotation = annotations.find((item) => {
+      const matchingAnnotations = annotations.filter((item) => {
         const style = styleById.get(item.id) || item.style;
         if (!style || !isActive({ ...item, type: style.type || item.type })) return false;
         const range = rangeForOffsets(item.start, item.end);
@@ -224,14 +224,20 @@
         );
       });
 
-      if (!annotation) {
+      if (!matchingAnnotations.length) {
         onHoverContext(null, null);
         return;
       }
 
-      onHoverContext(makeTarget(annotation.start, annotation.end, annotation.id), {
+      const annotation = matchingAnnotations[0];
+      const target = makeTarget(annotation.start, annotation.end, annotation.id);
+      target.annotationIds = matchingAnnotations
+        .filter(item => item.start === annotation.start && item.end === annotation.end)
+        .map(item => item.id);
+      const mobile = event.pointerType === "touch" || window.matchMedia("(max-width: 700px)").matches;
+      onHoverContext(target, {
         x: Math.max(8, Math.min(event.clientX, window.innerWidth - 36)),
-        y: Math.max(8, Math.min(event.clientY + 12, window.innerHeight - 36))
+        y: Math.max(8, Math.min(event.clientY + (mobile ? 42 : 12), window.innerHeight - 36))
       });
     }
 
