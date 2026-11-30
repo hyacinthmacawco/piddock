@@ -6,7 +6,7 @@
     const [syllableCounterReady, setSyllableCounterReady] = React.useState(!!window.syllableCount);
     const [editorScrollTop, setEditorScrollTop] = React.useState(0);
     const styleById = new Map(annotationStyles.map((item) => [item.id, item]));
-    const activeType = activeTab === "Intertext" ? "allusion" : activeTab === "Hypertext" ? "fictionalization" : activeTab === "Metatext" ? "narrative" : null;
+    const activeType = activeTab === "Intertext" ? "allusion" : activeTab === "Hypertext" ? "fictionalization" : activeTab === "Metatext" ? "narrative" : activeTab === "Paratext" ? "paratext" : activeTab === "Architext" ? "genre" : null;
     const showSyllables = activeTab === "Architext";
 
     React.useEffect(() => {
@@ -44,8 +44,9 @@
           node.dataset.highlightActive = "false";
           return;
         }
-        node.style.backgroundColor = annotation.type === activeType ? annotation.color : "transparent";
-        node.dataset.highlightActive = annotation.type === activeType ? "true" : "false";
+        const isActive = activeType === "paratext" ? annotation.type.startsWith("paratext-") : annotation.type === activeType;
+        node.style.backgroundColor = isActive ? annotation.color : "transparent";
+        node.dataset.highlightActive = isActive ? "true" : "false";
       });
     }
 
@@ -72,7 +73,7 @@
           const wrapper = document.createElement("span");
           wrapper.dataset.annotationId = annotation.id;
           wrapper.dataset.annotationType = annotation.type;
-          wrapper.style.backgroundColor = annotation.type === activeType ? annotation.color : "transparent";
+          wrapper.style.backgroundColor = (activeType === "paratext" ? annotation.type.startsWith("paratext-") : annotation.type === activeType) ? annotation.color : "transparent";
           wrapper.appendChild(savedRange.extractContents());
           savedRange.insertNode(wrapper);
           const editor = editorRef.current;
@@ -178,6 +179,7 @@
         onTouchEnd: readSelection,
         onKeyUp: readSelection,
         onMouseMove: handleMouseMove,
+        onMouseOver: handleMouseMove,
         spellCheck: true
       }),
       showSyllables && h("aside", { className: "syllable-gutter", "aria-label": "Syllable count per line", style: { transform: "translateY(" + (-editorScrollTop) + "px)" } },
