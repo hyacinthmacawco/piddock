@@ -104,7 +104,6 @@
       cursor = item.end;
     });
     if (cursor < value.length) pieces.push(h("span", { key: "plain-" + cursor }, value.slice(cursor)));
-    if (!value) pieces.push(h("span", { key: "empty" }, "\u00a10"));
 
     return h("div", { className: "text-editor-wrap" },
       h("div", { className: "text-highlight-layer", ref: overlayRef, "aria-hidden": "true" }, pieces),
