@@ -857,3 +857,74 @@ body {
 .genre-item textarea{flex:1 1 auto;min-width:0;width:0;padding:5px 0;border:0;outline:0;background:transparent;font:400 13px/1.6 "Libre Baskerville",Georgia,serif;resize:vertical}
 .delete-genre{display:grid;flex:0 0 25px;width:25px;height:25px;place-items:center;padding:0;border:0;background:transparent;color:#77756f;font-size:20px;cursor:pointer}
 .context-menu{z-index:100}
+
+
+/* Piddock refinement: allusion descriptions, compact text fields, and fixed scale heading */
+.allusion-item { display:block; }
+.allusion-main-row { display:flex; align-items:center; gap:9px; }
+.allusion-description {
+  display:block;
+  width:100%;
+  min-height:42px;
+  margin-top:8px;
+  padding:5px 0;
+  border:0;
+  border-top:1px solid #e5e5e5;
+  outline:0;
+  background:transparent;
+  color:#55534e;
+  font:400 11px/1.55 "Libre Baskerville",Georgia,serif;
+  resize:vertical;
+}
+.allusion-description:focus { outline:0; }
+.paratext-highlight-row input[type="text"],
+.architext-field input[type="text"],
+.genre-item input[type="text"] {
+  display:block;
+  flex:1 1 auto;
+  min-width:0;
+  width:100%;
+  padding:6px 0;
+  border:0;
+  border-bottom:1px solid #dedcd6;
+  border-radius:0;
+  outline:0;
+  background:transparent;
+  color:#282724;
+  font:400 13px/1.6 "Libre Baskerville",Georgia,serif;
+  box-shadow:none;
+}
+.genre-item input[type="text"] { width:0; }
+.architext-field input[type="text"]:focus,
+.paratext-highlight-row input[type="text"]:focus,
+.genre-item input[type="text"]:focus { outline:0; }
+.architext-word-count { overflow:visible; }
+.architext-word-count h3 { position:relative; margin-bottom:14px; }
+.word-count-scale-scroll { width:100%; overflow-x:auto; overflow-y:hidden; padding-bottom:3px; }
+.word-count-scale { width:100%; min-width:520px; }
+.word-count-current-point {
+  position:absolute;
+  z-index:3;
+  top:58px;
+  width:13px;
+  height:13px;
+  margin-left:-6px;
+  border:2px solid #282724;
+  border-radius:50%;
+  background:#282724;
+  pointer-events:none;
+}
+.word-count-current-label {
+  margin:12px 0 0;
+  color:#55534e;
+  font:400 12px/1.5 "Libre Baskerville",Georgia,serif;
+}
+.context-menu, .context-menu-compact { transform:none; }
+.transtext-sidebar { padding-top:18px; }
+.transtext-tabs { margin:0 58px 25px 0; gap:10px 16px; }
+.transtext-tab { font-size:14px; }
+@media (max-width:700px) {
+  .transtext-sidebar { padding:18px 24px 32px; }
+  .transtext-tabs { margin:0 58px 22px 0; gap:9px 13px; }
+  .transtext-tab { font-size:13px; }
+}
