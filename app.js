@@ -45,6 +45,7 @@
     const [annotations, setAnnotations] = React.useState(initialProject?.annotations ?? []);
     const [selection, setSelection] = React.useState(null);
     const [hoverContext, setHoverContext] = React.useState(null);
+    const [highlightedTranstext, setHighlightedTranstext] = React.useState(null);
     const [menuMode, setMenuMode] = React.useState("hidden");
     const [menuPosition, setMenuPosition] = React.useState(null);
     const [tooltipPosition, setTooltipPosition] = React.useState(null);
@@ -91,6 +92,7 @@
     function handleSelection(nextSelection) {
       setSelection(nextSelection);
       setHoverContext(null);
+      setHighlightedTranstext(null);
       if (nextSelection) {
         const position = nextSelection.position || {
           x: window.innerWidth / 2,
@@ -106,9 +108,18 @@
     function handleHover(target, position) {
       if (!target) {
         setHoverContext(null);
+        setHighlightedTranstext(null);
         if (!selection) setMenuMode("hidden");
         return;
       }
+      const record = annotationRecords.find(item => item.id === target.annotationId);
+      const type = record ? record.type : target.annotationType;
+      const tab = type === "allusion" ? "Intertext"
+        : type === "fictionalization" ? "Hypertext"
+          : type && type.startsWith("paratext-") ? "Paratext"
+            : type === "genre" ? "Architext"
+              : type === "narrative" ? "Metatext" : null;
+      setHighlightedTranstext(record ? { ...record, tab, annotationId: target.annotationId } : null);
       setHoverContext(target);
       setSelection(null);
       if (position) {
@@ -202,6 +213,11 @@
       return { text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, transtextOpen, activeSidebarTab };
     }
 
+    function historyData() {
+      const { transtextOpen: _transtextOpen, activeSidebarTab: _activeSidebarTab, ...content } = projectData();
+      return content;
+    }
+
     function createNewProject() {
       setText("");
       setAnnotations([]);
@@ -259,7 +275,7 @@
     }
 
     if (!history.current) {
-      history.current = { past: [], future: [], current: JSON.stringify(projectData()) };
+      history.current = { past: [], future: [], current: JSON.stringify(historyData()) };
     }
 
     function travelHistory(direction) {
@@ -277,7 +293,7 @@
     }
 
     React.useEffect(() => {
-      const snapshot = JSON.stringify(projectData());
+      const snapshot = JSON.stringify(historyData());
       if (pendingHistorySnapshot.current === snapshot) {
         history.current.current = snapshot;
         pendingHistorySnapshot.current = null;
@@ -288,7 +304,7 @@
         history.current.future = [];
       }
       setHistoryVersion(version => version + 1);
-    }, [text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, transtextOpen, activeSidebarTab]);
+    }, [text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords]);
 
     React.useEffect(() => {
       try {
@@ -408,6 +424,7 @@
       h(TranstextMenu, {
         selection,
         hoverContext,
+        highlightedTranstext,
         mode: menuMode,
         position: menuPosition,
         fictionalizations,
