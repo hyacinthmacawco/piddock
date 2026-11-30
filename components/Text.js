@@ -128,7 +128,6 @@
             else onHoverContext(null, null);
           }
         },
-        onMouseLeave: () => onHoverContext(null, null),
         onScroll: syncScroll,
         spellCheck: true
       })
