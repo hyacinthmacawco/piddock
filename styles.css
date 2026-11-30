@@ -76,6 +76,12 @@ body {
   white-space: pre-wrap;
   overflow-wrap: break-word;
   word-break: normal;
+  scrollbar-width: none;
+}
+
+.text-highlight-layer::-webkit-scrollbar,
+.text-editor::-webkit-scrollbar {
+  display: none;
 }
 
 .text-highlight-layer {
@@ -102,7 +108,6 @@ body {
   color: transparent;
   -webkit-text-fill-color: transparent;
   caret-color: #282724;
-  scrollbar-width: thin;
 }
 
 .text-editor::placeholder {
@@ -134,7 +139,17 @@ body {
   visibility: visible;
 }
 
-.context-heading h3 {
+.fictionalizations { margin: 0; }
+
+.fictionalizations-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.fictionalizations-heading h3 {
   margin: 0;
   font: 400 25px/1.25 "Gloock", Georgia, serif;
   color: #292824;
@@ -164,11 +179,6 @@ body {
 .toggle-context:focus-visible {
   outline: 1px solid #aaa7a0;
   outline-offset: 3px;
-}
-
-.fictionalizations {
-  position: relative;
-  margin-top: 22px;
 }
 
 .fictionalizations-list {
@@ -242,9 +252,6 @@ body {
 }
 
 .add-fictionalization {
-  position: absolute;
-  top: -47px;
-  right: 0;
   display: grid;
   width: 30px;
   height: 30px;
