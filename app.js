@@ -455,7 +455,7 @@
         h(New, { onClick: createNewProject }),
         h(Save, { data: projectData(), title: paratext.title }),
         h(Open, { onOpen: restoreProject }),
-        h(Export, { data: projectData() })
+        h(Export, { data: projectData(), title: paratext.title })
       ),
       h("main", { className: "workspace" },
         h(Text, {
