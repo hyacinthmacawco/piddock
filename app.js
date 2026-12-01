@@ -92,7 +92,18 @@
     function handleSelection(nextSelection) {
       setSelection(nextSelection);
       setHoverContext(null);
-      setHighlightedTranstext([]);
+      if (nextSelection) {
+        const matchingAnnotations = annotations.filter(item =>
+          item.start < nextSelection.end && item.end > nextSelection.start
+        );
+        const matchingIds = new Set(matchingAnnotations.map(item => item.id));
+        setHighlightedTranstext(annotationRecords.filter(record => matchingIds.has(record.id)).map(record => ({
+          ...record,
+          annotationId: record.id
+        })));
+      } else {
+        setHighlightedTranstext([]);
+      }
       if (nextSelection) {
         const position = nextSelection.position || {
           x: window.innerWidth / 2,
@@ -501,7 +512,7 @@
       }),
       h(TranstextTooltip, {
         position: tooltipPosition,
-        visible: menuMode === "tooltip" && !!hoverContext,
+        visible: menuMode === "tooltip" && !!hoverContext && highlightedTranstext.some(item => item.tab === activeSidebarTab),
         onClick: () => setMenuMode("full")
       }),
       h(TranstextMenu, {
