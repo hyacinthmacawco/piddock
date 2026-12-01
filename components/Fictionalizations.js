@@ -1,6 +1,6 @@
 (function () {
   const h = React.createElement;
-  function Fictionalizations({ items, onChange, onAdd }) {
+  function Fictionalizations({ items, onChange, onAdd, onDelete }) {
     function updateItem(id, changes) { onChange(items.map(item => item.id === id ? { ...item, ...changes } : item)); }
     return h("section", { className: "fictionalizations" },
       h("div", { className: "fictionalizations-heading" },
@@ -17,6 +17,13 @@
             ),
             h("input", { className: "fictionalized-name", type: "text", value: item.fictionalized, placeholder: "Fictionalized", "aria-label": "Fictionalized " + (index + 1), onChange: event => updateItem(item.id, { fictionalized: event.target.value }) })
           ),
+          h("button", {
+            type: "button",
+            className: "delete-fictionalization",
+            onClick: () => onDelete(item.id),
+            "aria-label": "Delete fictionalization " + (index + 1),
+            title: "Delete fictionalization"
+          }, h(Icon, { name: "trash-2" })),
           h("textarea", { className: "fictionalization-description", rows: 2, value: item.description || "", placeholder: "Description", "aria-label": "Fictionalization description " + (index + 1), onChange: event => updateItem(item.id, { description: event.target.value }) })
         ))
       )
