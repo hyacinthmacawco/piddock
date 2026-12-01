@@ -201,9 +201,38 @@
       if (genre) applyAnnotation("genre", id, genre.color);
     }
 
-    function clearContext() {
+    function clearContext(tab) {
       const target = selection || hoverContext;
-      if (target && target.clear) target.clear();
+      const typesByTab = {
+        Intertext: ["allusion"],
+        Hypertext: ["fictionalization"],
+        Paratext: ["paratext-title", "paratext-preface", "paratext-review"],
+        Architext: ["genre"],
+        Metatext: ["narrative"]
+      };
+      const types = typesByTab[tab] || [];
+      const matchesTarget = item => {
+        if (!target) return false;
+        if (target.annotationIds || target.annotationId) {
+          const ids = target.annotationIds || [target.annotationId];
+          return ids.includes(item.id);
+        }
+        return item.start < target.end && item.end > target.start;
+      };
+      const removedIds = new Set(annotations
+        .filter(item => types.includes(item.type) && matchesTarget(item))
+        .map(item => item.id));
+      if (target && target.clear) target.clear(types);
+      if (tab === "Intertext") {
+        setAllusions(items => items.filter(item => !removedIds.has(item.id)));
+      }
+      if (tab === "Hypertext") {
+        setHighlights(items => items.filter(item => !removedIds.has(item.id)));
+      }
+      if (tab === "Metatext") {
+        setNarrativeHighlights(items => items.filter(item => !removedIds.has(item.id)));
+      }
+      setAnnotationRecords(items => items.filter(item => !removedIds.has(item.id)));
       setSelection(null);
       setHoverContext(null);
       setHighlightedTranstext([]);
