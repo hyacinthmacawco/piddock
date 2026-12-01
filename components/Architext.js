@@ -155,7 +155,7 @@
         "section",
         { className: "architext-word-count" },
         h("h2", null, "Length Category"),
-        h("div", { className: "length-word-count" }, h("strong", null, wordCount.toLocaleString()), h("span", null, " words"), h("span", { className: "word-count-percentage" }, percentage)),
+        h("div", { className: "length-word-count" }, h("strong", null, wordCount.toLocaleString()), h("span", { className: "word-count-percentage" }, percentage)),
         h("div", { className: "word-count-categories" }, wordCountPoints)
       )
     );
