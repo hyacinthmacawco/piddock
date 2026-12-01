@@ -109,7 +109,6 @@
           }),
           "aria-label": item.type + " word count"
         }),
-        h("span", { className: "word-count-unit" }, "words")
       )
     );
 
