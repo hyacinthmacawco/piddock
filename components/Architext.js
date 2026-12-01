@@ -93,7 +93,23 @@
           "aria-label": "Use " + item.type + " as length category"
         }),
         h("span", { className: "word-count-type" }, item.type),
-        h("span", { className: "word-count-value" }, Number(item.words).toLocaleString() + " words")
+        h("input", {
+          className: "word-count-value",
+          type: "number",
+          min: 0,
+          step: 1,
+          value: item.words ?? "",
+          onChange: event => change({
+            ...value,
+            wordCounts: counts.map(category =>
+              category.id === item.id
+                ? { ...category, words: event.target.value }
+                : category
+            )
+          }),
+          "aria-label": item.type + " word count"
+        }),
+        h("span", { className: "word-count-unit" }, "words")
       )
     );
 
