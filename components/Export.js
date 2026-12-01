@@ -18,7 +18,9 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "piddock-export.md";
+      const title = data.paratext && data.paratext.title ? data.paratext.title : "";
+      const safeTitle = title.trim().replace(/[\\\\/:*?"<>|]/g, "").replace(/[. ]+$/g, "").trim();
+      link.download = (safeTitle || "Untitled") + ".md";
       link.click();
       URL.revokeObjectURL(url);
     }
