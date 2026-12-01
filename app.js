@@ -217,6 +217,17 @@
       setMenuMode("hidden");
     }
 
+    function deleteFictionalization(id) {
+      setFictionalizations(items => items.filter(item => item.id !== id));
+      setHighlights(items => items.filter(item => item.fictionalizationId !== id));
+      setAnnotations(items => items.filter(item => item.entityId !== id || item.type !== "fictionalization"));
+      setAnnotationRecords(items => items.filter(item => item.entityId !== id || item.type !== "fictionalization"));
+      setHighlightedTranstext(items => items.filter(item => item.entityId !== id));
+      setSelection(null);
+      setHoverContext(null);
+      setMenuMode("hidden");
+    }
+
     function applyGenre(id) {
       const genre = architext.genres.find(item => item.id === id);
       if (genre) applyAnnotation("genre", id, genre.color);
@@ -507,6 +518,7 @@
         fictionalizations,
         onFictionalizationsChange: setFictionalizations,
         onAddFictionalization: addFictionalization,
+        onDeleteFictionalization: deleteFictionalization,
         allusions,
         onAllusionsChange: setAllusions,
         onDeleteAllusion: deleteAllusion,
