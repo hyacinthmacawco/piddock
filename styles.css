@@ -1366,3 +1366,22 @@ body {
   right: 10px;
   margin: 0;
 }
+
+
+/* Individual allusion deletion */
+.allusion-item { position: relative; }
+.delete-allusion {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  margin: 7px 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #77756f;
+  cursor: pointer;
+}
+.delete-allusion:hover,
+.delete-allusion:focus-visible { color: #111; }
+.delete-allusion .icon { width: 16px; height: 16px; }
