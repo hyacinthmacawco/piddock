@@ -1,11 +1,11 @@
 <div align="center"><img src="./files/favicon.jpg" alt="Piddock" width="100" /></div>
 <br>
 
-Piddock is a text editor based on [transtextuality](https://hmmediapedia.substack.com/p/lxv)
+**Piddock** is a text editor based on [transtextuality](https://hmmediapedia.substack.com/p/lxv)
 
-[Use online](https://piddock.hyacinthmacawco-63f.workers.dev)
+**[Use online](https://piddock.hyacinthmacawco-63f.workers.dev)**
 
-[Use locally](https://github.com/hyacinthmacawco/piddock/releases)
+**[Use locally](https://github.com/hyacinthmacawco/piddock/releases)**
 
 It has a text area for the text, and a sidebar and menu for the transtext. The sidebar has five tabs corresponding to the five types of transtext.
 
