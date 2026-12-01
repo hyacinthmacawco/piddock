@@ -84,19 +84,24 @@
         const start = points[i];
         const end = points[i + 1];
         if (end <= start) continue;
-        const matching = annotations.filter((item) => item.start <= start && item.end >= end).at(-1);
+        const matching = annotations
+          .filter((item) => item.start <= start && item.end >= end)
+          .filter((item) => {
+            const style = styleById.get(item.id) || item.style || {};
+            return isActive({ ...item, type: style.type || item.type });
+          })
+          .at(-1);
         const content = editorValue.slice(start, end);
         if (!matching) children.push(h("span", { key: start }, content));
         else {
           const style = styleById.get(matching.id) || matching.style || {};
-          const active = isActive({ ...matching, type: style.type || matching.type });
           children.push(h("mark", {
             key: start,
             "data-annotation-id": matching.id,
-            "data-highlight-active": active ? "true" : "false",
+            "data-highlight-active": "true",
             style: {
-              backgroundColor: active ? (style.color || "transparent") : "transparent",
-              color: active ? textColorFor(style.color) : "inherit"
+              backgroundColor: style.color || "transparent",
+              color: textColorFor(style.color)
             }
           }, content));
         }
