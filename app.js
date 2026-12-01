@@ -218,11 +218,18 @@
     }
 
     function deleteFictionalization(id) {
+      const annotationIds = new Set(annotationRecords
+        .filter(item => item.type === "fictionalization" && item.entityId === id)
+        .map(item => item.id));
       setFictionalizations(items => items.filter(item => item.id !== id));
-      setHighlights(items => items.filter(item => item.fictionalizationId !== id));
-      setAnnotations(items => items.filter(item => item.entityId !== id || item.type !== "fictionalization"));
-      setAnnotationRecords(items => items.filter(item => item.entityId !== id || item.type !== "fictionalization"));
-      setHighlightedTranstext(items => items.filter(item => item.entityId !== id));
+      setHighlights(items => items.filter(item =>
+        item.fictionalizationId !== id && !annotationIds.has(item.id)
+      ));
+      setAnnotations(items => items.filter(item => !annotationIds.has(item.id)));
+      setAnnotationRecords(items => items.filter(item => !annotationIds.has(item.id)));
+      setHighlightedTranstext(items => items.filter(item =>
+        !annotationIds.has(item.annotationId || item.id)
+      ));
       setSelection(null);
       setHoverContext(null);
       setMenuMode("hidden");
