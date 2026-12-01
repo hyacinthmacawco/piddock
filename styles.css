@@ -1,0 +1,1406 @@
+@font-face {
+  font-family: "Gloock";
+  src: url("files/fonts/gloock-latin-400-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Libre Baskerville";
+  src: url("files/fonts/libre-baskerville-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Libre Baskerville";
+  src: url("files/fonts/libre-baskerville-latin-wght-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Gloock", Georgia, serif;
+}
+
+:root {
+  font-family: "Libre Baskerville", Georgia, serif;
+  color: #282724;
+  background: #fff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  width: 100%;
+  min-width: 320px;
+  height: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  font-family: "Libre Baskerville", Georgia, serif;
+}
+
+.workspace {
+  width: 100%;
+  height: 100%;
+  padding: 72px 9vw 56px;
+}
+
+.text-editor-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+}
+
+.text-highlight-layer,
+.text-editor {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: 400 16px/1.9 "Libre Baskerville", Georgia, serif;
+  letter-spacing: normal;
+  text-align: left;
+  tab-size: 4;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+  scrollbar-width: none;
+}
+
+.text-highlight-layer::-webkit-scrollbar,
+.text-editor::-webkit-scrollbar { display: none; }
+
+.text-highlight-layer {
+  z-index: 0;
+  overflow: hidden;
+  color: #282724;
+  pointer-events: none;
+}
+
+.text-highlight-layer mark {
+  color: inherit;
+  border-radius: 0;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.text-editor {
+  z-index: 1;
+  display: block;
+  resize: none;
+  outline: 0;
+  overflow: auto;
+  background: transparent;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: #282724;
+}
+
+.text-editor::placeholder {
+  color: #aaa7a0;
+  -webkit-text-fill-color: #aaa7a0;
+  opacity: 1;
+}
+
+.text-editor::selection { background: rgba(75, 110, 180, 0.28); }
+
+.transtext-sidebar {
+  position: fixed;
+  z-index: 20;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: 50vw;
+  padding: 10px 30px 32px;
+  background: #fff;
+  border-left: 1px solid #111;
+  transform: translateX(101%);
+  transition: transform 240ms ease;
+  visibility: hidden;
+  overflow-y: auto;
+}
+
+.transtext-sidebar.is-open {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+.transtext-tabs {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin: 0 0 30px;
+}
+
+.transtext-tab {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #888783;
+  font: 400 18px/1.35 "Gloock", Georgia, serif;
+  cursor: pointer;
+  transition: color 140ms ease;
+}
+
+.transtext-tab:hover { color: #444; }
+.transtext-tab.is-active { color: #111; }
+.transtext-tab:focus-visible {
+  outline: 1px solid #aaa7a0;
+  outline-offset: 4px;
+}
+
+.transtext-tab-panel { min-width: 0; }
+
+.fictionalizations { margin: 0; }
+
+.fictionalizations-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.fictionalizations-heading h2 {
+  margin: 0;
+  color: #292824;
+  font: 400 25px/1.25 "Gloock", Georgia, serif;
+}
+
+.add-fictionalization {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #555;
+  font: 300 27px/1 Arial, sans-serif;
+  cursor: pointer;
+}
+
+.add-fictionalization:hover,
+.add-fictionalization:focus-visible { color: #000; }
+
+.fictionalizations-list {
+  height: 40vh;
+  max-height: 40vh;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.fictionalization-item {
+  padding: 0 0 20px;
+  margin: 0 0 18px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.fictionalization-pair {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font: 400 14px/1.4 "Libre Baskerville", Georgia, serif;
+}
+
+.fictionalization-pair textarea {
+  min-width: 0;
+  width: 0;
+  flex: 1 1 0;
+  padding: 5px 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: 400 13px/1.5 "Libre Baskerville", Georgia, serif;
+  resize: none;
+  box-shadow: none;
+}
+
+.fictionalization-pair textarea:focus { outline: 0; }
+
+.fictionalization-color {
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.fictionalization-color::-webkit-color-swatch-wrapper { padding: 2px; }
+.fictionalization-color::-webkit-color-swatch {
+  border: 0;
+  border-radius: 50%;
+}
+.fictionalization-color::-moz-color-swatch {
+  border: 0;
+  border-radius: 50%;
+}
+
+.fictionalization-arrow {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #77756f;
+}
+
+.toggle-transtext {
+  position: fixed;
+  z-index: 30;
+  top: 20px;
+  right: 22px;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #92918d;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.toggle-transtext:hover,
+.toggle-transtext:focus-visible { color: #4d4c48; }
+
+.toggle-transtext:focus-visible {
+  outline: 1px solid #aaa7a0;
+  outline-offset: 3px;
+}
+
+.transtext-menu {
+  position: fixed;
+  z-index: 40;
+  width: min(320px, calc(100vw - 32px));
+  max-height: 45vh;
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid #222;
+  background: #fff;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+  transform: translateY(7px);
+}
+
+.transtext-menu-compact {
+  position: fixed;
+  z-index: 40;
+  width: 27px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #777;
+  border-radius: 0;
+  background: #fff;
+  color: #333;
+  font: 16px/1 Arial, sans-serif;
+  cursor: pointer;
+  transform: translateY(7px);
+}
+
+.transtext-menu-clear {
+  display: block;
+  margin: 0 0 12px auto;
+  padding: 3px 0;
+  border: 0;
+  border-bottom: 1px solid #aaa;
+  border-radius: 0;
+  background: transparent;
+  color: #555;
+  font: 11px/1.4 "Libre Baskerville", Georgia, serif;
+  cursor: pointer;
+}
+
+.transtext-menu h3 {
+  margin: 0 0 12px;
+  font: 400 14px/1.4 "Libre Baskerville", Georgia, serif;
+}
+
+.transtext-menu-options { display: grid; gap: 10px; }
+
+.transtext-menu-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 12px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.transtext-menu-option input { margin: 2px 0 0; }
+.transtext-menu-empty { margin: 0; font-size: 12px; line-height: 1.6; }
+
+@media (max-width: 700px) {
+  .workspace { padding: 76px 24px 32px; }
+  .transtext-sidebar {
+    width: 100vw;
+    padding: 10px 24px 32px;
+  }
+  .transtext-tabs {
+    gap: 10px 15px;
+    margin-bottom: 25px;
+  }
+  .transtext-tab { font-size: 17px; }
+  .fictionalizations-list { height: 40vh; max-height: 40vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transtext-sidebar, .toggle-transtext, .transtext-tab { transition: none; }
+}
+
+/* Intertext: Allusions */
+.allusions-heading,
+.paratext-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 0 18px;
+}
+.allusions-heading h2,
+.paratext-section h2 {
+  margin: 0;
+  color: #292824;
+  font: 400 22px/1.25 "Gloock", Georgia, serif;
+}
+.allusions-color {
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.allusions-color::-webkit-color-swatch-wrapper { padding: 2px; }
+.allusions-color::-webkit-color-swatch { border: 0; border-radius: 50%; }
+.allusions-color::-moz-color-swatch { border: 0; border-radius: 50%; }
+.allusions-list {
+  height: 40vh;
+  max-height: 40vh;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+.allusion-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 0 13px;
+  margin: 0 0 13px;
+  border-bottom: 1px solid #e5e5e5;
+}
+.allusion-selected-text {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.allusion-arrow {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #77756f;
+}
+.allusion-reference {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 0;
+  padding: 5px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: 400 12px/1.5 "Libre Baskerville", Georgia, serif;
+  resize: none;
+  box-shadow: none;
+}
+.allusion-reference:focus { outline: 0; }
+
+/* Paratext and Architext fields */
+.paratext-panel { display: grid; gap: 30px; }
+.paratext-section h2 { margin-bottom: 14px; }
+.paratext-field,
+.architext-field {
+  display: grid;
+  gap: 7px;
+  margin: 0 0 16px;
+  color: #55534e;
+  font-size: 11px;
+}
+.paratext-field textarea,
+.architext-field textarea,
+.review-item textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: #282724;
+  font: 400 13px/1.6 "Libre Baskerville", Georgia, serif;
+  resize: vertical;
+  box-shadow: none;
+}
+.paratext-field textarea:focus,
+.architext-field textarea:focus,
+.review-item textarea:focus { outline: 0; }
+.paratext-section-heading { margin-bottom: 12px; }
+.add-review {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #555;
+  font: 300 25px/1 Arial, sans-serif;
+  cursor: pointer;
+}
+.add-review:hover { color: #000; }
+.review-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 0 0 12px;
+  margin: 0 0 12px;
+  border-bottom: 1px solid #e5e5e5;
+}
+.review-item textarea { flex: 1 1 auto; }
+.delete-review {
+  display: grid;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #77756f;
+  cursor: pointer;
+}
+.delete-review:hover { color: #111; }
+
+/* The floating Transtext menu mirrors the sidebar's category tabs. */
+.transtext-menu { width: min(380px, calc(100vw - 32px)); }
+.transtext-menu-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 13px;
+  margin: 0 0 14px;
+}
+.transtext-menu-tab {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #888783;
+  font: 400 14px/1.4 "Gloock", Georgia, serif;
+  cursor: pointer;
+}
+.transtext-menu-tab.is-active { color: #111; }
+.transtext-menu-tab:hover { color: #444; }
+.transtext-menu .paratext-panel { gap: 12px; }
+.transtext-menu .allusions-list,
+.transtext-menu .fictionalizations-list { height: auto; max-height: 24vh; }
+.transtext-menu .allusions-heading { margin-bottom: 10px; }
+.transtext-menu .allusions-heading h2,
+.transtext-menu .paratext-section h2 { font-size: 17px; }
+.transtext-menu .fictionalizations-heading h2 { font-size: 18px; }
+
+
+/* Semantic, span-based editor */
+.text-editor {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  overflow: auto;
+  background: transparent;
+  color: #282724;
+  -webkit-text-fill-color: #282724;
+  caret-color: #282724;
+  font: 400 16px/1.9 "Libre Baskerville", Georgia, serif;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+  tab-size: 4;
+}
+.text-editor:empty::before {
+  content: attr(data-placeholder);
+  color: #aaa7a0;
+  pointer-events: none;
+}
+.text-editor [data-annotation-id] {
+  color: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Hypertext word count */
+.hypertext-panel { display: grid; gap: 32px; }
+.hypertext-word-count h2,
+.architext-word-count h2 {
+  margin: 0 0 14px;
+  color: #292824;
+  font: 400 22px/1.25 "Gloock", Georgia, serif;
+}
+.word-count-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 0 0 17px;
+  color: #55534e;
+  font-size: 12px;
+}
+.word-count-summary strong {
+  color: #282724;
+  font: 400 28px/1.2 "Gloock", Georgia, serif;
+}
+.word-count-percentage {
+  margin-left: auto;
+  color: #282724;
+  font: 400 22px/1.2 "Gloock", Georgia, serif;
+}
+.word-count-target {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #55534e;
+  font-size: 11px;
+}
+.word-count-target input,
+.word-count-value input {
+  width: 105px;
+  min-width: 0;
+  padding: 5px 0;
+  border: 0;
+  border-bottom: 1px solid #d8d6d0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: #282724;
+  font: 400 13px/1.5 "Libre Baskerville", Georgia, serif;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.word-count-target input::-webkit-inner-spin-button,
+.word-count-target input::-webkit-outer-spin-button,
+.word-count-value input::-webkit-inner-spin-button,
+.word-count-value input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Architext literature-length scale */
+.architext-word-count { margin-top: 30px; }
+.word-count-scale {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(76px, 1fr));
+  gap: 8px;
+  min-width: 520px;
+  padding-top: 3px;
+}
+.architext-word-count { overflow-x: auto; }
+.word-count-scale-line {
+  position: absolute;
+  top: 63px;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  background: #aaa7a0;
+}
+.word-count-point {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.word-count-type {
+  display: flex;
+  min-height: 45px;
+  align-items: flex-end;
+  justify-content: center;
+  color: #55534e;
+  font-size: 10px;
+  line-height: 1.35;
+}
+.word-count-dot {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  margin: 10px 0 12px;
+  border: 1px solid #282724;
+  border-radius: 50%;
+  background: #fff;
+}
+.word-count-value {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: #77756f;
+  font-size: 9px;
+}
+.word-count-value input {
+  width: 68px;
+  text-align: center;
+  font-size: 11px;
+}
+
+/* Metatext narrative structure */
+.narrative-structure-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+.narrative-structure-heading h2 {
+  margin: 0;
+  color: #292824;
+  font: 400 22px/1.25 "Gloock", Georgia, serif;
+}
+.add-narrative-part {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #555;
+  font: 300 25px/1 Arial, sans-serif;
+  cursor: pointer;
+}
+.narrative-part {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 0 0 14px;
+  margin: 0 0 14px;
+  border-bottom: 1px solid #e5e5e5;
+}
+.narrative-part-handle {
+  flex: 0 0 23px;
+  width: 23px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #888783;
+  font-size: 20px;
+  line-height: 1;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.narrative-part-handle:active { cursor: grabbing; }
+.narrative-part-color,
+.review-color {
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.narrative-part-color::-webkit-color-swatch,
+.review-color::-webkit-color-swatch { border: 0; border-radius: 50%; }
+.narrative-part-color::-moz-color-swatch,
+.review-color::-moz-color-swatch { border: 0; border-radius: 50%; }
+.narrative-part textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 0;
+  padding: 5px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #282724;
+  font: 400 13px/1.6 "Libre Baskerville", Georgia, serif;
+  resize: vertical;
+}
+.review-color { margin-top: 5px; }
+.review-item textarea {
+  padding: 7px 8px;
+  background: #f2e5d5;
+}
+.transtext-menu .architext-word-count { margin-top: 15px; }
+.transtext-menu .word-count-scale { min-width: 470px; }
+.transtext-menu .narrative-part-options { max-height: 24vh; overflow-y: auto; }
+
+@media (max-width: 700px) {
+  .word-count-scale { min-width: 500px; }
+  .word-count-target { align-items: flex-start; flex-direction: column; }
+}
+
+
+/* Architext syllable counts alongside the writing area */
+.syllable-gutter {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  display: flex;
+  width: 48px;
+  flex-direction: column;
+  align-items: flex-end;
+  overflow: hidden;
+  color: #aaa7a0;
+  pointer-events: none;
+  font: 400 11px/30.4px "Libre Baskerville", Georgia, serif;
+  text-align: right;
+}
+.syllable-line-count {
+  display: block;
+  width: 100%;
+  min-height: 30.4px;
+  padding-right: 5px;
+  white-space: nowrap;
+}
+
+/* Hypotext references attached to each allusion */
+.allusion-hypotext {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+}
+.allusion-hypotext-link,
+.allusion-hypotext-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #55534e;
+  overflow-wrap: anywhere;
+}
+.allusion-hypotext-link { text-decoration: underline; text-underline-offset: 2px; }
+.allusion-hypotext-fields {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 5px;
+}
+.allusion-hypotext-fields input {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid #dedcd6;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: #282724;
+  font: 400 10px/1.4 "Libre Baskerville", Georgia, serif;
+}
+.edit-hypotext {
+  display: grid;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #77756f;
+  cursor: pointer;
+}
+.edit-hypotext:hover { color: #111; }
+
+.paratext-highlight-row{display:flex;align-items:flex-start;gap:10px}
+.paratext-highlight-row input[type=color],.genre-item input[type=color]{flex:0 0 25px;width:25px;height:25px;padding:0;border:0;background:transparent;cursor:pointer;appearance:none;-webkit-appearance:none}
+.paratext-highlight-row input[type=color]::-webkit-color-swatch,.genre-item input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
+.paratext-highlight-row input[type=color]::-moz-color-swatch,.genre-item input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
+.paratext-highlight-row textarea{flex:1 1 auto;min-width:0}
+.architext-section-heading{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+.architext-section-heading h2{margin:0;font:400 22px/1.25 "Gloock",Georgia,serif}
+.add-genre{width:28px;height:28px;padding:0;border:0;background:transparent;font:300 25px/1 Arial,sans-serif;cursor:pointer}
+.genre-item{display:flex;align-items:flex-start;gap:9px;padding:0 0 12px;margin:0 0 12px;border-bottom:1px solid #e5e5e5}
+.genre-item textarea{flex:1 1 auto;min-width:0;width:0;padding:5px 0;border:0;outline:0;background:transparent;font:400 13px/1.6 "Libre Baskerville",Georgia,serif;resize:vertical}
+.delete-genre{display:grid;flex:0 0 25px;width:25px;height:25px;place-items:center;padding:0;border:0;background:transparent;color:#77756f;font-size:20px;cursor:pointer}
+.transtext-menu{z-index:100}
+
+
+/* Piddock refinement: allusion descriptions, compact text fields, and fixed scale heading */
+.allusion-item { display:block; }
+.allusion-main-row { display:flex; align-items:center; gap:9px; }
+.allusion-description {
+  display:block;
+  width:100%;
+  min-height:42px;
+  margin-top:8px;
+  padding:5px 0;
+  border:0;
+  border-top:1px solid #e5e5e5;
+  outline:0;
+  background:transparent;
+  color:#55534e;
+  font:400 11px/1.55 "Libre Baskerville",Georgia,serif;
+  resize:vertical;
+}
+.allusion-description:focus { outline:0; }
+.paratext-highlight-row input[type="text"],
+.architext-field input[type="text"],
+.genre-item input[type="text"] {
+  display:block;
+  flex:1 1 auto;
+  min-width:0;
+  width:100%;
+  padding:6px 0;
+  border:0;
+  border-bottom:1px solid #dedcd6;
+  border-radius:0;
+  outline:0;
+  background:transparent;
+  color:#282724;
+  font:400 13px/1.6 "Libre Baskerville",Georgia,serif;
+  box-shadow:none;
+}
+.genre-item input[type="text"] { width:0; }
+.architext-field input[type="text"]:focus,
+.paratext-highlight-row input[type="text"]:focus,
+.genre-item input[type="text"]:focus { outline:0; }
+.architext-word-count { overflow:visible; }
+.architext-word-count h2 { position:relative; margin-bottom:14px; }
+.word-count-scale-scroll { width:100%; overflow-x:auto; overflow-y:hidden; padding-bottom:3px; }
+.word-count-scale { width:100%; min-width:520px; }
+.word-count-current-point {
+  position:absolute;
+  z-index:3;
+  top:58px;
+  width:13px;
+  height:13px;
+  margin-left:-6px;
+  border:2px solid #282724;
+  border-radius:50%;
+  background:#282724;
+  pointer-events:none;
+}
+.word-count-current-label {
+  margin:12px 0 0;
+  color:#55534e;
+  font:400 12px/1.5 "Libre Baskerville",Georgia,serif;
+}
+.transtext-menu, .transtext-menu-compact { transform:none; }
+.transtext-sidebar { padding-top:10px; }
+.transtext-tabs { margin:0 58px 25px 0; gap:10px 16px; }
+.transtext-tab { font-size:14px; }
+@media (max-width:700px) {
+  .transtext-sidebar { padding:10px 24px 32px; }
+  .transtext-tabs { margin:0 58px 22px 0; gap:9px 13px; }
+  .transtext-tab { font-size:13px; }
+}
+
+
+/* One-line horizontally scrollable category navigation */
+.transtext-sidebar { padding-top:10px; }
+.transtext-tabs {
+  flex:0 0 auto;
+  flex-wrap:nowrap;
+  white-space:nowrap;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scrollbar-width:thin;
+  padding:0 58px 8px 0;
+  margin:0 0 22px;
+  gap:16px;
+}
+.transtext-tab { flex:0 0 auto; white-space:nowrap; font-size:13px; }
+.toggle-transtext { top:18px; right:20px; }
+.transtext-menu-tabs {
+  display:flex;
+  flex-wrap:nowrap;
+  white-space:nowrap;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scrollbar-width:thin;
+  padding-bottom:5px;
+}
+.transtext-menu-tab { flex:0 0 auto; white-space:nowrap; font-size:12px; }
+.transtext-menu-compact {
+  z-index:120;
+  transform:none;
+  box-shadow:0 2px 8px rgba(0,0,0,.16);
+}
+.transtext-menu { z-index:121; transform:none; }
+.architext-form-section { display:grid; gap:8px; margin-top:18px; }
+.architext-form-section h2 {
+  margin:0;
+  color:#292824;
+  font:400 22px/1.25 "Gloock",Georgia,serif;
+}
+.architext-poetic-form-input {
+  width:100%;
+  min-width:0;
+  padding:6px 0;
+  border:0;
+  border-bottom:1px solid #dedcd6;
+  outline:0;
+  background:transparent;
+  color:#282724;
+  font:400 13px/1.6 "Libre Baskerville",Georgia,serif;
+}
+.architext-word-count { margin-top:30px; overflow:visible; }
+.word-count-scale-scroll { overflow-x:auto; overflow-y:hidden; }
+.word-count-scale {
+  position:relative;
+  display:block;
+  width:720px;
+  min-width:720px;
+  height:150px;
+  padding:0;
+}
+.word-count-scale-line {
+  position:absolute;
+  top:72px;
+  left:8%;
+  right:8%;
+  height:1px;
+  background:#aaa7a0;
+}
+.word-count-point {
+  position:absolute;
+  top:0;
+  z-index:1;
+  display:flex;
+  width:104px;
+  min-width:104px;
+  flex-direction:column;
+  align-items:center;
+  transform:translateX(-50%);
+  text-align:center;
+}
+.word-count-type {
+  display:flex;
+  min-height:42px;
+  align-items:flex-end;
+  justify-content:center;
+  color:#55534e;
+  font-size:10px;
+  line-height:1.35;
+}
+.word-count-dot {
+  width:9px;
+  height:9px;
+  flex:0 0 9px;
+  margin:25px 0 10px;
+  border:1px solid #282724;
+  border-radius:50%;
+  background:#fff;
+}
+.word-count-value { font-size:9px; }
+.word-count-value input { width:76px; }
+.word-count-current-point {
+  top:66px;
+  width:13px;
+  height:13px;
+  border-color:#282724;
+  background:#282724;
+}
+.word-count-current-label {
+  position:absolute;
+  top:42px;
+  z-index:2;
+  transform:translateX(-50%);
+  margin:0;
+  padding:0 4px;
+  background:#fff;
+  color:#282724;
+  font:400 11px/1.4 "Libre Baskerville",Georgia,serif;
+  white-space:nowrap;
+}
+.review-content { display:flex; flex:1 1 auto; min-width:0; flex-direction:column; gap:7px; }
+.review-title,.review-url {
+  width:100%;
+  min-width:0;
+  padding:5px 0;
+  border:0;
+  border-bottom:1px solid #dedcd6;
+  border-radius:0;
+  outline:0;
+  background:transparent;
+  color:#282724;
+  font:400 12px/1.5 "Libre Baskerville",Georgia,serif;
+}
+.review-link-row { display:flex; align-items:center; gap:8px; }
+.review-open-link { flex:0 0 auto; color:#55534e; font-size:10px; text-decoration:underline; }
+.review-item textarea { background:transparent !important; }
+.fictionalization-pair input[type="text"] {
+  flex:1 1 0;
+  min-width:0;
+  width:0;
+  padding:5px 0;
+  border:0;
+  border-bottom:1px solid #dedcd6;
+  border-radius:0;
+  outline:0;
+  background:transparent;
+  color:#282724;
+  font:400 12px/1.5 "Libre Baskerville",Georgia,serif;
+}
+.fictionalization-description {
+  display:block;
+  width:100%;
+  min-height:38px;
+  margin-top:8px;
+  padding:5px 0;
+  border:0;
+  border-top:1px solid #e5e5e5;
+  outline:0;
+  background:transparent;
+  color:#55534e;
+  font:400 11px/1.55 "Libre Baskerville",Georgia,serif;
+  resize:vertical;
+}
+.delete-genre { color:#77756f; }
+.delete-genre:hover { color:#111; }
+@media (max-width:700px) {
+  .transtext-sidebar { padding:10px 24px 32px; }
+  .transtext-tabs { padding-right:58px; margin-bottom:22px; gap:13px; }
+  .transtext-tab { font-size:12px; }
+  .toggle-transtext { top:18px; right:18px; }
+  .word-count-scale { width:720px; min-width:720px; }
+}
+
+
+/* Piddock interface refinements */
+.highlight-menu-button {
+  position: fixed;
+  z-index: 120;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #777;
+  border-radius: 0;
+  background: #fff;
+  color: #333;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,.16);
+}
+.paratext-field h3 {
+  margin: 0;
+  color: #55534e;
+  font: 400 13px/1.4 "Gloock", Georgia, serif;
+}
+.paratext-field { gap: 6px; }
+.paratext-section.epitext > .paratext-section-heading h2 { font-size: 16px; }
+
+
+/* Inline SVG icon sizing and simplified length category layout */
+.icon { width: 18px; height: 18px; stroke-width: 1.6; vertical-align: middle; }
+.add-fictionalization .icon, .add-review .icon, .add-genre .icon, .add-narrative-part .icon { width: 19px; height: 19px; }
+.highlight-menu-button .icon, .toggle-transtext .icon { width: 21px; height: 21px; }
+.delete-genre .icon, .delete-review .icon, .edit-hypotext .icon { width: 16px; height: 16px; }
+.fictionalization-arrow .icon, .allusion-arrow .icon { width: 17px; height: 17px; }
+.narrative-part-handle .icon { width: 19px; height: 19px; }
+.word-count-categories { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 14px; margin-top: 18px; }
+.word-count-category { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 7px; padding-bottom: 12px; border-bottom: 1px solid #e5e5e5; }
+.word-count-category .word-count-type { min-height: 0; align-items: flex-start; font-size: 12px; }
+.word-count-category .word-count-value { align-items: flex-start; font-size: 10px; }
+.length-word-count { margin-top: 8px; color: #282724; font-size: 15px; font-variant-numeric: tabular-nums; }
+
+
+/* Textarea-backed editor mirror: the textarea owns input and selection;
+   this synchronized layer paints annotation ranges beneath its transparent text. */
+.text-highlight-layer {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.text-highlight-content {
+  min-height: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.text-editor-placeholder {
+  color: #aaa7a0;
+}
+
+
+/* Lightweight inline SVG icons */
+.icon { display: block; width: 1em; height: 1em; flex: 0 0 auto; }
+
+
+.project-actions { position: fixed; z-index: 10; top: 20px; left: 22px; display: flex; align-items: center; gap: 12px; }
+.project-action, .transtext-tooltip { display: grid; width: 36px; height: 36px; place-items: center; padding: 0; border: 0; border-radius: 0; background: #fff; color: #77756f; cursor: pointer; }
+.project-action:hover, .project-action:focus-visible, .transtext-tooltip:hover, .transtext-tooltip:focus-visible { color: #222; }
+.project-action:focus-visible, .transtext-tooltip:focus-visible { outline: 1px solid #aaa7a0; outline-offset: 3px; }
+.project-action .icon, .transtext-tooltip .icon { width: 20px; height: 20px; }
+.transtext-tooltip { position: fixed; z-index: 39; width: 28px; height: 28px; border: 1px solid #777; }
+.epitext-heading { margin: 0 0 16px; font: 400 22px/1.25 "Gloock", Georgia, serif; }
+.word-count-category { display: flex; align-items: center; gap: 10px; }
+.word-count-category input[type="radio"] { margin: 0 3px 0 0; }
+.length-word-count { display: flex; align-items: baseline; gap: 6px; margin: 0 0 12px; }
+.word-count-percentage { margin-left: auto; color: #77756f; }
+
+.word-count-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.word-count-category {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.word-count-category input[type="radio"] {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+}
+.word-count-category .word-count-type {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.word-count-category .word-count-value {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 11px;
+}
+
+
+/* Final sidebar tab alignment: position tabs level with the toggle button. */
+.transtext-sidebar { padding-top: 0 !important; }
+.transtext-tabs {
+  margin-top: 18px !important;
+  padding-top: 0 !important;
+  padding-bottom: 10px !important;
+  align-items: center;
+}
+@media (max-width:700px) {
+  .transtext-sidebar { padding-top: 0 !important; }
+  .transtext-tabs { margin-top: 18px !important; padding-top: 0 !important; padding-bottom: 10px !important; }
+}
+
+
+/* Transtext tab strip spacing */
+.transtext-tabs { padding-bottom: 20px !important; }
+@media (max-width:700px) {
+  .transtext-tabs { padding-bottom: 20px !important; }
+}
+
+
+/* History controls sit beside the sidebar toggle, beneath the toggle's layer. */
+.history-actions {
+  position: fixed;
+  z-index: 21;
+  top: 20px;
+  right: 66px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.history-action {
+  display: grid;
+  width: 34px;
+  height: 36px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #77756f;
+  cursor: pointer;
+}
+.history-action .icon { width: 19px; height: 19px; }
+.history-action:hover:not(:disabled) { color: #222; }
+.history-action:disabled { opacity: .3; cursor: default; }
+.syllable-gutter { color: #000 !important; }
+
+
+/* Keep the sidebar beneath its toggle and remove tab-strip padding. */
+.transtext-sidebar { z-index: 29; }
+.transtext-tabs { padding: 0 !important; }
+
+
+/* Start the sidebar below the fixed sidebar toggle button. */
+.transtext-sidebar { top: 60px; }
+
+
+/* Clear transtext action in the floating menu's category strip. */
+.transtext-menu-tabs { align-items: center; }
+.transtext-menu-clear {
+  display: grid;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  margin: 0 0 0 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #77756f;
+  cursor: pointer;
+}
+.transtext-menu-clear:hover { color: #111; }
+.transtext-menu-clear .icon { width: 15px; height: 15px; }
+
+
+/* Length category fields and narrative part controls */
+.word-count-category input.word-count-value {
+  width: 82px;
+  min-width: 0;
+  padding: 5px 0;
+  border: 0;
+  border-bottom: 1px solid #dedcd6;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: #000;
+  font: 400 12px/1.5 "Libre Baskerville", Georgia, serif;
+  text-align: left;
+  appearance: textfield;
+  -moz-appearance: textfield;
+  box-shadow: none;
+}
+.word-count-category input.word-count-value:focus {
+  border-bottom-color: #282724;
+  outline: 0;
+}
+.word-count-category input.word-count-value::-webkit-inner-spin-button,
+.word-count-category input.word-count-value::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.paratext-field .paratext-highlight-row textarea {
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid #dedcd6;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: #282724;
+  font: 400 13px/1.6 "Libre Baskerville", Georgia, serif;
+  box-shadow: none;
+}
+.paratext-field .paratext-highlight-row textarea:focus {
+  border-bottom-color: #282724;
+  outline: 0;
+}
+.delete-narrative-part {
+  display: grid;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #77756f;
+  cursor: pointer;
+}
+.delete-narrative-part:hover { color: #111; }
+.delete-narrative-part .icon { width: 16px; height: 16px; }
+
+
+/* Make narrative-part deletion controls unmistakably visible. */
+.narrative-part { align-items: flex-start; }
+.narrative-part .delete-narrative-part {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 52px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 3px;
+  color: #77756f;
+  font: 400 10px/1.2 "Libre Baskerville", Georgia, serif;
+  white-space: nowrap;
+}
+.narrative-part .delete-narrative-part .icon { width: 14px; height: 14px; }
+.transtext-menu { padding-top: 42px; }
+.transtext-menu .transtext-menu-clear {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  margin: 0;
+}
+
+
+/* Individual allusion deletion */
+.allusion-item { position: relative; }
+.delete-allusion {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  margin: 7px 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #77756f;
+  cursor: pointer;
+}
+.delete-allusion:hover,
+.delete-allusion:focus-visible { color: #111; }
+.delete-allusion .icon { width: 16px; height: 16px; }
+
+
+/* Individual fictionalization deletion */
+.fictionalization-item { position: relative; }
+.delete-fictionalization {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  margin: 7px 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #77756f;
+  cursor: pointer;
+}
+.delete-fictionalization:hover,
+.delete-fictionalization:focus-visible { color: #111; }
+.delete-fictionalization .icon { width: 16px; height: 16px; }

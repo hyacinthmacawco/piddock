@@ -1,11 +1,11 @@
 (function () {
   const h = React.createElement;
 
-  function Text({ value, onChange, activeTab, annotationStyles, onSelectionChange, onHoverContext }) {
+  function Text({ value, onChange, activeTab, sidebarOpen, annotationStyles, onSelectionChange, onHoverContext, annotations = [], onAnnotationsChange = () => {} }) {
     const editorRef = React.useRef(null);
     const mirrorRef = React.useRef(null);
+    const touchActive = React.useRef(false);
     const previousValue = React.useRef(value);
-    const [annotations, setAnnotations] = React.useState([]);
     const [syllableCounterReady, setSyllableCounterReady] = React.useState(!!window.syllableCount);
     const [editorScrollTop, setEditorScrollTop] = React.useState(0);
 
@@ -30,6 +30,29 @@
       previousValue.current = value;
       syncScroll();
     }, [value]);
+
+    React.useEffect(() => {
+      function dismissOutside(event) {
+        const target = event.target;
+        if (editorRef.current && editorRef.current.contains(target)) return;
+        if (target.closest && target.closest(".transtext-menu, .transtext-tooltip")) return;
+        onSelectionChange(null);
+        onHoverContext(null, null);
+      }
+
+      function dismissWithEscape(event) {
+        if (event.key !== "Escape") return;
+        onSelectionChange(null);
+        onHoverContext(null, null);
+      }
+
+      document.addEventListener("pointerdown", dismissOutside);
+      document.addEventListener("keydown", dismissWithEscape);
+      return () => {
+        document.removeEventListener("pointerdown", dismissOutside);
+        document.removeEventListener("keydown", dismissWithEscape);
+      };
+    }, [onSelectionChange, onHoverContext]);
 
     function syncScroll() {
       const editor = editorRef.current;
@@ -61,19 +84,24 @@
         const start = points[i];
         const end = points[i + 1];
         if (end <= start) continue;
-        const matching = annotations.filter((item) => item.start <= start && item.end >= end).at(-1);
+        const matching = annotations
+          .filter((item) => item.start <= start && item.end >= end)
+          .filter((item) => {
+            const style = styleById.get(item.id) || item.style || {};
+            return isActive({ ...item, type: style.type || item.type });
+          })
+          .at(-1);
         const content = editorValue.slice(start, end);
         if (!matching) children.push(h("span", { key: start }, content));
         else {
           const style = styleById.get(matching.id) || matching.style || {};
-          const active = isActive({ ...matching, type: style.type || matching.type });
           children.push(h("mark", {
             key: start,
             "data-annotation-id": matching.id,
-            "data-highlight-active": active ? "true" : "false",
+            "data-highlight-active": "true",
             style: {
-              backgroundColor: active ? (style.color || "transparent") : "transparent",
-              color: active ? textColorFor(style.color) : "inherit"
+              backgroundColor: style.color || "transparent",
+              color: textColorFor(style.color)
             }
           }, content));
         }
@@ -127,9 +155,10 @@
       const selectedText = (editorRef.current?.value || "").slice(start, end);
       return {
         selectedText,
+        annotationId: annotationId || null,
         position: positionForOffsets(start, end),
         apply(annotation) {
-          setAnnotations((current) => current.concat({
+          onAnnotationsChange((current) => current.concat({
             id: annotation.id,
             type: annotation.type,
             start,
@@ -141,10 +170,14 @@
           onSelectionChange(null);
           onHoverContext(null, null);
         },
-        clear() {
-          setAnnotations((current) => annotationId
-            ? current.filter((item) => item.id !== annotationId)
-            : current.filter((item) => item.end <= start || item.start >= end));
+        clear(types) {
+          const selectedTypes = new Set(types || []);
+          onAnnotationsChange((current) => current.filter((item) => {
+            const matchesTarget = annotationId
+              ? (this.annotationIds || [annotationId]).includes(item.id)
+              : !(item.start < end && item.end > start);
+            return !matchesTarget || !selectedTypes.has(item.type);
+          }));
           onSelectionChange(null);
           onHoverContext(null, null);
         }
@@ -171,7 +204,7 @@
       const oldEnd = oldValue.length - suffix;
       const newEnd = nextValue.length - suffix;
       const delta = newEnd - oldEnd;
-      setAnnotations((current) => current.map((item) => {
+      onAnnotationsChange((current) => current.map((item) => {
         if (item.end <= prefix) return item;
         if (item.start >= oldEnd) return { ...item, start: item.start + delta, end: item.end + delta };
         if (item.start >= prefix && item.end <= oldEnd) return { ...item, end: item.start };
@@ -186,44 +219,33 @@
       readSelection();
     }
 
-    function offsetAtPoint(event) {
-      const mirror = mirrorRef.current;
-      if (!mirror) return null;
-      let range = null;
-      if (document.caretRangeFromPoint) range = document.caretRangeFromPoint(event.clientX, event.clientY);
-      else if (document.caretPositionFromPoint) {
-        const point = document.caretPositionFromPoint(event.clientX, event.clientY);
-        if (point) {
-          range = document.createRange();
-          range.setStart(point.offsetNode, point.offset);
-          range.collapse(true);
-        }
-      }
-      if (!range || !mirror.contains(range.startContainer)) return null;
-      const walker = document.createTreeWalker(mirror, NodeFilter.SHOW_TEXT);
-      let node;
-      let offset = 0;
-      while ((node = walker.nextNode())) {
-        if (node === range.startContainer) return offset + range.startOffset;
-        offset += node.nodeValue.length;
-      }
-      return null;
-    }
-
     function handlePointerMove(event) {
       const editor = editorRef.current;
       if (!editor || editor.selectionStart !== editor.selectionEnd) return;
-      const offset = offsetAtPoint(event);
-      const annotation = annotations.find((item) => item.start <= offset && offset < item.end &&
-        (styleById.get(item.id) || item.style) &&
-        isActive({ ...item, type: (styleById.get(item.id) || item.style).type || item.type }));
-      if (!annotation) {
+
+      const matchingAnnotations = annotations.filter((item) => {
+        const style = styleById.get(item.id) || item.style;
+        if (!style) return false;
+        const range = rangeForOffsets(item.start, item.end);
+        return range && Array.from(range.getClientRects()).some((rect) =>
+          event.clientX >= rect.left && event.clientX <= rect.right &&
+          event.clientY >= rect.top && event.clientY <= rect.bottom
+        );
+      });
+
+      if (!matchingAnnotations.length) {
         onHoverContext(null, null);
         return;
       }
+
+      const annotation = matchingAnnotations[0];
       const target = makeTarget(annotation.start, annotation.end, annotation.id);
-      const rect = positionForOffsets(annotation.start, annotation.end);
-      onHoverContext(target, rect ? { x: rect.x, y: rect.y } : null);
+      target.annotationIds = matchingAnnotations.map(item => item.id);
+      const mobile = event.pointerType === "touch" || window.matchMedia("(max-width: 700px)").matches;
+      onHoverContext(target, {
+        x: Math.max(8, Math.min(event.clientX, window.innerWidth - 36)),
+        y: Math.max(8, Math.min(event.clientY + (mobile ? 42 : 12), window.innerHeight - 36))
+      });
     }
 
     const lines = value.split("\n");
@@ -258,18 +280,39 @@
           setEditorScrollTop(event.currentTarget.scrollTop);
           syncScroll();
         },
-        onSelect: readSelection,
-        onMouseUp: readSelection,
-        onTouchEnd: readSelection,
-        onKeyUp: readSelection,
+        onMouseUp: () => { if (!touchActive.current) readSelection(); },
+        onKeyUp: event => { if (event.key !== "Escape") readSelection(); },
         onMouseMove: handlePointerMove,
-        onMouseLeave: () => onHoverContext(null, null),
+        onMouseLeave: event => {
+          const next = event.relatedTarget;
+          if (next && next.closest && next.closest(".transtext-menu, .transtext-tooltip")) return;
+          onHoverContext(null, null);
+        },
+        onTouchStart: event => {
+          touchActive.current = true;
+          const touch = event.touches[0];
+          if (touch) handlePointerMove({ clientX: touch.clientX, clientY: touch.clientY });
+        },
+        onTouchMove: event => {
+          const touch = event.touches[0];
+          if (touch) handlePointerMove({ clientX: touch.clientX, clientY: touch.clientY });
+        },
+        onTouchEnd: () => {
+          const editor = editorRef.current;
+          if (editor && editor.selectionStart !== editor.selectionEnd) readSelection();
+          setTimeout(() => { touchActive.current = false; }, 800);
+        },
         spellCheck: true
       }),
       showSyllables && h("aside", {
         className: "syllable-gutter",
         "aria-label": "Syllable count per line",
-        style: { transform: "translateY(" + (-editorScrollTop) + "px)" }
+        style: {
+          transform: "translateY(" + (-editorScrollTop) + "px)",
+          right: sidebarOpen && window.innerWidth > 700 ? "calc(50vw - 9vw)" : "0",
+          display: sidebarOpen && window.innerWidth <= 700 ? "none" : "flex",
+          color: "#000000"
+        }
       }, syllableCounts.map((count, index) => h("span", {
         className: "syllable-line-count",
         key: index,

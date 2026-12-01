@@ -1,0 +1,574 @@
+(function () {
+  const h = React.createElement;
+
+  function randomHighlightColor() {
+    const channel = () => Math.floor(75 + Math.random() * 170).toString(16).padStart(2, "0");
+    return "#" + channel() + channel() + channel();
+  }
+
+  function App() {
+    const [initialProject] = React.useState(() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem("piddock-project"));
+        return saved && saved.format === "piddock" && saved.version === 1 ? saved.data : null;
+      } catch (error) { return null; }
+    });
+    const [text, setText] = React.useState(initialProject?.text || "");
+    const [transtextOpen, setTranstextOpen] = React.useState(initialProject?.transtextOpen ?? false);
+    const [activeSidebarTab, setActiveSidebarTab] = React.useState(initialProject?.activeSidebarTab || "Intertext");
+    const [fictionalizations, setFictionalizations] = React.useState(initialProject?.fictionalizations ?? []);
+    const [highlights, setHighlights] = React.useState(initialProject?.highlights ?? []);
+    const [allusions, setAllusions] = React.useState(initialProject?.allusions ?? []);
+    const [allusionColor, setAllusionColor] = React.useState(initialProject?.allusionColor || "#d9e8ff");
+    const [narrativeParts, setNarrativeParts] = React.useState(initialProject?.narrativeParts ?? []);
+    const [narrativeHighlights, setNarrativeHighlights] = React.useState(initialProject?.narrativeHighlights ?? []);
+    const [paratext, setParatext] = React.useState(initialProject?.paratext || {
+      title: "",
+      titleColor: "#fce5cd",
+      preface: "",
+      prefaceColor: "#d9ead3",
+      reviews: []
+    });
+    const [architext, setArchitext] = React.useState(initialProject?.architext || {
+      genres: [{ id: "genre-default", name: "", color: randomHighlightColor() }],
+      selectedLengthCategory: "short-story",
+      poeticForm: "",
+      wordCounts: [
+        { id: "flash-fiction", type: "Flash Fiction", words: 500 },
+        { id: "short-story", type: "Short Story", words: 5000 },
+        { id: "novelette", type: "Novelette", words: 17500 },
+        { id: "novella", type: "Novella", words: 40000 },
+        { id: "novel", type: "Novel", words: 80000 },
+        { id: "epic", type: "Epic", words: 120000 }
+      ]
+    });
+    const [annotations, setAnnotations] = React.useState(initialProject?.annotations ?? []);
+    const [selection, setSelection] = React.useState(null);
+    const [hoverContext, setHoverContext] = React.useState(null);
+    const [highlightedTranstext, setHighlightedTranstext] = React.useState(null);
+    const [menuMode, setMenuMode] = React.useState("hidden");
+    const [menuPosition, setMenuPosition] = React.useState(null);
+    const [tooltipPosition, setTooltipPosition] = React.useState(null);
+    const [annotationRecords, setAnnotationRecords] = React.useState(initialProject?.annotationRecords ?? []);
+    const [, setHistoryVersion] = React.useState(0);
+    const nextId = React.useRef(1);
+    const history = React.useRef(null);
+    const pendingHistorySnapshot = React.useRef(null);
+
+    function addNarrativePart() {
+      setNarrativeParts(items => items.concat({
+        id: "narrative-part-" + nextId.current++,
+        description: "",
+        color: randomHighlightColor()
+      }));
+    }
+
+    function addFictionalization() {
+      const id = "fictionalization-" + nextId.current++;
+      setFictionalizations(items => items.concat({
+        id,
+        fictionalization: "",
+        fictionalized: "",
+        description: "",
+        color: randomHighlightColor()
+      }));
+    }
+
+    function placeMenu(x, y) {
+      const width = Math.min(380, window.innerWidth - 32);
+      return {
+        x: Math.max(12, Math.min(x + 12, window.innerWidth - width - 12)),
+        y: Math.max(12, Math.min(y + 12, window.innerHeight - 220))
+      };
+    }
+
+    function placeTooltip(x, y) {
+      return {
+        x: Math.max(8, Math.min(x + 10, window.innerWidth - 36)),
+        y: Math.max(8, Math.min(y + 10, window.innerHeight - 36))
+      };
+    }
+
+    function handleSelection(nextSelection) {
+      setSelection(nextSelection);
+      setHoverContext(null);
+      if (nextSelection) {
+        const matchingAnnotations = annotations.filter(item =>
+          item.start < nextSelection.end && item.end > nextSelection.start
+        );
+        const matchingIds = new Set(matchingAnnotations.map(item => item.id));
+        setHighlightedTranstext(annotationRecords.filter(record => matchingIds.has(record.id)).map(record => ({
+          ...record,
+          annotationId: record.id
+        })));
+      } else {
+        setHighlightedTranstext([]);
+      }
+      if (nextSelection) {
+        const position = nextSelection.position || {
+          x: window.innerWidth / 2,
+          y: window.innerHeight / 2
+        };
+        setMenuPosition(placeMenu(position.x, position.y));
+        setMenuMode("full");
+      } else {
+        setMenuMode("hidden");
+      }
+    }
+
+    function handleHover(target, position) {
+      if (!target) {
+        setHoverContext(null);
+        setHighlightedTranstext([]);
+        setMenuMode("hidden");
+        return;
+      }
+      const ids = target.annotationIds || [target.annotationId];
+      const records = annotationRecords.filter(item => ids.includes(item.id));
+      const tabsByType = {
+        allusion: "Intertext",
+        fictionalization: "Hypertext",
+        "paratext-title": "Paratext",
+        "paratext-preface": "Paratext",
+        "paratext-review": "Paratext",
+        genre: "Architext",
+        narrative: "Metatext"
+      };
+      setHighlightedTranstext(records.map(record => ({
+        ...record,
+        tab: tabsByType[record.type] || null,
+        annotationId: record.id
+      })));
+      setHoverContext(target);
+      setSelection(null);
+      if (position) {
+        setMenuPosition(placeMenu(position.x, position.y));
+        setTooltipPosition(placeTooltip(position.x, position.y));
+        setMenuMode("tooltip");
+      } else {
+        setMenuMode("hidden");
+      }
+    }
+
+    function applyAnnotation(type, entityId, color) {
+      const target = selection || hoverContext;
+      if (!target || !target.apply) return;
+      if (type === "allusion") {
+        color = randomHighlightColor();
+        setAllusionColor(color);
+      }
+      const id = "annotation-" + nextId.current++;
+      target.apply({ id, type, color, entityId });
+      setAnnotationRecords(items => items.concat({ id, type, entityId }));
+      if (type === "allusion") {
+        setAllusions(items => items.concat({
+          id,
+          selectedText: target.selectedText,
+          reference: "",
+          description: "",
+          hypotextName: "",
+          hypotextUrl: "",
+          color
+        }));
+      }
+      if (type === "fictionalization") {
+        setHighlights(items => items.concat({ id, fictionalizationId: entityId }));
+      }
+      if (type === "narrative") {
+        setNarrativeHighlights(items => items.concat({ id, partId: entityId }));
+      }
+      setSelection(null);
+      setHoverContext(null);
+      setMenuMode("hidden");
+    }
+
+    function applyFictionalization(id) {
+      const item = fictionalizations.find(entry => entry.id === id);
+      if (item) applyAnnotation("fictionalization", id, item.color);
+    }
+
+    function applyNarrativePart(id) {
+      const item = narrativeParts.find(entry => entry.id === id);
+      if (item) applyAnnotation("narrative", id, item.color);
+    }
+
+    function applyParatext(field) {
+      const color = field === "title" ? paratext.titleColor : paratext.prefaceColor;
+      applyAnnotation("paratext-" + field, field, color);
+    }
+
+    function applyReview(id) {
+      const review = paratext.reviews.find(item => item.id === id);
+      if (review) applyAnnotation("paratext-review", id, review.color);
+    }
+
+    function updateAllusionColor(color) {
+      setAllusionColor(color);
+      setAllusions(items => items.map(item => ({ ...item, color })));
+    }
+
+    function deleteAllusion(id) {
+      setAllusions(items => items.filter(item => item.id !== id));
+      setAnnotations(items => items.filter(item => item.id !== id));
+      setAnnotationRecords(items => items.filter(item => item.id !== id));
+      setHighlightedTranstext(items => items.filter(item => item.annotationId !== id && item.id !== id));
+      setSelection(null);
+      setHoverContext(null);
+      setMenuMode("hidden");
+    }
+
+    function deleteFictionalization(id) {
+      const annotationIds = new Set(annotationRecords
+        .filter(item => item.type === "fictionalization" && item.entityId === id)
+        .map(item => item.id));
+      setFictionalizations(items => items.filter(item => item.id !== id));
+      setHighlights(items => items.filter(item =>
+        item.fictionalizationId !== id && !annotationIds.has(item.id)
+      ));
+      setAnnotations(items => items.filter(item => !annotationIds.has(item.id)));
+      setAnnotationRecords(items => items.filter(item => !annotationIds.has(item.id)));
+      setHighlightedTranstext(items => items.filter(item =>
+        !annotationIds.has(item.annotationId || item.id)
+      ));
+      setSelection(null);
+      setHoverContext(null);
+      setMenuMode("hidden");
+    }
+
+    function applyGenre(id) {
+      const genre = architext.genres.find(item => item.id === id);
+      if (genre) applyAnnotation("genre", id, genre.color);
+    }
+
+    function clearContext(tab) {
+      const target = selection || hoverContext;
+      const typesByTab = {
+        Intertext: ["allusion"],
+        Hypertext: ["fictionalization"],
+        Paratext: ["paratext-title", "paratext-preface", "paratext-review"],
+        Architext: ["genre"],
+        Metatext: ["narrative"]
+      };
+      const types = typesByTab[tab] || [];
+      const matchesTarget = item => {
+        if (!target) return false;
+        if (target.annotationIds || target.annotationId) {
+          const ids = target.annotationIds || [target.annotationId];
+          return ids.includes(item.id);
+        }
+        return item.start < target.end && item.end > target.start;
+      };
+      const removedIds = new Set(annotations
+        .filter(item => types.includes(item.type) && matchesTarget(item))
+        .map(item => item.id));
+      if (target && target.clear) target.clear(types);
+      if (tab === "Intertext") {
+        setAllusions(items => items.filter(item => !removedIds.has(item.id)));
+      }
+      if (tab === "Hypertext") {
+        setHighlights(items => items.filter(item => !removedIds.has(item.id)));
+      }
+      if (tab === "Metatext") {
+        setNarrativeHighlights(items => items.filter(item => !removedIds.has(item.id)));
+      }
+      setAnnotationRecords(items => items.filter(item => !removedIds.has(item.id)));
+      setSelection(null);
+      setHoverContext(null);
+      setHighlightedTranstext([]);
+      setMenuMode("hidden");
+    }
+
+    function updateAnnotatedText(values) {
+      setAllusions(items => items.map(item =>
+        values[item.id] !== undefined
+          ? { ...item, selectedText: values[item.id] }
+          : item
+      ));
+    }
+
+    function projectData() {
+      return { text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, transtextOpen, activeSidebarTab };
+    }
+
+    function historyData() {
+      const { transtextOpen: _transtextOpen, activeSidebarTab: _activeSidebarTab, ...content } = projectData();
+      return content;
+    }
+
+    function createNewProject() {
+      setText("");
+      setAnnotations([]);
+      setFictionalizations([]);
+      setHighlights([]);
+      setAllusions([]);
+      setAllusionColor("#d9e8ff");
+      setNarrativeParts([]);
+      setNarrativeHighlights([]);
+      setParatext({
+        title: "",
+        titleColor: "#fce5cd",
+        preface: "",
+        prefaceColor: "#d9ead3",
+        reviews: []
+      });
+      setArchitext({
+        genres: [{ id: "genre-default", name: "", color: randomHighlightColor() }],
+        selectedLengthCategory: "short-story",
+        poeticForm: "",
+        wordCounts: [
+          { id: "flash-fiction", type: "Flash Fiction", words: 500 },
+          { id: "short-story", type: "Short Story", words: 5000 },
+          { id: "novelette", type: "Novelette", words: 17500 },
+          { id: "novella", type: "Novella", words: 40000 },
+          { id: "novel", type: "Novel", words: 80000 },
+          { id: "epic", type: "Epic", words: 120000 }
+        ]
+      });
+      setAnnotationRecords([]);
+      setSelection(null);
+      setHoverContext(null);
+      setHighlightedTranstext([]);
+      setMenuMode("hidden");
+      nextId.current = 1;
+    }
+
+    function restoreProject(data) {
+      setText(data.text);
+      setAnnotations(data.annotations);
+      setFictionalizations(data.fictionalizations);
+      setHighlights(data.highlights);
+      setAllusions(data.allusions);
+      setAllusionColor(data.allusionColor);
+      setNarrativeParts(data.narrativeParts);
+      setNarrativeHighlights(data.narrativeHighlights);
+      setParatext(data.paratext);
+      setArchitext(data.architext);
+      setAnnotationRecords(data.annotationRecords);
+      if (typeof data.transtextOpen === "boolean") setTranstextOpen(data.transtextOpen);
+      if (data.activeSidebarTab) setActiveSidebarTab(data.activeSidebarTab);
+      nextId.current = Date.now();
+      setSelection(null);
+      setHoverContext(null);
+      setHighlightedTranstext([]);
+      setMenuMode("hidden");
+    }
+
+    if (!history.current) {
+      history.current = { past: [], future: [], current: JSON.stringify(historyData()) };
+    }
+
+    function travelHistory(direction) {
+      const state = history.current;
+      if (!state) return;
+      const source = direction === "undo" ? state.past : state.future;
+      const destination = direction === "undo" ? state.future : state.past;
+      if (!source.length) return;
+      destination.push(state.current);
+      const snapshot = source.pop();
+      const previousData = JSON.parse(state.current);
+      const nextData = JSON.parse(snapshot);
+      const changedKeys = Object.keys(nextData).filter(key =>
+        JSON.stringify(previousData[key]) !== JSON.stringify(nextData[key])
+      );
+      const textChanged = previousData.text !== nextData.text;
+      const tabForKey = {
+        allusions: "Intertext",
+        allusionColor: "Intertext",
+        fictionalizations: "Hypertext",
+        highlights: "Hypertext",
+        paratext: "Paratext",
+        architext: "Architext",
+        narrativeParts: "Metatext",
+        narrativeHighlights: "Metatext"
+      };
+      let modifiedTab = changedKeys.map(key => tabForKey[key]).find(Boolean);
+      if (!modifiedTab && changedKeys.includes("annotations")) {
+        const oldIds = new Set((previousData.annotations || []).map(item => item.id));
+        const newIds = new Set((nextData.annotations || []).map(item => item.id));
+        const changedIds = [...oldIds].filter(id => !newIds.has(id))
+          .concat([...newIds].filter(id => !oldIds.has(id)));
+        const records = (previousData.annotationRecords || []).concat(nextData.annotationRecords || []);
+        const tabByType = {
+          allusion: "Intertext",
+          fictionalization: "Hypertext",
+          "paratext-title": "Paratext",
+          "paratext-preface": "Paratext",
+          "paratext-review": "Paratext",
+          genre: "Architext",
+          narrative: "Metatext"
+        };
+        modifiedTab = changedIds.map(id => {
+          const record = records.find(item => item.id === id);
+          return record && tabByType[record.type];
+        }).find(Boolean);
+      }
+      if (textChanged || !modifiedTab) {
+        setTranstextOpen(false);
+      } else {
+        setTranstextOpen(true);
+        setActiveSidebarTab(modifiedTab);
+      }
+      state.current = snapshot;
+      pendingHistorySnapshot.current = snapshot;
+      setHistoryVersion(version => version + 1);
+      restoreProject(nextData);
+    }
+
+    React.useEffect(() => {
+      const snapshot = JSON.stringify(historyData());
+      if (pendingHistorySnapshot.current === snapshot) {
+        history.current.current = snapshot;
+        pendingHistorySnapshot.current = null;
+      } else if (snapshot !== history.current.current) {
+        history.current.past.push(history.current.current);
+        if (history.current.past.length > 100) history.current.past.shift();
+        history.current.current = snapshot;
+        history.current.future = [];
+      }
+      setHistoryVersion(version => version + 1);
+    }, [text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords]);
+
+    React.useEffect(() => {
+      try {
+        localStorage.setItem("piddock-project", JSON.stringify({
+          format: "piddock",
+          version: 1,
+          savedAt: new Date().toISOString(),
+          data: projectData()
+        }));
+      } catch (error) {
+        console.warn("Unable to save the Piddock project locally.", error);
+      }
+    }, [text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, transtextOpen, activeSidebarTab]);
+
+    const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
+    const annotationStyles = [
+      ...allusions.map(item => ({
+        id: item.id,
+        type: "allusion",
+        color: item.color || allusionColor
+      })),
+      ...highlights.map(item => {
+        const fictionalization = fictionalizations.find(entry => entry.id === item.fictionalizationId);
+        return {
+          id: item.id,
+          type: "fictionalization",
+          color: fictionalization ? fictionalization.color : "#fff2a8"
+        };
+      }),
+      ...narrativeHighlights.map(item => {
+        const part = narrativeParts.find(entry => entry.id === item.partId);
+        return {
+          id: item.id,
+          type: "narrative",
+          color: part ? part.color : "transparent"
+        };
+      }),
+      ...annotationRecords
+        .filter(item => item.type.startsWith("paratext-"))
+        .map(item => ({
+          id: item.id,
+          type: item.type,
+          color: item.type === "paratext-title"
+            ? paratext.titleColor
+            : item.type === "paratext-preface"
+              ? paratext.prefaceColor
+              : (paratext.reviews.find(review => review.id === item.entityId) || {}).color || "#dddddd"
+        })),
+      ...annotationRecords
+        .filter(item => item.type === "genre")
+        .map(item => {
+          const genre = architext.genres.find(entry => entry.id === item.entityId);
+          return {
+            id: item.id,
+            type: "genre",
+            color: genre ? genre.color : "transparent"
+          };
+        })
+    ];
+
+    return h(
+      React.Fragment,
+      null,
+      h("div", { className: "project-actions", "aria-label": "Project files" },
+        h(New, { onClick: createNewProject }),
+        h(Save, { data: projectData(), title: paratext.title }),
+        h(Open, { onOpen: restoreProject }),
+        h(Export, { data: projectData(), title: paratext.title })
+      ),
+      h("main", { className: "workspace" },
+        h(Text, {
+          value: text,
+          onChange: setText,
+          activeTab: activeSidebarTab,
+          sidebarOpen: transtextOpen,
+          annotationStyles,
+          onSelectionChange: handleSelection,
+          onHoverContext: handleHover,
+          annotations,
+          onAnnotationsChange: setAnnotations,
+          onAnnotatedTextChange: updateAnnotatedText
+        })
+      ),
+      h("div", { className: "history-actions", "aria-label": "Undo and redo" },
+        h(Undo, { disabled: history.current.past.length === 0, onClick: () => travelHistory("undo") }),
+        h(Redo, { disabled: history.current.future.length === 0, onClick: () => travelHistory("redo") })
+      ),
+      h(ToggleTranstext, {
+        isOpen: transtextOpen,
+        onClick: () => setTranstextOpen(open => !open)
+      }),
+      h(Transtext, {
+        isOpen: transtextOpen,
+        activeTab: activeSidebarTab,
+        onActiveTabChange: setActiveSidebarTab,
+        fictionalizations,
+        onFictionalizationsChange: setFictionalizations,
+        onAddFictionalization: addFictionalization,
+        onDeleteFictionalization: deleteFictionalization,
+        allusions,
+        onAllusionsChange: setAllusions,
+        onDeleteAllusion: deleteAllusion,
+        allusionColor,
+        onAllusionColorChange: updateAllusionColor,
+        paratext,
+        onParatextChange: setParatext,
+        architext,
+        onArchitextChange: setArchitext,
+        wordCount,
+        narrativeParts,
+        onNarrativePartsChange: setNarrativeParts,
+        onAddNarrativePart: addNarrativePart,
+      }),
+      h(TranstextTooltip, {
+        position: tooltipPosition,
+        visible: menuMode === "tooltip" && !!hoverContext && highlightedTranstext.some(item => item.tab === activeSidebarTab),
+        onClick: () => setMenuMode("full")
+      }),
+      h(TranstextMenu, {
+        selection,
+        hoverContext,
+        highlightedTranstext,
+        mode: menuMode,
+        position: menuPosition,
+        fictionalizations,
+        sidebarActiveTab: activeSidebarTab,
+        paratext,
+        architext,
+        narrativeParts,
+        onApplyParatext: applyParatext,
+        onApplyReview: applyReview,
+        onApplyGenre: applyGenre,
+        onApplyNarrativePart: applyNarrativePart,
+        onExpand: () => setMenuMode("full"),
+        onApply: applyFictionalization,
+        onAddAllusion: () => applyAnnotation("allusion", null, allusionColor),
+        onClear: clearContext
+      })
+    );
+  }
+
+  const rootElement = document.getElementById("root");
+  const root = ReactDOM.createRoot(rootElement);
+  root.render(h(App));
+})();

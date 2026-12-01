@@ -1,7 +1,44 @@
-<html>
+<!doctype html>
+<html lang="en">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ffffff" />
     <title>Piddock</title>
+    <link rel="icon" type="image/jpeg" href="files/favicon.jpg" />
+    <link rel="stylesheet" href="styles.css" />
+    <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+    <script type="module">
+      import { syllableCount } from "https://cdn.jsdelivr.net/npm/syllable-count-english-frontend@1.0.7/+esm";
+      window.syllableCount = syllableCount;
+      window.dispatchEvent(new Event("syllable-counter-ready"));
+    </script>
+    <script defer src="components/Text.js"></script>
+    <script defer src="components/Fictionalizations.js"></script>
+    <script defer src="components/Allusions.js"></script>
+    <script defer src="components/Peritext.js"></script>
+    <script defer src="components/Epitext.js"></script>
+    <script defer src="components/Intertext.js"></script>
+    <script defer src="components/Hypertext.js"></script>
+    <script defer src="components/Paratext.js"></script>
+    <script defer src="components/Architext.js"></script>
+    <script defer src="components/NarrativeStructure.js"></script>
+    <script defer src="components/Metatext.js"></script>
+    <script defer src="components/Transtext.js"></script>
+    <script defer src="components/ToggleTranstext.js"></script>
+    <script defer src="components/TranstextTooltip.js"></script>
+    <script defer src="components/New.js"></script>
+    <script defer src="components/Undo.js"></script>
+    <script defer src="components/Redo.js"></script>
+    <script defer src="components/Save.js"></script>
+    <script defer src="components/Open.js"></script>
+    <script defer src="components/Export.js"></script>
+    <script defer src="components/Icon.js"></script>
+    <script defer src="components/TranstextMenu.js"></script>
+    <script defer src="app.js"></script>
   </head>
   <body>
+    <div id="root"></div>
   </body>
 </html>
