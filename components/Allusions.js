@@ -1,6 +1,6 @@
 (function () {
   const h = React.createElement;
-  function Allusions({ items, onChange, color, onColorChange }) {
+  function Allusions({ items, onChange, onDelete, color, onColorChange }) {
     const [editing, setEditing] = React.useState({});
     function updateItem(id, changes) {
       onChange(items.map(item => item.id === id ? { ...item, ...changes } : item));
@@ -44,6 +44,13 @@
                 )
               )
             ),
+            h("button", {
+              type: "button",
+              className: "delete-allusion",
+              onClick: () => onDelete(item.id),
+              "aria-label": "Delete allusion",
+              title: "Delete allusion"
+            }, h(Icon, { name: "trash-2" })),
             h("textarea", { className: "allusion-description", rows: 2, value: item.description || "", placeholder: "Description", "aria-label": "Allusion description", onChange: event => updateItem(item.id, { description: event.target.value }) })
           );
         })
