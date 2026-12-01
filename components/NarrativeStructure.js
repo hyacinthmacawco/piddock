@@ -63,7 +63,7 @@
           }, h(Icon, { name: "grip" })),
           h("input", { className: "narrative-part-color", type: "color", value: part.color, onChange: (event) => updatePart(part.id, { color: event.target.value }), "aria-label": "Highlight colour for part " + (index + 1) }),
           h("textarea", { value: part.description, rows: 2, placeholder: "Describe this part...", "aria-label": "Narrative part " + (index + 1), onChange: (event) => updatePart(part.id, { description: event.target.value }) }),
-          h("button", { type: "button", className: "delete-narrative-part", onClick: () => onChange(parts.filter(item => item.id !== part.id)), "aria-label": "Delete narrative part " + (index + 1), title: "Delete part" }, h(Icon, { name: "trash-2" }), h("span", null, "Delete"))
+          h("button", { type: "button", className: "delete-narrative-part", onClick: () => onChange(parts.filter(item => item.id !== part.id)), "aria-label": "Delete narrative part " + (index + 1), title: "Delete part" }, h(Icon, { name: "trash-2" }))
         ))
       )
     );
