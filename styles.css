@@ -1279,3 +1279,60 @@ body {
 }
 .transtext-menu-clear:hover { color: #111; }
 .transtext-menu-clear .icon { width: 15px; height: 15px; }
+
+
+/* Length category fields and narrative part controls */
+.word-count-category input.word-count-value {
+  width: 82px;
+  min-width: 0;
+  padding: 5px 0;
+  border: 0;
+  border-bottom: 1px solid #dedcd6;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: #000;
+  font: 400 12px/1.5 "Libre Baskerville", Georgia, serif;
+  text-align: left;
+  appearance: textfield;
+  -moz-appearance: textfield;
+  box-shadow: none;
+}
+.word-count-category input.word-count-value:focus {
+  border-bottom-color: #282724;
+  outline: 0;
+}
+.word-count-category input.word-count-value::-webkit-inner-spin-button,
+.word-count-category input.word-count-value::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.paratext-field .paratext-highlight-row textarea {
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid #dedcd6;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: #282724;
+  font: 400 13px/1.6 "Libre Baskerville", Georgia, serif;
+  box-shadow: none;
+}
+.paratext-field .paratext-highlight-row textarea:focus {
+  border-bottom-color: #282724;
+  outline: 0;
+}
+.delete-narrative-part {
+  display: grid;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #77756f;
+  cursor: pointer;
+}
+.delete-narrative-part:hover { color: #111; }
+.delete-narrative-part .icon { width: 16px; height: 16px; }
