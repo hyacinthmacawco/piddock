@@ -207,6 +207,16 @@
       setAllusions(items => items.map(item => ({ ...item, color })));
     }
 
+    function deleteAllusion(id) {
+      setAllusions(items => items.filter(item => item.id !== id));
+      setAnnotations(items => items.filter(item => item.id !== id));
+      setAnnotationRecords(items => items.filter(item => item.id !== id));
+      setHighlightedTranstext(items => items.filter(item => item.annotationId !== id && item.id !== id));
+      setSelection(null);
+      setHoverContext(null);
+      setMenuMode("hidden");
+    }
+
     function applyGenre(id) {
       const genre = architext.genres.find(item => item.id === id);
       if (genre) applyAnnotation("genre", id, genre.color);
@@ -499,6 +509,7 @@
         onAddFictionalization: addFictionalization,
         allusions,
         onAllusionsChange: setAllusions,
+        onDeleteAllusion: deleteAllusion,
         allusionColor,
         onAllusionColorChange: updateAllusionColor,
         paratext,
