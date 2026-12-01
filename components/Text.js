@@ -165,10 +165,14 @@
           onSelectionChange(null);
           onHoverContext(null, null);
         },
-        clear() {
-          onAnnotationsChange((current) => annotationId
-            ? current.filter((item) => item.id !== annotationId)
-            : current.filter((item) => item.end <= start || item.start >= end));
+        clear(types) {
+          const selectedTypes = new Set(types || []);
+          onAnnotationsChange((current) => current.filter((item) => {
+            const matchesTarget = annotationId
+              ? (this.annotationIds || [annotationId]).includes(item.id)
+              : !(item.start < end && item.end > start);
+            return !matchesTarget || !selectedTypes.has(item.type);
+          }));
           onSelectionChange(null);
           onHoverContext(null, null);
         }
