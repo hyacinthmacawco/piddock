@@ -58,7 +58,10 @@
       className: "transtext-menu",
       style: { left: p.position.x + "px", top: p.position.y + "px" },
       role: "group", "aria-label": "Transtext menu",
-      onMouseDown: e => e.stopPropagation()
+      onMouseDown: e => {
+        e.stopPropagation();
+        if (e.target.closest("button, label")) e.preventDefault();
+      }
     },
       h("nav", { className: "transtext-menu-tabs", "aria-label": "Transtext categories" },
         tabs.map(t => h("button", { key: t, type: "button", className: "transtext-menu-tab" + (tab === t ? " is-active" : ""), onClick: () => setTab(t) }, t)),
