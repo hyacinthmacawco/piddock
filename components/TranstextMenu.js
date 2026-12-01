@@ -62,7 +62,7 @@
     },
       h("nav", { className: "transtext-menu-tabs", "aria-label": "Transtext categories" },
         tabs.map(t => h("button", { key: t, type: "button", className: "transtext-menu-tab" + (tab === t ? " is-active" : ""), onClick: () => setTab(t) }, t)),
-        h("button", { type: "button", className: "transtext-menu-clear", onClick: p.onClear, title: "Clear transtext", "aria-label": "Clear transtext" }, h(Icon, { name: "trash-2" }))
+        h("button", { type: "button", className: "transtext-menu-clear", onClick: () => p.onClear(tab), title: "Clear transtext", "aria-label": "Clear transtext" }, h(Icon, { name: "trash-2" }))
       ),
       panel
     );
