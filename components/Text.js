@@ -280,7 +280,7 @@
         onMouseMove: handlePointerMove,
         onMouseLeave: event => {
           const next = event.relatedTarget;
-          if (next && next.closest && next.closest(".transtext-tooltip")) return;
+          if (next && next.closest && next.closest(".transtext-menu, .transtext-tooltip")) return;
           onHoverContext(null, null);
         },
         onTouchStart: event => {
