@@ -6,16 +6,8 @@
     const hasHighlighted = (type, entityId) => highlighted.some(item =>
       item.type === type && (entityId === undefined || item.entityId === entityId)
     );
-    const [tab, setTab] = React.useState(p.sidebarActiveTab || "Intertext");
-    const was = React.useRef(false);
-    React.useEffect(() => {
-      const visible = p.mode !== "hidden";
-      if (visible && !was.current) setTab(p.sidebarActiveTab || "Intertext");
-      if (p.sidebarActiveTab && !highlighted.length) setTab(p.sidebarActiveTab);
-      was.current = visible;
-    }, [p.mode, p.sidebarActiveTab, highlighted.length]);
+    const tab = p.sidebarActiveTab || "Intertext";
     if (!target || !p.position || p.mode !== "full") return null;
-    const tabs = ["Intertext", "Hypertext", "Paratext", "Architext", "Metatext"];
     const hasTarget = !!(p.selection || p.hoverContext);
     let panel;
     if (tab === "Intertext") panel = h("div", { className: "transtext-menu-options" },
@@ -63,10 +55,7 @@
         if (e.target.closest("button, label")) e.preventDefault();
       }
     },
-      h("nav", { className: "transtext-menu-tabs", "aria-label": "Transtext categories" },
-        tabs.map(t => h("button", { key: t, type: "button", className: "transtext-menu-tab" + (tab === t ? " is-active" : ""), onClick: () => setTab(t) }, t)),
-        h("button", { type: "button", className: "transtext-menu-clear", onClick: () => p.onClear(tab), title: "Clear transtext", "aria-label": "Clear transtext" }, h(Icon, { name: "trash-2" }))
-      ),
+      h("button", { type: "button", className: "transtext-menu-clear", onClick: () => p.onClear(tab), title: "Delete highlight", "aria-label": "Delete highlight" }, h(Icon, { name: "trash-2" })),
       panel
     );
   }
