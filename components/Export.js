@@ -3,7 +3,7 @@
   function lines(items, fields) {
     return (items || []).map(item => fields.map(field => item[field] || "").filter(Boolean).join("\n")).filter(Boolean).join("\n\n");
   }
-  function Export({ data }) {
+  function Export({ data, title }) {
     function exportMarkdown() {
       const sections = [
         ["Text", data.text || ""],
@@ -18,8 +18,8 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      const title = data.paratext && data.paratext.title ? data.paratext.title : "";
-      const safeTitle = title.trim().replace(/[\\\\/:*?"<>|]/g, "").replace(/[. ]+$/g, "").trim();
+      const exportTitle = typeof title === "string" ? title : (data.paratext && data.paratext.title ? data.paratext.title : "");
+      const safeTitle = exportTitle.trim().replace(/[\\\\/:*?"<>|]/g, "").replace(/[. ]+$/g, "").trim();
       link.download = (safeTitle || "Untitled") + ".md";
       link.click();
       URL.revokeObjectURL(url);
