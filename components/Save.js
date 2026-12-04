@@ -1,7 +1,8 @@
 (function () {
   const h = React.createElement;
-  function Save({ data, title }) {
+  function Save({ data, title, onSave }) {
     function saveProject() {
+      if (onSave) onSave();
       const file = { format: "piddock", version: 1, savedAt: new Date().toISOString(), data };
       const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
