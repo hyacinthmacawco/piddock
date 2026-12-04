@@ -12,21 +12,21 @@
     function addReview() { change({ ...value, reviews: (value.reviews || []).concat({ id: "review-" + Date.now(), title: "", url: "", text: "", color: "#d9e8ff" }) }); }
     function updateReview(id, changes) { change({ ...value, reviews: (value.reviews || []).map(item => item.id === id ? { ...item, ...changes } : item) }); }
     function deleteReview(id) { change({ ...value, reviews: (value.reviews || []).filter(item => item.id !== id) }); }
-    function reviewHref(url) { const next = (url || "").trim(); return next ? (/^https?:\\/\\//i.test(next) ? next : "https://" + next) : ""; }
+    function reviewHref(url) { const next = (url || "").trim(); const lower = next.toLowerCase(); return next ? (lower.startsWith("http://") || lower.startsWith("https://") ? next : "https://" + next) : ""; }
     const reviews = value.reviews || [];
     return h("section", { className: "transtext-tab-panel paratext-panel", "aria-label": "Paratext" },
       h("div", { className: "paratext-field" },
-        h(TranstextElement, { title: "Title", color: value.titleColor, onColorChange: color => update("titleColor", color), texts: highlighted(["paratext-title"]) }),
+        h(Element, { title: "Title", color: value.titleColor, onColorChange: color => update("titleColor", color), texts: highlighted(["paratext-title"]) }),
         h("div", { className: "paratext-highlight-row" }, h("input", { type: "text", value: value.title || "", placeholder: "Title", onChange: event => update("title", event.target.value) }))
       ),
       h("div", { className: "paratext-field" },
-        h(TranstextElement, { title: "Preface", color: value.prefaceColor, onColorChange: color => update("prefaceColor", color), texts: highlighted(["paratext-preface"]) }),
+        h(Element, { title: "Preface", color: value.prefaceColor, onColorChange: color => update("prefaceColor", color), texts: highlighted(["paratext-preface"]) }),
         h("div", { className: "paratext-highlight-row" }, h("textarea", { value: value.preface || "", rows: 4, placeholder: "Preface", onChange: event => update("preface", event.target.value) }))
       ),
       h(Chapters, { items: props.chapters || [], onChange: props.onChaptersChange, onAdd: props.onAddChapter, onSelect: props.onSelectChapter, selectedId: props.selectedChapterId, annotations, text }),
       h(Prompt, { value: props.prompt, onChange: props.onPromptChange, color: props.promptColor, onColorChange: props.onPromptColorChange, annotations, text }),
       h("section", { className: "reviews-section" },
-        h(TranstextElement, { title: "Reviews", onAdd: addReview, texts: highlighted(["paratext-review"]) }),
+        h(Element, { title: "Reviews", onAdd: addReview, texts: highlighted(["paratext-review"]) }),
         h("div", { className: "reviews-list" }, reviews.map((review, index) => h("div", { className: "review-item", key: review.id },
           h(HighlightSelector, { value: review.color || "#f2e5d5", onChange: color => updateReview(review.id, { color }), ariaLabel: "Highlight colour for review " + (index + 1) }),
           h("div", { className: "review-content" },
