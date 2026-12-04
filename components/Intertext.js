@@ -1,9 +1,1 @@
-(function () {
-  const h = React.createElement;
-  function Intertext({ allusions, onAllusionsChange, onDeleteAllusion, allusionColor, onAllusionColorChange }) {
-    return h("section", { className: "transtext-tab-panel", "aria-label": "Intertext" },
-      h(Allusions, { items: allusions, onChange: onAllusionsChange, onDelete: onDeleteAllusion, color: allusionColor, onColorChange: onAllusionColorChange })
-    );
-  }
-  window.Intertext = Intertext;
-})();
+(function(){const h=React.createElement;function Intertext(p){return h("section",{className:"transtext-tab-panel","aria-label":"Intertext"},h(Allusions,{items:p.allusions,onChange:p.onAllusionsChange,onDelete:p.onDeleteAllusion,color:p.allusionColor,onColorChange:p.onAllusionColorChange,annotations:p.annotations,text:p.text}));}window.Intertext=Intertext;})();
