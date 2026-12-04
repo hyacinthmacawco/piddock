@@ -1473,3 +1473,23 @@ body {
 .text-library-entry .delete-text:hover{color:#111}
 .history-actions{display:flex;align-items:center;gap:9px}
 @media(max-width:700px){.context-sidebar,.abtext-sidebar{padding:14px}.context-tab,.abtext-tab{font-size:13px}}
+
+/* Consistent black typography and nested heading hierarchy */
+#root,#root *{color:#000}
+#root input::placeholder,#root textarea::placeholder,#root [contenteditable=true]:empty::before{color:#a7a7a7}
+.text-library-entry{display:flex;align-items:center;gap:5px;padding:3px 4px;background:color-mix(in srgb,var(--text-highlight,#fff) 18%,white)}
+.text-library-entry .text-library-item{font-family:"Libre Baskerville",Georgia,serif;font-size:12px;font-weight:400;color:#000;text-align:left}
+.text-library-entry .delete-text{display:grid;flex:0 0 28px;width:28px;height:28px;place-items:center;padding:0;border:0;background:transparent;cursor:pointer}
+.text-library-entry .delete-text .icon,.text-library-entry .project-action .icon{width:20px;height:20px}
+.text-library-entry .delete-text,.text-library-entry .project-action{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;padding:4px}
+.highlight-selector{cursor:pointer}
+.highlight-selector input{cursor:pointer}
+.nested-list-heading{margin:12px 0 8px;font:400 14px/1.3 "Gloock",Georgia,serif}
+.serialization-section>.paratext-section-heading h3,.chapters-section>.paratext-section-heading h3{font:400 14px/1.3 "Gloock",Georgia,serif;margin:0}
+.word-count-category{justify-content:flex-start!important;text-align:left!important}
+.word-count-category .word-count-type{flex:0 1 auto!important;text-align:left!important}
+.word-count-category .word-count-value{margin-left:0!important;text-align:left!important}
+.context-sidebar h2,.abtext-sidebar h2{font-size:19px}
+.context-sidebar h3,.abtext-sidebar h3{font-size:15px}
+.context-tab,.abtext-tab{font-weight:700;font-size:14px}
+@media(max-width:700px){.context-tab,.abtext-tab{font-size:13px}}
