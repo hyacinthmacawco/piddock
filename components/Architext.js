@@ -116,8 +116,7 @@
       h(
         "section",
         { className: "architext-genres" },
-        h(PiddockElement, { title: "Genres", onAdd: addGenre, texts: (props.annotations || []).filter(item => item.type === "genre").map(item => ({ id: item.id, text: (props.text || "").slice(item.start, item.end) })), onDeleteText: props.onDeleteAnnotation }),
-        genreItems
+        h(PiddockElement, { title: "Genres", onAdd: addGenre, texts: (props.annotations || []).filter(item => item.type === "genre").map(item => ({ id: item.id, text: (props.text || "").slice(item.start, item.end) })), onDeleteText: props.onDeleteAnnotation }, genreItems)
       ),
       h(PoeticForm, {
         items: Array.isArray(value.poeticForm) ? value.poeticForm : [],
