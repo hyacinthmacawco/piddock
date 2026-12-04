@@ -454,7 +454,7 @@
         history.current.future = [];
       }
       setHistoryVersion(version => version + 1);
-    }, [text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, serializationParts, chapters, prompt]);
+    }, [text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, serializationParts, selectedSerializationId, chapters, selectedChapterId, prompt]);
 
     React.useEffect(() => {
       try {
@@ -467,7 +467,7 @@
       } catch (error) {
         console.warn("Unable to save the Piddock project locally.", error);
       }
-    }, [text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, serializationParts, chapters, prompt, abtextOpen, activeSidebarTab]);
+    }, [text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, serializationParts, selectedSerializationId, chapters, selectedChapterId, prompt, abtextOpen, activeSidebarTab]);
 
     const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
     const annotationStyles = [
