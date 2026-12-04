@@ -4,7 +4,7 @@
     const target = p.selection || p.hoverContext;
     const highlighted = Array.isArray(p.highlightedTranstext) ? p.highlightedTranstext : [];
     const hasHighlighted = (type, entityId) => highlighted.some(item => item.type === type && (entityId === undefined || item.entityId === entityId));
-    const availableTabs = p.sidebarKind === "context" ? ["Extratext"] : ["Intertext", "Hypertext", "Paratext", "Architext", "Metatext"];
+    const availableTabs = p.sidebarKind === "context" ? ["Extratext"] : ["Intertext", "Hypertext", "Paratext", "Architext", "Metatext", "Hylotext", "Physitext"];
     const [menuTab, setMenuTab] = React.useState(p.sidebarActiveTab || availableTabs[0]);
     React.useEffect(() => setMenuTab(p.sidebarActiveTab || availableTabs[0]), [p.sidebarActiveTab, p.sidebarKind]);
     const tab = menuTab;
@@ -14,7 +14,7 @@
       h("input",{type:"radio",name:"transtext-"+tab,checked:hasHighlighted(type,entityId),disabled:!hasTarget||!!disabled,onChange:callback}),
       h("span",null,name));
     let panel;
-    if(tab==="Extratext") panel=h("div",{className:"transtext-menu-options extratext-menu-options"},(p.texts||[]).map(item=>h("label",{className:"transtext-menu-option",key:item.id},h("input",{type:"radio",name:"transtext-extratext",checked:item.id===p.currentTextId,onChange:()=>p.onSelectText(item)}),h("span",null,item.title||"Untitled"))));
+    if(tab==="Extratext") panel=h("div",{className:"transtext-menu-options extratext-menu-options"},(p.texts||[]).map(item=>h("label",{className:"transtext-menu-option",key:item.id},h("input",{type:"radio",name:"transtext-extratext",checked:hasHighlighted("extratext",item.id),disabled:!hasTarget,onChange:()=>p.onApplyExtratext(item.id)}),h("span",null,item.title||"Untitled"))));
     else if(tab==="Intertext") panel=h("div",{className:"transtext-menu-options"},option("Allusion","allusion",undefined,p.onAddAllusion,!p.selection));
     else if(tab==="Hypertext") panel=h("div",{className:"transtext-menu-options"},
       (p.fictionalizations||[]).map(x=>option((x.fictionalization||"Untitled")+" → "+(x.fictionalized||"Untitled"),"fictionalization",x.id,()=>p.onApply(x.id))),
@@ -31,7 +31,8 @@
     } else if(tab==="Architext") {
       const genres=p.architext&&Array.isArray(p.architext.genres)?p.architext.genres:[];
       panel=h("div",{className:"transtext-menu-options"},genres.length?genres.map(g=>option(g.name||"Untitled genre","genre",g.id,()=>p.onApplyGenre(g.id),!g.name.trim())):h("p",{className:"transtext-menu-empty"},"Add genres in the Architext tab."));
-    } else panel=h(Metatext,{narrativeParts:p.narrativeParts,menuMode:true,onApplyNarrativePart:p.onApplyNarrativePart,selectedNarrativePartIds:highlighted.filter(item=>item.type==="narrative").map(item=>item.entityId)});
+    } else if(tab==="Metatext") panel=h(Metatext,{narrativeParts:p.narrativeParts,menuMode:true,onApplyNarrativePart:p.onApplyNarrativePart,selectedNarrativePartIds:highlighted.filter(item=>item.type==="narrative").map(item=>item.entityId)});
+    else panel=h("div",{className:"transtext-menu-options"},h("p",{className:"transtext-menu-empty"},"No highlightable items yet."));
     return h("div",{className:"transtext-menu",style:{left:p.position.x+"px",top:p.position.y+"px"},role:"group","aria-label":"Transtext menu",onMouseDown:e=>{e.stopPropagation();if(e.target.closest("button"))e.preventDefault();}},
       h("nav",{className:"transtext-menu-tabs","aria-label":"Menu categories"},availableTabs.map(name=>h("button",{type:"button",key:name,className:"transtext-menu-tab"+(tab===name?" is-active":""),onClick:()=>setMenuTab(name)},name))),
       tab !== "Extratext" ? h("button",{type:"button",className:"transtext-menu-clear",onClick:()=>p.onClear(tab),title:"Delete highlight","aria-label":"Delete highlight"},h(Icon,{name:"trash-2"})) : null,panel);
