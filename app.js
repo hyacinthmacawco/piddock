@@ -542,7 +542,16 @@
       }
       setTextLibrary(remaining);
     }
-    function openProject(data) { setCurrentTextId(null); restoreProject(data); }
+    function openProject(data) {
+      const title = data.paratext && data.paratext.title ? data.paratext.title : "Untitled";
+      const id = currentTextId || "text-" + Date.now();
+      setCurrentTextId(id);
+      restoreProject(data);
+      setTextLibrary(items => items.some(item => item.id === id)
+        ? items.map(item => item.id === id ? { ...item, title, data } : item)
+        : [{ id, title, color: randomHighlightColor(), data }, ...items]);
+      setActiveContextTab("Extratext");
+    }
 
     const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
     const annotationStyles = [
