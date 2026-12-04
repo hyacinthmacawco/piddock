@@ -136,7 +136,7 @@
       h(
         "section",
         { className: "architext-form-section" },
-        h("h2", null, "Form"),
+        h(TranstextElement, { title: "Form" }),
         h("input", {
           className: "architext-poetic-form-input",
           type: "text",
@@ -149,7 +149,7 @@
       h(
         "section",
         { className: "architext-word-count" },
-        h("h2", null, "Length Category"),
+        h(TranstextElement, { title: "Length Category" }),
         h("div", { className: "length-word-count" }, h("strong", null, wordCount.toLocaleString()), h("span", { className: "word-count-percentage" }, percentage)),
         h("div", { className: "word-count-categories" }, wordCountPoints)
       )
