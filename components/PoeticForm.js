@@ -35,7 +35,7 @@
       if (target !== -1 && target !== dragRef.current) move(dragRef.current, target);
     }
     return h("section", { className: "poetic-form" },
-      h(PiddockElement, { title: "PoeticForm", onAdd: add },
+      h(PiddockElement, { title: "Poetic Form", onAdd: add },
         h("div", { className: "poetic-form-list" },
           items.map((item, index) => h("div", {
             className: "poetic-form-row",
