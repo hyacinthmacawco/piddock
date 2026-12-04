@@ -14,7 +14,8 @@
       h("input",{type:"radio",name:"transtext-"+tab,checked:hasHighlighted(type,entityId),disabled:!hasTarget||!!disabled,onChange:callback}),
       h("span",null,name));
     let panel;
-    if(tab==="Intertext") panel=h("div",{className:"transtext-menu-options"},option("Allusion","allusion",undefined,p.onAddAllusion,!p.selection));
+    if(tab==="Extratext") panel=h("div",{className:"transtext-menu-options extratext-menu-options"},(p.texts||[]).map(item=>h("label",{className:"transtext-menu-option",key:item.id},h("input",{type:"radio",name:"transtext-extratext",checked:item.id===p.currentTextId,onChange:()=>p.onSelectText(item)}),h("span",null,item.title||"Untitled"))));
+    else if(tab==="Intertext") panel=h("div",{className:"transtext-menu-options"},option("Allusion","allusion",undefined,p.onAddAllusion,!p.selection));
     else if(tab==="Hypertext") panel=h("div",{className:"transtext-menu-options"},
       (p.fictionalizations||[]).map(x=>option((x.fictionalization||"Untitled")+" → "+(x.fictionalized||"Untitled"),"fictionalization",x.id,()=>p.onApply(x.id))),
       (p.serializationParts||[]).map((x,i)=>option(x.name||("Part "+(i+1)),"serialization",x.id,()=>p.onApplySerializationPart(x.id))),
