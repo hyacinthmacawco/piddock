@@ -17,7 +17,7 @@
     return h("section", { className: "allusions" },
       h("div", { className: "allusions-heading" },
         h("h2", null, "Allusions"),
-        h("input", { className: "allusions-color", type: "color", value: color, onChange: event => onColorChange(event.target.value), "aria-label": "Allusion highlight colour", title: "Allusion highlight colour" })
+        h(HighlightSelector, { value: color, onChange: onColorChange, ariaLabel: "Allusion highlight colour" })
       ),
       h("div", { className: "allusions-list", "aria-label": "Allusions list" },
         items.map(item => {
