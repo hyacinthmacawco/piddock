@@ -1,9 +1,9 @@
 (function () {
   const h = React.createElement;
-  function Fictionalization({ items, onChange, onAdd, onDelete, annotations = [], text = "" }) {
+  function Fictionalization({ items, onChange, onAdd, onDelete, onDeleteAnnotation, annotations = [], text = "" }) {
     function updateItem(id, changes) { onChange(items.map(item => item.id === id ? { ...item, ...changes } : item)); }
     return h("section", { className: "fictionalizations" },
-      h(PiddockElement, { title: "Fictionalization", onAdd, texts: annotations.filter(item => item.type === "fictionalization").map(item => ({ id: item.id, text: text.slice(item.start, item.end) })) }),
+      h(PiddockElement, { title: "Fictionalization", onAdd, texts: annotations.filter(item => item.type === "fictionalization").map(item => ({ id: item.id, text: text.slice(item.start, item.end) })), onDeleteText: onDeleteAnnotation }),
       h("div", { className: "fictionalizations-list", "aria-label": "Fictionalization list" },
         items.map((item, index) => h("article", { className: "fictionalization-item", key: item.id },
           h("div", { className: "fictionalization-pair" },
