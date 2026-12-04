@@ -1494,3 +1494,109 @@ body {
 .context-sidebar h3,.abtext-sidebar h3{font-size:15px}
 .context-tab,.abtext-tab{font-weight:700;font-size:14px}
 @media(max-width:700px){.context-tab,.abtext-tab{font-size:13px}}
+
+
+/* Extratext names are independently editable; selection is shown by text colour only. */
+.text-library-entry { background: transparent !important; }
+.text-library-entry.is-active .text-library-item,
+.text-library-entry .text-library-item.is-active { color: #000 !important; }
+.text-library-entry:not(.is-active) .text-library-item,
+.text-library-entry .text-library-item:not(.is-active) { color: #888 !important; }
+.text-library-name-editor {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  padding: 5px 2px;
+  border: 0;
+  border-bottom: 1px solid #aaa;
+  outline: 0;
+  background: transparent;
+  color: #000;
+  font: 400 12px "Libre Baskerville", Georgia, serif;
+}
+.rename-text {
+  display: grid;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: #777;
+  cursor: pointer;
+}
+.rename-text:hover { color: #111; }
+.rename-text .icon { width: 16px; height: 16px; }
+
+/* Sidebar tabs use black for the active tab and grey for inactive tabs. */
+#root .context-tab:not(.is-active),
+#root .abtext-tab:not(.is-active) { color: #888 !important; }
+#root .context-tab.is-active,
+#root .abtext-tab.is-active { color: #000 !important; }
+
+/* Serialization is the first Hypertext section and matches the Fictionalization heading. */
+.serialization-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.serialization-heading h2,
+.fictionalizations-heading h2 {
+  margin: 0;
+  font: 400 19px/1.25 "Gloock", Georgia, serif;
+}
+.serialization-section { margin: 0 0 22px; }
+.serialization-part-handle,
+.chapter-part-handle {
+  display: grid;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #777;
+  cursor: grab;
+  touch-action: none;
+}
+.serialization-part-handle:active,
+.chapter-part-handle:active { cursor: grabbing; }
+.serialization-part-handle .icon,
+.chapter-part-handle .icon { width: 19px; height: 19px; }
+.serialization-item,
+.chapter-item { cursor: default !important; }
+.serialization-item .serialization-name,
+.chapter-item .chapter-name { flex: 1 1 auto; min-width: 0; text-align: left; }
+.serialization-item .serialization-editor-name,
+.chapter-item .chapter-editor-name { flex: 1 1 auto; min-width: 0; }
+
+/* Length Category: align the text inside each control, not the row contents. */
+.word-count-categories { display: flex; flex-direction: column; gap: 0; }
+.word-count-category {
+  display: grid !important;
+  grid-template-columns: 20px minmax(0, 1fr) 90px;
+  align-items: center !important;
+  justify-content: initial !important;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 0;
+  text-align: left !important;
+}
+.word-count-category .word-count-type {
+  min-width: 0;
+  text-align: left !important;
+}
+.word-count-category input[type="radio"] {
+  justify-self: start;
+  margin: 0 !important;
+}
+.word-count-category input.word-count-value {
+  width: 90px;
+  min-width: 0;
+  margin: 0 !important;
+  text-align: left !important;
+}
