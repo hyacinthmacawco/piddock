@@ -1404,3 +1404,25 @@ body {
 .delete-fictionalization:hover,
 .delete-fictionalization:focus-visible { color: #111; }
 .delete-fictionalization .icon { width: 16px; height: 16px; }
+
+/* v0.0.2 dual-sidebar workspace */
+.top-bar{position:fixed;z-index:30;top:0;left:0;right:0;height:52px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px;background:#fff}
+.top-bar>:first-child{justify-self:start}.top-bar>:last-child{justify-self:end}.top-bar .history-actions{position:static;display:flex;gap:10px;transform:none}
+.context-toggle,.abtext-toggle{display:grid;width:34px;height:34px;place-items:center;border:0;background:transparent;color:#222;cursor:pointer}.context-toggle .icon,.abtext-toggle .icon{width:22px;height:22px}
+.context-sidebar,.abtext-sidebar{position:fixed;z-index:25;top:52px;bottom:0;width:min(50vw,520px);overflow-y:auto;background:#fff;transition:transform .22s ease}
+.context-sidebar{left:0;border-right:1px solid #222;transform:translateX(-101%)}.context-sidebar.is-open{transform:translateX(0)}
+.abtext-sidebar{right:0;border-left:1px solid #222;transform:translateX(101%)}.abtext-sidebar.is-open{transform:translateX(0)}
+.context-tabs,.abtext-tabs{display:flex;gap:0;padding:0 16px;overflow-x:auto}
+.context-tab,.abtext-tab{flex:0 0 auto;padding:14px 10px 12px;border:0;background:transparent;color:#888;font:400 11px/1.4 "Libre Baskerville",Georgia,serif;cursor:pointer}.context-tab.is-active,.abtext-tab.is-active{color:#111}
+.context-panel{padding:18px}.text-library-list,.serialization-list,.chapters-list{display:flex;flex-direction:column;gap:2px}
+.text-library-item,.serialization-item,.chapter-item{display:flex;align-items:center;gap:9px;min-height:38px;padding:5px 4px;border:0;background:transparent;text-align:left;color:#282724;cursor:pointer}
+.text-library-item.is-active,.serialization-item.is-active,.chapter-item.is-active{background:#f2f2f0}
+.serialization-number,.chapter-number{width:20px;flex:0 0 20px;color:#888;font:11px "Libre Baskerville",Georgia,serif;text-align:right}
+.serialization-name,.chapter-name{flex:1;min-width:0;font:12px "Libre Baskerville",Georgia,serif}.serialization-color,.chapter-color{width:12px;height:12px;border-radius:50%;flex:0 0 12px}
+.serialization-item button,.chapter-item button{border:0;background:transparent;color:#777;cursor:pointer}.serialization-item[draggable=true],.chapter-item[draggable=true]{cursor:grab}
+.serialization-add,.chapter-add,.extratext-actions button{border:0;background:transparent;padding:8px;color:#555;cursor:pointer}
+.serialization-editor-name,.chapter-editor-name{width:100%;border:0;border-bottom:1px solid #ddd;padding:7px 0;font:12px "Libre Baskerville",Georgia,serif}
+.prompt-area{width:100%;min-height:120px;resize:vertical;border:0;border-bottom:1px solid #ddd;outline:0;font:13px/1.7 "Libre Baskerville",Georgia,serif}
+.extratext-actions{display:flex;gap:5px;flex-wrap:wrap}.extratext-actions .project-action{display:inline-grid}
+.workspace{padding-top:52px}.text-editor-wrap{top:52px}
+@media(max-width:700px){.context-sidebar,.abtext-sidebar{width:100vw}.top-bar{padding:0 10px}}
