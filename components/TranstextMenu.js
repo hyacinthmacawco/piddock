@@ -32,7 +32,7 @@
       const genres=p.architext&&Array.isArray(p.architext.genres)?p.architext.genres:[];
       panel=h("div",{className:"transtext-menu-options"},genres.length?genres.map(g=>option(g.name||"Untitled genre","genre",g.id,()=>p.onApplyGenre(g.id),!g.name.trim())):h("p",{className:"transtext-menu-empty"},"Add genres in the Architext tab."));
     } else panel=h(Metatext,{narrativeParts:p.narrativeParts,menuMode:true,onApplyNarrativePart:p.onApplyNarrativePart,selectedNarrativePartIds:highlighted.filter(item=>item.type==="narrative").map(item=>item.entityId)});
-    return h("div",{className:"transtext-menu",style:{left:p.position.x+"px",top:p.position.y+"px"},role:"group","aria-label":"Transtext menu",onMouseDown:e=>{e.stopPropagation();if(e.target.closest("button, label"))e.preventDefault();}},
+    return h("div",{className:"transtext-menu",style:{left:p.position.x+"px",top:p.position.y+"px"},role:"group","aria-label":"Transtext menu",onMouseDown:e=>{e.stopPropagation();if(e.target.closest("button"))e.preventDefault();}},
       h("nav",{className:"transtext-menu-tabs","aria-label":"Menu categories"},availableTabs.map(name=>h("button",{type:"button",key:name,className:"transtext-menu-tab"+(tab===name?" is-active":""),onClick:()=>setMenuTab(name)},name))),
       tab !== "Extratext" ? h("button",{type:"button",className:"transtext-menu-clear",onClick:()=>p.onClear(tab),title:"Delete highlight","aria-label":"Delete highlight"},h(Icon,{name:"trash-2"})) : null,panel);
   }
