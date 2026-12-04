@@ -196,7 +196,7 @@
       const oldEnd = oldValue.length - suffix;
       const newEnd = nextValue.length - suffix;
       const delta = newEnd - oldEnd;
-      onAnnotationsChange((current) => current.map((item) => {
+      const nextAnnotations = annotations.map((item) => {
         if (item.end <= prefix) return item;
         if (item.start >= oldEnd) return { ...item, start: item.start + delta, end: item.end + delta };
         if (item.start >= prefix && item.end <= oldEnd) return { ...item, end: item.start };
@@ -205,7 +205,13 @@
           start: item.start < prefix ? item.start : prefix,
           end: item.end > oldEnd ? item.end + delta : prefix
         };
-      }).filter((item) => item.end > item.start));
+      }).filter((item) => item.end > item.start);
+      onAnnotationsChange(() => nextAnnotations);
+      if (onAnnotatedTextChange) {
+        const updatedText = {};
+        nextAnnotations.forEach(item => { updatedText[item.id] = nextValue.slice(item.start, item.end); });
+        onAnnotatedTextChange(updatedText);
+      }
       previousValue.current = nextValue;
       onChange(nextValue.replace(/\r\n?/g, "\n"));
       readSelection();
