@@ -8,8 +8,10 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      const safeTitle = (title || "").trim().replace(/[\\/:*?"<>|]/g, "").replace(/[. ]+$/g, "").trim();
-      link.download = (safeTitle || "Untitled") + ".json";
+      const now = new Date();
+      const pad = value => String(value).padStart(2, "0");
+      const dateTime = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + "_" + pad(now.getHours()) + "-" + pad(now.getMinutes()) + "-" + pad(now.getSeconds());
+      link.download = "Piddock_" + dateTime + ".json";
       link.click();
       URL.revokeObjectURL(url);
     }
