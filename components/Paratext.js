@@ -57,7 +57,7 @@
           )
         )
       ),
-      h(Epitext, { reviews: value.reviews || [], onChange: reviews => change({ ...value, reviews }), prompt: props.prompt, onPromptChange: props.onPromptChange })
+      h(Epitext, { reviews: value.reviews || [], onChange: reviews => change({ ...value, reviews }), prompt: props.prompt, onPromptChange: props.onPromptChange, promptColor: props.promptColor, onPromptColorChange: props.onPromptColorChange })
     );
   }
 
