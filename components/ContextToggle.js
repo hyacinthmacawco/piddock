@@ -1,0 +1,1 @@
+(function(){const h=React.createElement;function ContextToggle({isOpen,onClick}){return h("button",{type:"button",className:"context-toggle",onClick,title:"Context","aria-label":"Context","aria-expanded":isOpen},h(Icon,{name:"book-blank"}));}window.ContextToggle=ContextToggle;})();
