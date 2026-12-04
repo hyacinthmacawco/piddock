@@ -38,7 +38,7 @@
       dragRef.current = null;
     }
     return h("section", { className: "narrative-structure" },
-      h(Element, { title: "Narrative Structure", onAdd, texts: annotations.filter(item => item.type === "narrative").map(item => ({ id: item.id, text: text.slice(item.start, item.end) })) }),
+      h(PiddockElement, { title: "Narrative Structure", onAdd, texts: annotations.filter(item => item.type === "narrative").map(item => ({ id: item.id, text: text.slice(item.start, item.end) })) }),
       h("div", { className: "narrative-structure-list" },
         parts.map((part, index) => h("article", {
           className: "narrative-part",
