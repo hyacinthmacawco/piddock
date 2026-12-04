@@ -38,9 +38,9 @@
       dragRef.current = null;
     }
     return h("section", { className: "narrative-structure" },
-      h(PiddockElement, { title: "Narrative Structure", onAdd, texts: annotations.filter(item => item.type === "narrative").map(item => ({ id: item.id, text: text.slice(item.start, item.end) })), onDeleteText: onDeleteAnnotation }),
-      h("div", { className: "narrative-structure-list" },
-        parts.map((part, index) => h("article", {
+      h(PiddockElement, { title: "Narrative Structure", onAdd, texts: annotations.filter(item => item.type === "narrative").map(item => ({ id: item.id, text: text.slice(item.start, item.end) })), onDeleteText: onDeleteAnnotation },
+        h("div", { className: "narrative-structure-list" },
+          parts.map((part, index) => h("article", {
           className: "narrative-part",
           key: part.id,
           onDragOver: (event) => event.preventDefault(),
@@ -61,7 +61,8 @@
           h(HighlightSelector, { value: part.color, onChange: color => updatePart(part.id, { color }), ariaLabel: "Highlight colour for part " + (index + 1) }),
           h("textarea", { value: part.description, rows: 2, placeholder: "Describe this part...", "aria-label": "Narrative part " + (index + 1), onChange: (event) => updatePart(part.id, { description: event.target.value }) }),
           h("button", { type: "button", className: "delete-narrative-part", onClick: () => onChange(parts.filter(item => item.id !== part.id)), "aria-label": "Delete narrative part " + (index + 1), title: "Delete part" }, h(Icon, { name: "trash-2" }))
-        ))
+          ))
+        )
       )
     );
   }
