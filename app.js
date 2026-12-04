@@ -505,7 +505,12 @@
           return record && tabByType[record.type];
         }).find(Boolean);
       }
-      if (textChanged || !modifiedTab) {
+      if (modifiedTab === "Extratext") {
+        setContextOpen(true);
+        setAbtextOpen(false);
+        setLastOpenedSidebar("context");
+        setActiveContextTab("Extratext");
+      } else if (textChanged || !modifiedTab) {
         setAbtextOpen(false);
       } else {
         setContextOpen(false);
