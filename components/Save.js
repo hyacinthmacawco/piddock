@@ -10,7 +10,7 @@
       link.href = url;
       const now = new Date();
       const pad = value => String(value).padStart(2, "0");
-      const dateTime = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + "_" + pad(now.getHours()) + "-" + pad(now.getMinutes()) + "-" + pad(now.getSeconds());
+      const dateTime = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + "_" + pad(now.getHours()) + "-" + pad(now.getMinutes());
       link.download = "Piddock_" + dateTime + ".json";
       link.click();
       URL.revokeObjectURL(url);
