@@ -1475,8 +1475,9 @@ body {
 @media(max-width:700px){.context-sidebar,.abtext-sidebar{padding:14px}.context-tab,.abtext-tab{font-size:13px}}
 
 /* Consistent black typography and nested heading hierarchy */
-#root,#root *{color:#000}
-#root input::placeholder,#root textarea::placeholder,#root [contenteditable=true]:empty::before{color:#a7a7a7}
+#root,#root *{color:#000!important}
+#root input::placeholder,#root textarea::placeholder,#root [contenteditable=true]:empty::before{color:#a7a7a7!important}
+#root .text-editor-placeholder{color:#aaa7a0!important}
 .text-library-entry{display:flex;align-items:center;gap:5px;padding:3px 4px;background:color-mix(in srgb,var(--text-highlight,#fff) 18%,white)}
 .text-library-entry .text-library-item{font-family:"Libre Baskerville",Georgia,serif;font-size:12px;font-weight:400;color:#000;text-align:left}
 .text-library-entry .delete-text{display:grid;flex:0 0 28px;width:28px;height:28px;place-items:center;padding:0;border:0;background:transparent;cursor:pointer}
