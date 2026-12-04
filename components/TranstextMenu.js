@@ -35,7 +35,7 @@
     else panel=h("div",{className:"transtext-menu-options"},h("p",{className:"transtext-menu-empty"},"No highlightable items yet."));
     return h("div",{className:"transtext-menu",style:{left:p.position.x+"px",top:p.position.y+"px"},role:"group","aria-label":"Transtext menu",onMouseDown:e=>{e.stopPropagation();if(e.target.closest("button"))e.preventDefault();}},
       h("nav",{className:"transtext-menu-tabs","aria-label":"Menu categories"},availableTabs.map(name=>h("button",{type:"button",key:name,className:"transtext-menu-tab"+(tab===name?" is-active":""),onClick:()=>setMenuTab(name)},name))),
-      tab !== "Extratext" ? h("button",{type:"button",className:"transtext-menu-clear",onClick:()=>p.onClear(tab),title:"Delete highlight","aria-label":"Delete highlight"},h(Icon,{name:"trash-2"})) : null,panel);
+      tab !== "Extratext" && tab !== "Hylotext" && tab !== "Physitext" ? h("button",{type:"button",className:"transtext-menu-clear",onClick:()=>p.onClear(tab),title:"Delete highlight","aria-label":"Delete highlight"},h(Icon,{name:"trash-2"})) : null,panel);
   }
   window.TranstextMenu=TranstextMenu;
 })();
