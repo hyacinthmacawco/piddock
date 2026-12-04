@@ -48,6 +48,7 @@
     const [contextOpen, setContextOpen] = React.useState(false);
     const [abtextOpen, setAbtextOpen] = React.useState(false);
     const [activeContextTab, setActiveContextTab] = React.useState("Extratext");
+    const [lastOpenedSidebar, setLastOpenedSidebar] = React.useState("abtext");
     const [serializationParts, setSerializationParts] = React.useState(projectOnLoad?.serializationParts ?? []);
     const [selectedSerializationId, setSelectedSerializationId] = React.useState(projectOnLoad?.selectedSerializationId ?? null);
     const [chapters, setChapters] = React.useState(projectOnLoad?.chapters ?? []);
@@ -274,6 +275,20 @@
       setAnnotations(items => items.filter(item => item.id !== id));
       setAnnotationRecords(items => items.filter(item => item.id !== id));
       setHighlightedTranstext(items => items.filter(item => item.annotationId !== id && item.id !== id));
+      setSelection(null);
+      setHoverContext(null);
+      setMenuMode("hidden");
+    }
+
+    function deleteAnnotation(id) {
+      const annotation = annotations.find(item => item.id === id);
+      if (!annotation) return;
+      if (annotation.type === "allusion") { deleteAllusion(id); return; }
+      if (annotation.type === "fictionalization") setHighlights(items => items.filter(item => item.id !== id));
+      if (annotation.type === "narrative") setNarrativeHighlights(items => items.filter(item => item.id !== id));
+      setAnnotations(items => items.filter(item => item.id !== id));
+      setAnnotationRecords(items => items.filter(item => item.id !== id));
+      setHighlightedTranstext(items => items.filter(item => (item.annotationId || item.id) !== id));
       setSelection(null);
       setHoverContext(null);
       setMenuMode("hidden");
@@ -620,14 +635,14 @@
       React.Fragment,
       null,
       h("header", { className: "top-bar" },
-        h(ContextToggle, { isOpen: contextOpen, onClick: () => { const next = !contextOpen; setContextOpen(next); if (next) { setAbtextOpen(false); setMenuMode("hidden"); } } }),
+        h(ContextToggle, { isOpen: contextOpen, onClick: () => { const next = !contextOpen; setContextOpen(next); if (next) { setLastOpenedSidebar("context"); setAbtextOpen(false); setMenuMode("hidden"); } } }),
         h("div", { className: "history-actions", "aria-label": "Project and history actions" },
           h(Save, { data: projectData(), title: paratext.title }),
           h(Open, { onOpen: openProject }),
           h(Undo, { disabled: history.current.past.length === 0, onClick: () => travelHistory("undo") }),
           h(Redo, { disabled: history.current.future.length === 0, onClick: () => travelHistory("redo") })
         ),
-        h(AbtextToggle, { isOpen: abtextOpen, onClick: () => { const next = !abtextOpen; setAbtextOpen(next); if (next) setContextOpen(false); else setMenuMode("hidden"); } })
+        h(AbtextToggle, { isOpen: abtextOpen, onClick: () => { const next = !abtextOpen; setAbtextOpen(next); if (next) { setLastOpenedSidebar("abtext"); setContextOpen(false); } else setMenuMode("hidden"); } })
       ),
       h("main", { className: "workspace" },
         h(Text, {
@@ -676,7 +691,7 @@
         serializationParts, onSerializationPartsChange: setSerializationParts, onAddSerializationPart: addSerializationPart, onSelectSerializationPart: selectSerializationPart, selectedSerializationId,
         chapters, onChaptersChange: setChapters, onAddChapter: addChapter, onSelectChapter: selectChapter, selectedChapterId,
         prompt, onPromptChange: setPrompt, promptColor, onPromptColorChange: setPromptColor,
-        annotations, text
+        annotations, text, onDeleteAnnotation: deleteAnnotation
       }),
       h(TranstextTooltip, {
         position: tooltipPosition,
@@ -690,7 +705,11 @@
         mode: contextOpen ? "hidden" : menuMode,
         position: menuPosition,
         fictionalizations,
-        sidebarActiveTab: activeSidebarTab,
+        sidebarActiveTab: lastOpenedSidebar === "context" ? activeContextTab : activeSidebarTab,
+        sidebarKind: lastOpenedSidebar,
+        texts: textLibrary,
+        currentTextId,
+        onSelectText: item => { selectLibraryText(item); setSelection(null); setHoverContext(null); setMenuMode("hidden"); },
         paratext,
         architext,
         narrativeParts,
