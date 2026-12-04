@@ -622,8 +622,6 @@
       h("header", { className: "top-bar" },
         h(ContextToggle, { isOpen: contextOpen, onClick: () => { const next = !contextOpen; setContextOpen(next); if (next) { setAbtextOpen(false); setMenuMode("hidden"); } } }),
         h("div", { className: "history-actions", "aria-label": "Project and history actions" },
-          h(New, { onClick: () => createText("Untitled") }),
-          h(FileManager, { onImport: importTextFile }),
           h(Save, { data: projectData(), title: paratext.title }),
           h(Open, { onOpen: openProject }),
           h(Undo, { disabled: history.current.past.length === 0, onClick: () => travelHistory("undo") }),
@@ -653,7 +651,7 @@
         isOpen: contextOpen, activeTab: activeContextTab, onActiveTabChange: setActiveContextTab,
         data: projectData(), title: paratext.title, texts: textLibrary,
         onTextsChange: setTextLibrary,
-        onCreateText: createText, onSelectText: selectLibraryText, onDeleteText: deleteLibraryText, onTextColorChange: updateTextColor, onRenameText: renameText, currentTextId
+        onCreateText: createText, onImport: importTextFile, onSelectText: selectLibraryText, onDeleteText: deleteLibraryText, onTextColorChange: updateTextColor, onRenameText: renameText, currentTextId
       }),
       h(Abtext, { isOpen: abtextOpen,
         activeTab: activeSidebarTab,
