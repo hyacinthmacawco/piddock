@@ -1,12 +1,13 @@
 (function () {
   const h = React.createElement;
-  function Epitext({ reviews, onChange }) {
+  function Epitext({ reviews, onChange, prompt, onPromptChange }) {
     function addReview() { onChange(reviews.concat({ id: "review-" + Date.now() + "-" + reviews.length, title: "", url: "", text: "", color: "#" + [0,1,2].map(() => Math.floor(75 + Math.random() * 170).toString(16).padStart(2,"0")).join("") })); }
     function updateReview(id, changes) { onChange(reviews.map(review => review.id === id ? { ...review, ...changes } : review)); }
     function deleteReview(id) { onChange(reviews.filter(review => review.id !== id)); }
     function reviewHref(url) { const value = (url || "").trim(); return value ? (/^https?:\/\//i.test(value) ? value : "https://" + value) : ""; }
     return h("section", { className: "paratext-section epitext" },
       h("h2", { className: "epitext-heading" }, "Epitext"),
+      h(Prompt, { value: prompt, onChange: onPromptChange }),
       h("div", { className: "paratext-section-heading" },
         h("h2", null, "Reviews"),
         h("button", { type: "button", className: "add-review", onClick: addReview, "aria-label": "Add review", title: "Add review" }, h(Icon, { name: "plus" }))
