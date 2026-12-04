@@ -513,7 +513,7 @@
 
     React.useEffect(() => {
       if (!currentTextId) return;
-      setTextLibrary(items => items.map(item => item.id === currentTextId ? { ...item, title: paratext.title || "Untitled", data: projectData() } : item));
+      setTextLibrary(items => items.map(item => item.id === currentTextId ? { ...item, data: projectData() } : item));
     }, [currentTextId, text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, serializationParts, selectedSerializationId, chapters, selectedChapterId, prompt, promptColor, activeSidebarTab]);
 
     function createText(title) {
@@ -537,6 +537,7 @@
     }
     function selectLibraryText(item) { setCurrentTextId(item.id); localStorage.setItem("piddock-current-text-id", item.id); restoreProject(item.data); }
     function updateTextColor(id, color) { setTextLibrary(items => items.map(item => item.id === id ? { ...item, color } : item)); }
+    function renameText(id, title) { setTextLibrary(items => items.map(item => item.id === id ? { ...item, title } : item)); }
     function deleteLibraryText(id) {
       const remaining = textLibrary.filter(item => item.id !== id);
       if (currentTextId === id) {
@@ -640,7 +641,7 @@
         isOpen: contextOpen, activeTab: activeContextTab, onActiveTabChange: setActiveContextTab,
         data: projectData(), title: paratext.title, texts: textLibrary,
         onTextsChange: setTextLibrary,
-        onCreateText: createText, onSelectText: selectLibraryText, onDeleteText: deleteLibraryText, onTextColorChange: updateTextColor, currentTextId
+        onCreateText: createText, onSelectText: selectLibraryText, onDeleteText: deleteLibraryText, onTextColorChange: updateTextColor, onRenameText: renameText, currentTextId
       }),
       h(Abtext, { isOpen: abtextOpen,
         activeTab: activeSidebarTab,
