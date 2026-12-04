@@ -409,7 +409,7 @@
         highlights: "Hypertext",
         paratext: "Paratext",
         architext: "Architext",
-        narrativeParts: "Metatext", narrativeHighlights: "Metatext", serializationParts: "Hypertext", chapters: "Paratext", prompt: "Paratext"
+        narrativeParts: "Metatext", narrativeHighlights: "Metatext", serializationParts: "Hypertext", chapters: "Paratext", prompt: "Paratext", promptColor: "Paratext"
       };
       let modifiedTab = changedKeys.map(key => tabForKey[key]).find(Boolean);
       if (!modifiedTab && changedKeys.includes("annotations")) {
