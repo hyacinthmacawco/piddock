@@ -39,8 +39,8 @@
     }
     function handlePointerUp() { dragRef.current = null; }
     return h("section", { className: "chapters-section" },
-      h(PiddockElement, { title: "Chapters", onAdd: p.onAdd, texts: (p.annotations || []).filter(item => item.type === "chapter").map(item => ({ id: item.id, text: (p.text || "").slice(item.start, item.end) })), onDeleteText: p.onDeleteAnnotation }),
-      h("div", { className: "chapters-list" }, p.items.map((item, index) =>
+      h(PiddockElement, { title: "Chapters", onAdd: p.onAdd, texts: (p.annotations || []).filter(item => item.type === "chapter").map(item => ({ id: item.id, text: (p.text || "").slice(item.start, item.end) })), onDeleteText: p.onDeleteAnnotation },
+        h("div", { className: "chapters-list" }, p.items.map((item, index) =>
         h("article", {
           key: item.id,
           className: "chapter-item" + (p.selectedId === item.id ? " is-active" : ""),
@@ -66,7 +66,8 @@
             : h("button", { type: "button", className: "chapter-name", onClick: () => p.onSelect(item.id) }, item.name || "Untitled chapter"),
           h("button", { type: "button", title: "Rename chapter", "aria-label": "Rename chapter", onClick: () => setEditing(item.id) }, h(Icon, { name: "pencil" }))
         )
-      ))
+        ))
+      )
     );
   }
   window.Chapters = Chapters;
