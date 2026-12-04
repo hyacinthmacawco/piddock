@@ -16,17 +16,17 @@
     const reviews = value.reviews || [];
     return h("section", { className: "transtext-tab-panel paratext-panel", "aria-label": "Paratext" },
       h("div", { className: "paratext-field" },
-        h(PiddockElement, { title: "Title", color: value.titleColor, onColorChange: color => update("titleColor", color), texts: highlighted(["paratext-title"]) }),
+        h(PiddockElement, { title: "Title", color: value.titleColor, onColorChange: color => update("titleColor", color), texts: highlighted(["paratext-title"]), onDeleteText: props.onDeleteAnnotation }),
         h("div", { className: "paratext-highlight-row" }, h("input", { type: "text", value: value.title || "", placeholder: "Title", onChange: event => update("title", event.target.value) }))
       ),
       h("div", { className: "paratext-field" },
-        h(PiddockElement, { title: "Preface", color: value.prefaceColor, onColorChange: color => update("prefaceColor", color), texts: highlighted(["paratext-preface"]) }),
+        h(PiddockElement, { title: "Preface", color: value.prefaceColor, onColorChange: color => update("prefaceColor", color), texts: highlighted(["paratext-preface"]), onDeleteText: props.onDeleteAnnotation }),
         h("div", { className: "paratext-highlight-row" }, h("textarea", { value: value.preface || "", rows: 4, placeholder: "Preface", onChange: event => update("preface", event.target.value) }))
       ),
       h(Chapters, { items: props.chapters || [], onChange: props.onChaptersChange, onAdd: props.onAddChapter, onSelect: props.onSelectChapter, selectedId: props.selectedChapterId, annotations, text }),
-      h(Prompt, { value: props.prompt, onChange: props.onPromptChange, color: props.promptColor, onColorChange: props.onPromptColorChange, annotations, text }),
+      h(Prompt, { value: props.prompt, onChange: props.onPromptChange, color: props.promptColor, onColorChange: props.onPromptColorChange, annotations, text, onDeleteAnnotation: props.onDeleteAnnotation }),
       h("section", { className: "reviews-section" },
-        h(PiddockElement, { title: "Reviews", onAdd: addReview, texts: highlighted(["paratext-review"]) }),
+        h(PiddockElement, { title: "Reviews", onAdd: addReview, texts: highlighted(["paratext-review"]), onDeleteText: props.onDeleteAnnotation }),
         h("div", { className: "reviews-list" }, reviews.map((review, index) => h("div", { className: "review-item", key: review.id },
           h(HighlightSelector, { value: review.color || "#f2e5d5", onChange: color => updateReview(review.id, { color }), ariaLabel: "Highlight colour for review " + (index + 1) }),
           h("div", { className: "review-content" },
