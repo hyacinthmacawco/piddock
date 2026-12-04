@@ -10,7 +10,7 @@
       h("div", { className: "fictionalizations-list", "aria-label": "Fictionalizations list" },
         items.map((item, index) => h("article", { className: "fictionalization-item", key: item.id },
           h("div", { className: "fictionalization-pair" },
-            h("input", { className: "fictionalization-color", type: "color", value: item.color, "aria-label": "Highlight colour for " + (item.fictionalization || "fictionalization " + (index + 1)), onChange: event => updateItem(item.id, { color: event.target.value }) }),
+            h(HighlightSelector, { value: item.color, ariaLabel: "Highlight colour for " + (item.fictionalization || "fictionalization " + (index + 1)), onChange: color => updateItem(item.id, { color }) }),
             h("input", { className: "fictionalization-name", type: "text", value: item.fictionalization, placeholder: "Fictionalization", "aria-label": "Fictionalization " + (index + 1), onChange: event => updateItem(item.id, { fictionalization: event.target.value }) }),
             h("span", { className: "fictionalization-arrow", "aria-hidden": "true" },
               h(Icon, { name: "arrow-right" })
