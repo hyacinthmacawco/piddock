@@ -151,6 +151,7 @@
     function handleSelection(nextSelection) {
       setSelection(nextSelection);
       setHoverContext(null);
+      if (contextOpen) { setHighlightedTranstext([]); setMenuMode("hidden"); return; }
       if (nextSelection) {
         const matchingAnnotations = annotations.filter(item =>
           item.start < nextSelection.end && item.end > nextSelection.start
@@ -176,6 +177,7 @@
     }
 
     function handleHover(target, position) {
+      if (contextOpen) { setHoverContext(null); setHighlightedTranstext([]); setMenuMode("hidden"); return; }
       if (!target) {
         setHoverContext(null);
         setHighlightedTranstext([]);
@@ -510,7 +512,7 @@
 
     React.useEffect(() => {
       if (!currentTextId) return;
-      setTextLibrary(items => items.map(item => item.id === currentTextId ? { ...item, title: paratext.title || item.title, data: projectData() } : item));
+      setTextLibrary(items => items.map(item => item.id === currentTextId ? { ...item, title: paratext.title || "Untitled", data: projectData() } : item));
     }, [currentTextId, text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, serializationParts, selectedSerializationId, chapters, selectedChapterId, prompt, promptColor]);
 
     function createText(title) {
@@ -665,7 +667,7 @@
       }),
       h(TranstextTooltip, {
         position: tooltipPosition,
-        visible: menuMode === "tooltip" && !!hoverContext && highlightedTranstext.some(item => item.tab === activeSidebarTab),
+        visible: !contextOpen && menuMode === "tooltip" && !!hoverContext && highlightedTranstext.some(item => item.tab === activeSidebarTab),
         onClick: () => setMenuMode("full")
       }),
       h(TranstextMenu, {
