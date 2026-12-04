@@ -40,8 +40,8 @@
     }
     function handlePointerUp() { dragRef.current = null; }
     return h("section", { className: "serialization-section" },
-      h(PiddockElement, { title: "Serialization", onAdd: p.onAdd, texts: (p.annotations || []).filter(item => item.type === "serialization").map(item => ({ id: item.id, text: (p.text || "").slice(item.start, item.end) })), onDeleteText: p.onDeleteAnnotation }),
-      h("div", { className: "serialization-list" }, p.items.map((item, index) =>
+      h(PiddockElement, { title: "Serialization", onAdd: p.onAdd, texts: (p.annotations || []).filter(item => item.type === "serialization").map(item => ({ id: item.id, text: (p.text || "").slice(item.start, item.end) })), onDeleteText: p.onDeleteAnnotation },
+        h("div", { className: "serialization-list" }, p.items.map((item, index) =>
         h("article", {
           key: item.id,
           className: "serialization-item" + (p.selectedId === item.id ? " is-active" : ""),
@@ -67,7 +67,8 @@
             : h("button", { type: "button", className: "serialization-name", onClick: () => p.onSelect(item.id) }, item.name || "Untitled part"),
           h("button", { type: "button", title: "Rename part", "aria-label": "Rename part", onClick: () => setEditing(item.id) }, h(Icon, { name: "pencil" }))
         )
-      ))
+        ))
+      )
     );
   }
   window.Serialization = Serialization;
