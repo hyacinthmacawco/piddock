@@ -38,10 +38,7 @@
       dragRef.current = null;
     }
     return h("section", { className: "narrative-structure" },
-      h("div", { className: "narrative-structure-heading" },
-        h("h2", null, "Narrative Structure"),
-        h("button", { type: "button", className: "add-narrative-part", onClick: onAdd, "aria-label": "Add part", title: "Add part" }, h(Icon, { name: "plus" }))
-      ),
+      h(TranstextElement, { title: "Narrative Structure", onAdd }),
       h("div", { className: "narrative-structure-list" },
         parts.map((part, index) => h("article", {
           className: "narrative-part",
