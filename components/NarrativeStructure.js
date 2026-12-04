@@ -1,6 +1,6 @@
 (function () {
   const h = React.createElement;
-  function NarrativeStructure({ parts, onChange, onAdd }) {
+  function NarrativeStructure({ parts, onChange, onAdd, annotations = [], text = "" }) {
     const dragRef = React.useRef(null);
     function updatePart(id, changes) {
       onChange(parts.map((part) => part.id === id ? { ...part, ...changes } : part));
@@ -38,7 +38,7 @@
       dragRef.current = null;
     }
     return h("section", { className: "narrative-structure" },
-      h(TranstextElement, { title: "Narrative Structure", onAdd }),
+      h(TranstextElement, { title: "Narrative Structure", onAdd, texts: annotations.filter(item => item.type === "narrative").map(item => ({ id: item.id, text: text.slice(item.start, item.end) })) }),
       h("div", { className: "narrative-structure-list" },
         parts.map((part, index) => h("article", {
           className: "narrative-part",
