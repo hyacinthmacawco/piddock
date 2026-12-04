@@ -23,7 +23,7 @@
         h(PiddockElement, { title: "Preface", color: value.prefaceColor, onColorChange: color => update("prefaceColor", color), texts: highlighted(["paratext-preface"]), onDeleteText: props.onDeleteAnnotation }),
         h("div", { className: "paratext-highlight-row" }, h("textarea", { value: value.preface || "", rows: 4, placeholder: "Preface", onChange: event => update("preface", event.target.value) }))
       ),
-      h(Chapters, { items: props.chapters || [], onChange: props.onChaptersChange, onAdd: props.onAddChapter, onSelect: props.onSelectChapter, selectedId: props.selectedChapterId, annotations, text }),
+      h(Chapters, { items: props.chapters || [], onChange: props.onChaptersChange, onAdd: props.onAddChapter, onSelect: props.onSelectChapter, selectedId: props.selectedChapterId, annotations, text, onDeleteAnnotation: props.onDeleteAnnotation }),
       h(Prompt, { value: props.prompt, onChange: props.onPromptChange, color: props.promptColor, onColorChange: props.onPromptColorChange, annotations, text, onDeleteAnnotation: props.onDeleteAnnotation }),
       h("section", { className: "reviews-section" },
         h(PiddockElement, { title: "Reviews", onAdd: addReview, texts: highlighted(["paratext-review"]), onDeleteText: props.onDeleteAnnotation }),
