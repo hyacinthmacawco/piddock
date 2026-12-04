@@ -1,13 +1,13 @@
 (function () {
   const h = React.createElement;
-  function Fictionalizations({ items, onChange, onAdd, onDelete }) {
+  function Fictionalization({ items, onChange, onAdd, onDelete }) {
     function updateItem(id, changes) { onChange(items.map(item => item.id === id ? { ...item, ...changes } : item)); }
     return h("section", { className: "fictionalizations" },
       h("div", { className: "fictionalizations-heading" },
-        h("h2", null, "Fictionalizations"),
+        h("h2", null, "Fictionalization"),
         h("button", { type: "button", className: "add-fictionalization", onClick: onAdd, "aria-label": "Add fictionalization", title: "Add fictionalization" }, h(Icon, { name: "plus" }))
       ),
-      h("div", { className: "fictionalizations-list", "aria-label": "Fictionalizations list" },
+      h("div", { className: "fictionalizations-list", "aria-label": "Fictionalization list" },
         items.map((item, index) => h("article", { className: "fictionalization-item", key: item.id },
           h("div", { className: "fictionalization-pair" },
             h(HighlightSelector, { value: item.color, ariaLabel: "Highlight colour for " + (item.fictionalization || "fictionalization " + (index + 1)), onChange: color => updateItem(item.id, { color }) }),
@@ -29,5 +29,5 @@
       )
     );
   }
-  window.Fictionalizations = Fictionalizations;
+  window.Fictionalization = Fictionalization;
 })();
