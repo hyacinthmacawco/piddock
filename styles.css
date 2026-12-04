@@ -1642,3 +1642,7 @@ body {
 .text-library-entry.is-active { background:transparent !important; }
 .text-library-entry.is-active .text-library-item { color:#000 !important; }
 .text-library-entry:not(.is-active) .text-library-item { color:#888 !important; }
+
+.text-library-entry .text-library-item.is-active { background: transparent !important; }
+.transtext-subcategory-heading h2 { margin:0; font:400 14px/1.3 "Gloock",Georgia,serif; }
+.transtext-element-heading h2 { font-size:19px; }
