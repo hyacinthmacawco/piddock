@@ -22,6 +22,8 @@
     const [chapters, setChapters] = React.useState(initialProject?.chapters ?? []);
     const [selectedChapterId, setSelectedChapterId] = React.useState(initialProject?.selectedChapterId ?? null);
     const [prompt, setPrompt] = React.useState(initialProject?.prompt ?? "");
+    const [promptColor, setPromptColor] = React.useState(initialProject?.promptColor || "#d9e8ff");
+    const [currentTextId, setCurrentTextId] = React.useState(null);
     const [textLibrary, setTextLibrary] = React.useState(() => { try { return JSON.parse(localStorage.getItem("piddock-text-library") || "[]"); } catch (error) { return []; } });
     const [activeSidebarTab, setActiveSidebarTab] = React.useState(initialProject?.activeSidebarTab || "Intertext");
     const [fictionalizations, setFictionalizations] = React.useState(initialProject?.fictionalizations ?? []);
@@ -315,7 +317,7 @@
     }
 
     function projectData() {
-      return { text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, serializationParts, selectedSerializationId, chapters, selectedChapterId, prompt, activeSidebarTab };
+      return { text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, serializationParts, selectedSerializationId, chapters, selectedChapterId, prompt, promptColor, activeSidebarTab };
     }
 
     function historyData() {
@@ -324,7 +326,7 @@
     }
 
     function createNewProject() {
-      setText(""); setSerializationParts([]); setSelectedSerializationId(null); setChapters([]); setSelectedChapterId(null); setPrompt("");
+      setText(""); setSerializationParts([]); setSelectedSerializationId(null); setChapters([]); setSelectedChapterId(null); setPrompt(""); setPromptColor("#d9e8ff");
       setAnnotations([]);
       setFictionalizations([]);
       setHighlights([]);
@@ -373,7 +375,7 @@
       setArchitext(data.architext);
       setAnnotationRecords(data.annotationRecords);
       setSerializationParts(data.serializationParts || []); setSelectedSerializationId(data.selectedSerializationId || null);
-      setChapters(data.chapters || []); setSelectedChapterId(data.selectedChapterId || null); setPrompt(data.prompt || "");
+      setChapters(data.chapters || []); setSelectedChapterId(data.selectedChapterId || null); setPrompt(data.prompt || ""); setPromptColor(data.promptColor || "#d9e8ff");
       if (data.activeSidebarTab) setActiveSidebarTab(data.activeSidebarTab);
       nextId.current = Date.now();
       setSelection(null);
@@ -433,7 +435,7 @@
       if (textChanged || !modifiedTab) {
         setAbtextOpen(false);
       } else {
-        setTranstextOpen(true);
+        setAbtextOpen(true);
         setActiveSidebarTab(modifiedTab);
       }
       state.current = snapshot;
@@ -454,7 +456,7 @@
         history.current.future = [];
       }
       setHistoryVersion(version => version + 1);
-    }, [text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, serializationParts, selectedSerializationId, chapters, selectedChapterId, prompt]);
+    }, [text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, serializationParts, selectedSerializationId, chapters, selectedChapterId, prompt, promptColor]);
 
     React.useEffect(() => {
       try {
@@ -467,7 +469,39 @@
       } catch (error) {
         console.warn("Unable to save the Piddock project locally.", error);
       }
-    }, [text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, serializationParts, selectedSerializationId, chapters, selectedChapterId, prompt, abtextOpen, activeSidebarTab]);
+    }, [text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, serializationParts, selectedSerializationId, chapters, selectedChapterId, prompt, promptColor, abtextOpen, activeSidebarTab]);
+
+    React.useEffect(() => {
+      try { localStorage.setItem("piddock-text-library", JSON.stringify(textLibrary)); }
+      catch (error) { console.warn("Unable to save the text library.", error); }
+    }, [textLibrary]);
+
+    React.useEffect(() => {
+      if (!currentTextId) return;
+      setTextLibrary(items => items.map(item => item.id === currentTextId ? { ...item, title: paratext.title || item.title, data: projectData() } : item));
+    }, [currentTextId, text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, serializationParts, selectedSerializationId, chapters, selectedChapterId, prompt, promptColor]);
+
+    function createText(title) {
+      const id = "text-" + Date.now();
+      const blank = {
+        text: "", annotations: [], fictionalizations: [], highlights: [], allusions: [], allusionColor: "#d9e8ff",
+        narrativeParts: [], narrativeHighlights: [],
+        paratext: { title, titleColor: "#fce5cd", preface: "", prefaceColor: "#d9ead3", reviews: [] },
+        architext: { genres: [{ id: "genre-default", name: "", color: randomHighlightColor() }], selectedLengthCategory: "short-story", poeticForm: "", wordCounts: [
+          { id: "flash-fiction", type: "Flash Fiction", words: 500 }, { id: "short-story", type: "Short Story", words: 5000 },
+          { id: "novelette", type: "Novelette", words: 17500 }, { id: "novella", type: "Novella", words: 40000 },
+          { id: "novel", type: "Novel", words: 80000 }, { id: "epic", type: "Epic", words: 120000 }
+        ]},
+        annotationRecords: [], serializationParts: [], selectedSerializationId: null, chapters: [], selectedChapterId: null,
+        prompt: "", promptColor: "#d9e8ff", activeSidebarTab: "Intertext"
+      };
+      setCurrentTextId(id); restoreProject(blank);
+      setTextLibrary(items => [{ id, title, data: blank }, ...items]);
+      setActiveContextTab("Extratext");
+    }
+    function selectLibraryText(item) { setCurrentTextId(item.id); restoreProject(item.data); }
+    function deleteLibraryText(id) { setTextLibrary(items => items.filter(item => item.id !== id)); if (currentTextId === id) setCurrentTextId(null); }
+    function openProject(data) { setCurrentTextId(null); restoreProject(data); }
 
     const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
     const annotationStyles = [
@@ -520,7 +554,9 @@
       null,
       h("header", { className: "top-bar" },
         h(ContextToggle, { isOpen: contextOpen, onClick: () => setContextOpen(open => !open) }),
-        h("div", { className: "history-actions", "aria-label": "Undo and redo" },
+        h("div", { className: "history-actions", "aria-label": "Project and history actions" },
+          h(Save, { data: projectData(), title: paratext.title }),
+          h(Open, { onOpen: openProject }),
           h(Undo, { disabled: history.current.past.length === 0, onClick: () => travelHistory("undo") }),
           h(Redo, { disabled: history.current.future.length === 0, onClick: () => travelHistory("redo") })
         ),
@@ -547,8 +583,8 @@
       h(Context, {
         isOpen: contextOpen, activeTab: activeContextTab, onActiveTabChange: setActiveContextTab,
         data: projectData(), title: paratext.title, texts: textLibrary,
-        onTextsChange: next => { setTextLibrary(next); localStorage.setItem("piddock-text-library", JSON.stringify(next)); },
-        onNew: createNewProject, onOpen: restoreProject
+        onTextsChange: setTextLibrary,
+        onCreateText: createText, onSelectText: selectLibraryText, onDeleteText: deleteLibraryText, currentTextId
       }),
       h(Abtext, { isOpen: abtextOpen,
         activeTab: activeSidebarTab,
@@ -572,7 +608,7 @@
         onAddNarrativePart: addNarrativePart,
         serializationParts, onSerializationPartsChange: setSerializationParts, onAddSerializationPart: addSerializationPart, onSelectSerializationPart: selectSerializationPart, selectedSerializationId,
         chapters, onChaptersChange: setChapters, onAddChapter: addChapter, onSelectChapter: selectChapter, selectedChapterId,
-        prompt, onPromptChange: setPrompt
+        prompt, onPromptChange: setPrompt, promptColor, onPromptColorChange: setPromptColor
       }),
       h(TranstextTooltip, {
         position: tooltipPosition,
