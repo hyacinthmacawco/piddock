@@ -63,7 +63,7 @@
     }
 
     function isActive(annotation) {
-      return activeTypes.includes(annotation.type);
+      return annotation.type === "extratext" || activeTypes.includes(annotation.type);
     }
 
     function renderMirrorText() {
@@ -250,9 +250,13 @@
     const lines = value.split("\n");
     const syllableCounts = showSyllables && syllableCounterReady && window.syllableCount
       ? lines.map((line, index) => {
-          const target = Number(poeticForm[index] && poeticForm[index].syllables);
-          if (!line.trim() || !Number.isFinite(target) || target <= 0) return "";
-          try { return window.syllableCount(line) + " / " + target; }
+          if (!line.trim()) return "";
+          try {
+            const count = window.syllableCount(line);
+            const targetValue = poeticForm[index] && poeticForm[index].syllables;
+            const target = targetValue === "" || targetValue == null ? NaN : Number(targetValue);
+            return Number.isFinite(target) && target > 0 ? count + " / " + target : count;
+          }
           catch (error) { return "—"; }
         })
       : [];
