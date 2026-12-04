@@ -54,12 +54,7 @@
       h(
         "div",
         { className: "genre-item", key: genre.id },
-        h("input", {
-          type: "color",
-          value: genre.color || "#d9e8ff",
-          onChange: event => updateGenre(genre.id, { color: event.target.value }),
-          "aria-label": "Genre highlight colour"
-        }),
+        h(HighlightSelector, { value: genre.color || "#d9e8ff", onChange: color => updateGenre(genre.id, { color }), ariaLabel: "Genre highlight colour" }),
         h("input", {
           type: "text",
           value: genre.name,
