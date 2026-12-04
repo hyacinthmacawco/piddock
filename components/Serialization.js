@@ -40,7 +40,7 @@
     }
     function handlePointerUp() { dragRef.current = null; }
     return h("section", { className: "serialization-section" },
-      h(Element, { title: "Serialization", onAdd: p.onAdd, texts: (p.annotations || []).filter(item => item.type === "serialization").map(item => ({ id: item.id, text: (p.text || "").slice(item.start, item.end) })) }),
+      h(PiddockElement, { title: "Serialization", onAdd: p.onAdd, texts: (p.annotations || []).filter(item => item.type === "serialization").map(item => ({ id: item.id, text: (p.text || "").slice(item.start, item.end) })) }),
       h("div", { className: "serialization-list" }, p.items.map((item, index) =>
         h("article", {
           key: item.id,
