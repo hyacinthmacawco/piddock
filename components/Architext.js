@@ -116,13 +116,13 @@
       h(
         "section",
         { className: "architext-genres" },
-        h(TranstextElement, { title: "Genres", onAdd: addGenre, texts: (props.annotations || []).filter(item => item.type === "genre").map(item => ({ id: item.id, text: (props.text || "").slice(item.start, item.end) })) }),
+        h(Element, { title: "Genres", onAdd: addGenre, texts: (props.annotations || []).filter(item => item.type === "genre").map(item => ({ id: item.id, text: (props.text || "").slice(item.start, item.end) })) }),
         genreItems
       ),
       h(
         "section",
         { className: "architext-form-section" },
-        h(TranstextElement, { title: "Form", color: value.formColor, onColorChange: color => change({ ...value, formColor: color }) }),
+        h(Element, { title: "Form", color: value.formColor, onColorChange: color => change({ ...value, formColor: color }) }),
         h("input", {
           className: "architext-poetic-form-input",
           type: "text",
@@ -135,7 +135,7 @@
       h(
         "section",
         { className: "architext-word-count" },
-        h(TranstextElement, { title: "Length Category", color: value.lengthCategoryColor, onColorChange: color => change({ ...value, lengthCategoryColor: color }) }),
+        h(Element, { title: "Length Category", color: value.lengthCategoryColor, onColorChange: color => change({ ...value, lengthCategoryColor: color }) }),
         h("div", { className: "length-word-count" }, h("strong", null, wordCount.toLocaleString()), h("span", { className: "word-count-percentage" }, percentage)),
         h("div", { className: "word-count-categories" }, wordCountPoints)
       )
