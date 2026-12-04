@@ -1,1 +1,1 @@
-(function(){const h=React.createElement;function Physitext(){return h("section",{className:"context-panel","aria-label":"Physitext"},h("h2",null,"Physitext"));}window.Physitext=Physitext;})();
+(function(){const h=React.createElement;function Physitext(){return h("section",{className:"context-panel","aria-label":"Physitext"});}window.Physitext=Physitext;})();
