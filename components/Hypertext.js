@@ -10,7 +10,7 @@
       h(Fictionalization, {
         items: p.fictionalizations || [], onChange: p.onFictionalizationsChange,
         onAdd: p.onAddFictionalization, onDelete: p.onDeleteFictionalization,
-        annotations: p.annotations, text: p.text
+        annotations: p.annotations, text: p.text, onDeleteAnnotation: p.onDeleteAnnotation
       })
     );
   }
