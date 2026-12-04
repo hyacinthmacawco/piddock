@@ -539,9 +539,9 @@
     function importTextFile(file) {
       const reader = new FileReader();
       reader.onload = () => {
-        const title = file.name.replace(/\\.(txt|md)$/i, "") || "Untitled";
+        const title = file.name.replace(/\.(txt|md)$/i, "") || "Untitled";
         createText(title);
-        setText(String(reader.result || "").replace(/\\r\\n?/g, "\\n"));
+        setText(String(reader.result || "").replace(/\r\n?/g, "\n"));
       };
       reader.onerror = () => console.error("Unable to read the selected text file.");
       reader.readAsText(file);
