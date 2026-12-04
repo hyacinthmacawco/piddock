@@ -1,1 +1,1 @@
-(function(){const h=React.createElement;function Hylotext(){return h("section",{className:"context-panel","aria-label":"Hylotext"},h("h2",null,"Hylotext"));}window.Hylotext=Hylotext;})();
+(function(){const h=React.createElement;function Hylotext(){return h("section",{className:"context-panel","aria-label":"Hylotext"});}window.Hylotext=Hylotext;})();
