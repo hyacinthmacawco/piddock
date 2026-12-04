@@ -481,7 +481,7 @@
       const previousLibraryMeta = (previousData.textLibrary || []).map(item => ({ id: item.id, title: item.title, color: item.color }));
       const nextLibraryMeta = (nextData.textLibrary || []).map(item => ({ id: item.id, title: item.title, color: item.color }));
       const libraryMetadataChanged = JSON.stringify(previousLibraryMeta) !== JSON.stringify(nextLibraryMeta);
-      let modifiedTab = previousData.currentTextId !== nextData.currentTextId || (libraryMetadataChanged && !changedKeys.includes("paratext"))
+      let modifiedTab = previousData.currentTextId !== nextData.currentTextId || libraryMetadataChanged
         ? "Extratext"
         : changedKeys.map(key => tabForKey[key]).find(Boolean);
       if (!modifiedTab && changedKeys.includes("annotations")) {
