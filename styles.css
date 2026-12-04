@@ -1681,3 +1681,9 @@ body {
 .transtext-associated-text-delete:hover { color:#111; }
 .transtext-associated-text-delete .icon { width:16px; height:16px; }
 .transtext-associated-text-empty { margin:0; padding:8px 0; color:#888; font-size:12px; }
+
+
+/* Keep field headings close to their corresponding inputs. */
+.architext-form-section { margin-top: 0 !important; }
+.architext-form-section .transtext-element-heading,
+.paratext-field .transtext-element-heading { margin-bottom: 2px !important; }
