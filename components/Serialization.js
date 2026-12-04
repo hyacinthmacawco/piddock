@@ -40,10 +40,7 @@
     }
     function handlePointerUp() { dragRef.current = null; }
     return h("section", { className: "serialization-section" },
-      h("div", { className: "serialization-heading" },
-        h("h2", null, "Serialization"),
-        h("button", { type: "button", className: "serialization-add", onClick: p.onAdd, "aria-label": "Add part" }, h(Icon, { name: "plus" }))
-      ),
+      h(TranstextElement, { title: "Serialization", onAdd: p.onAdd }),
       h("div", { className: "serialization-list" }, p.items.map((item, index) =>
         h("article", {
           key: item.id,
