@@ -467,6 +467,7 @@
       if (textChanged || !modifiedTab) {
         setAbtextOpen(false);
       } else {
+        setContextOpen(false);
         setAbtextOpen(true);
         setActiveSidebarTab(modifiedTab);
       }
