@@ -20,6 +20,8 @@
     undo: [h("path", { d: "M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-2" })],
     redo: [h("path", { d: "m15 14 5-5-5-5m5 5H10a6 6 0 0 0 0 12h2" })],
     folder: [h("path", { d: "M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z" })],
+    "page-blank": [h("path", { d: "M6 3h9l4 4v14H6zM15 3v4h4" })],
+    "page-filled": [h("path", { d: "M6 3h9l4 4v14H6zM15 3v4h4", fill: "currentColor" })],
     download: [h("path", { d: "M12 3v12m-5-5 5 5 5-5M4 19v2h16v-2" })]
   };
 
