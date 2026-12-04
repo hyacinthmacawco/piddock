@@ -1,7 +1,7 @@
 (function () {
   const h = React.createElement;
 
-  function Text({ value, onChange, activeTab, sidebarOpen, annotationStyles, onSelectionChange, onHoverContext, annotations = [], onAnnotationsChange = () => {}, onAnnotatedTextChange = () => {} }) {
+  function Text({ value, onChange, activeTab, sidebarOpen, annotationStyles, poeticForm = [], onSelectionChange, onHoverContext, annotations = [], onAnnotationsChange = () => {}, onAnnotatedTextChange = () => {} }) {
     const editorRef = React.useRef(null);
     const mirrorRef = React.useRef(null);
     const touchActive = React.useRef(false);
@@ -249,8 +249,10 @@
 
     const lines = value.split("\n");
     const syllableCounts = showSyllables && syllableCounterReady && window.syllableCount
-      ? lines.map((line) => {
-          try { return window.syllableCount(line); }
+      ? lines.map((line, index) => {
+          const target = Number(poeticForm[index] && poeticForm[index].syllables);
+          if (!line.trim() || !Number.isFinite(target) || target <= 0) return "";
+          try { return window.syllableCount(line) + " / " + target; }
           catch (error) { return "—"; }
         })
       : [];
