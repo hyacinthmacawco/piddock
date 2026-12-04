@@ -529,7 +529,11 @@
       h("main", { className: "workspace" },
         h(Text, {
           value: text,
-          onChange: setText,
+          onChange: value => {
+            setText(value);
+            if (selectedSerializationId) setSerializationParts(items => items.map(item => item.id === selectedSerializationId ? { ...item, text: value } : item));
+            if (selectedChapterId) setChapters(items => items.map(item => item.id === selectedChapterId ? { ...item, text: value } : item));
+          },
           activeTab: activeSidebarTab,
           sidebarOpen: abtextOpen,
           annotationStyles,
