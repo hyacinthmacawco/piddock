@@ -1630,12 +1630,9 @@ body {
 .transtext-element { margin: 0 0 22px; min-width: 0; }
 .transtext-element-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 8px; }
 .transtext-element-heading h2 { margin:0; font:400 19px/1.25 "Gloock",Georgia,serif; }
-.transtext-element-add,.transtext-subcategory-toggle { display:grid; flex:0 0 28px; width:28px; height:28px; place-items:center; padding:4px; border:0; background:transparent; color:#777; cursor:pointer; }
-.transtext-element-add:hover,.transtext-subcategory-toggle:hover { color:#111; }
-.transtext-element-add .icon,.transtext-subcategory-toggle .icon { width:18px; height:18px; }
-.transtext-subcategory { margin:0 0 20px; }
-.transtext-subcategory-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 12px; }
-.transtext-subcategory-tab { padding:0; border:0; background:transparent; color:#111; font:400 14px/1.3 "Gloock",Georgia,serif; cursor:pointer; }
+.transtext-element-add { display:grid; flex:0 0 28px; width:28px; height:28px; place-items:center; padding:4px; border:0; background:transparent; color:#777; cursor:pointer; }
+.transtext-element-add:hover { color:#111; }
+.transtext-element-add .icon { width:18px; height:18px; }
 .transtext-associated-texts { margin:0; padding:0 0 0 18px; font:400 12px/1.7 "Libre Baskerville",Georgia,serif; color:#555; }
 .transtext-associated-texts li { margin:0 0 6px; overflow-wrap:anywhere; }
 .text-library-entry { background:transparent !important; }
@@ -1644,7 +1641,6 @@ body {
 .text-library-entry:not(.is-active) .text-library-item { color:#888 !important; }
 
 .text-library-entry .text-library-item.is-active { background: transparent !important; }
-.transtext-subcategory-heading h2 { margin:0; font:400 14px/1.3 "Gloock",Georgia,serif; }
 .transtext-element-heading h2 { font-size:19px; }
 
 
