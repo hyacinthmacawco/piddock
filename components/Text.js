@@ -210,6 +210,7 @@
       if (onAnnotatedTextChange) {
         const updatedText = {};
         nextAnnotations.forEach(item => { updatedText[item.id] = nextValue.slice(item.start, item.end); });
+        annotations.forEach(item => { if (updatedText[item.id] === undefined) updatedText[item.id] = ""; });
         onAnnotatedTextChange(updatedText);
       }
       previousValue.current = nextValue;
