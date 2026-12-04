@@ -484,6 +484,7 @@
       } else {
         setContextOpen(false);
         setAbtextOpen(true);
+        setLastOpenedSidebar("abtext");
         setActiveSidebarTab(modifiedTab);
       }
       state.current = snapshot;
