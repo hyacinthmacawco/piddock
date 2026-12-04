@@ -10,7 +10,7 @@
     const [editorScrollTop, setEditorScrollTop] = React.useState(0);
 
     const styleById = new Map(annotationStyles.map((item) => [item.id, item]));
-    const activeType = activeTab === "Intertext" ? "allusion" : activeTab === "Hypertext" ? "fictionalization" : activeTab === "Metatext" ? "narrative" : activeTab === "Paratext" ? "paratext" : activeTab === "Architext" ? "genre" : null;
+    const activeTypes = activeTab === "Intertext" ? ["allusion"] : activeTab === "Hypertext" ? ["fictionalization", "serialization"] : activeTab === "Metatext" ? ["narrative"] : activeTab === "Paratext" ? ["paratext-title", "paratext-preface", "paratext-review", "chapter", "prompt"] : activeTab === "Architext" ? ["genre"] : [];
     const showSyllables = activeTab === "Architext";
 
     React.useEffect(() => {
@@ -63,9 +63,7 @@
     }
 
     function isActive(annotation) {
-      return activeType === "paratext"
-        ? annotation.type.startsWith("paratext-")
-        : annotation.type === activeType;
+      return activeTypes.includes(annotation.type);
     }
 
     function renderMirrorText() {
@@ -114,7 +112,7 @@
       if (!match) return "#282724";
       const channels = [0, 2, 4].map(i => parseInt(match[1].slice(i, i + 2), 16) / 255).map(c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
       const luminance = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
-      return luminance < 0.42 ? "#ffffff" : "#282724";
+      return "#000000";
     }
 
     function rangeForOffsets(start, end) {
