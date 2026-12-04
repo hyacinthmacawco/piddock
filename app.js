@@ -11,7 +11,7 @@
       text: "", annotations: [], fictionalizations: [], highlights: [], allusions: [], allusionColor: "#d9e8ff",
       narrativeParts: [], narrativeHighlights: [],
       paratext: { title: title || "Untitled", titleColor: "#fce5cd", preface: "", prefaceColor: "#d9ead3", reviews: [] },
-      architext: { genres: [{ id: "genre-default", name: "", color: randomHighlightColor() }], selectedLengthCategory: "short-story", poeticForm: "", wordCounts: [
+      architext: { genres: [{ id: "genre-default", name: "", color: randomHighlightColor() }], selectedLengthCategory: "short-story", poeticForm: [], wordCounts: [
         { id: "flash-fiction", type: "Flash Fiction", words: 500 }, { id: "short-story", type: "Short Story", words: 5000 },
         { id: "novelette", type: "Novelette", words: 17500 }, { id: "novella", type: "Novella", words: 40000 },
         { id: "novel", type: "Novel", words: 80000 }, { id: "epic", type: "Epic", words: 120000 }
@@ -69,10 +69,11 @@
       prefaceColor: "#d9ead3",
       reviews: []
     });
-    const [architext, setArchitext] = React.useState(projectOnLoad?.architext || {
+    const [architext, setArchitext] = React.useState(() => {
+      const saved = projectOnLoad?.architext || {
       genres: [{ id: "genre-default", name: "", color: randomHighlightColor() }],
       selectedLengthCategory: "short-story",
-      poeticForm: "",
+      poeticForm: [],
       wordCounts: [
         { id: "flash-fiction", type: "Flash Fiction", words: 500 },
         { id: "short-story", type: "Short Story", words: 5000 },
@@ -81,6 +82,8 @@
         { id: "novel", type: "Novel", words: 80000 },
         { id: "epic", type: "Epic", words: 120000 }
       ]
+      };
+      return { ...saved, poeticForm: Array.isArray(saved.poeticForm) ? saved.poeticForm : [] };
     });
     const [annotations, setAnnotations] = React.useState(projectOnLoad?.annotations ?? []);
     const [selection, setSelection] = React.useState(null);
@@ -391,7 +394,7 @@
       setArchitext({
         genres: [{ id: "genre-default", name: "", color: randomHighlightColor() }],
         selectedLengthCategory: "short-story",
-        poeticForm: "",
+        poeticForm: [],
         wordCounts: [
           { id: "flash-fiction", type: "Flash Fiction", words: 500 },
           { id: "short-story", type: "Short Story", words: 5000 },
@@ -419,7 +422,7 @@
       setNarrativeParts(data.narrativeParts);
       setNarrativeHighlights(data.narrativeHighlights);
       setParatext(data.paratext);
-      setArchitext(data.architext);
+      setArchitext({ ...data.architext, poeticForm: Array.isArray(data.architext?.poeticForm) ? data.architext.poeticForm : [] });
       setAnnotationRecords(data.annotationRecords);
       setSerializationParts(data.serializationParts || []); setSelectedSerializationId(data.selectedSerializationId || null);
       setChapters(data.chapters || []); setSelectedChapterId(data.selectedChapterId || null); setPrompt(data.prompt || ""); setPromptColor(data.promptColor || "#d9e8ff");
@@ -538,7 +541,7 @@
         text: "", annotations: [], fictionalizations: [], highlights: [], allusions: [], allusionColor: "#d9e8ff",
         narrativeParts: [], narrativeHighlights: [],
         paratext: { title, titleColor: "#fce5cd", preface: "", prefaceColor: "#d9ead3", reviews: [] },
-        architext: { genres: [{ id: "genre-default", name: "", color: randomHighlightColor() }], selectedLengthCategory: "short-story", poeticForm: "", wordCounts: [
+        architext: { genres: [{ id: "genre-default", name: "", color: randomHighlightColor() }], selectedLengthCategory: "short-story", poeticForm: [], wordCounts: [
           { id: "flash-fiction", type: "Flash Fiction", words: 500 }, { id: "short-story", type: "Short Story", words: 5000 },
           { id: "novelette", type: "Novelette", words: 17500 }, { id: "novella", type: "Novella", words: 40000 },
           { id: "novel", type: "Novel", words: 80000 }, { id: "epic", type: "Epic", words: 120000 }
@@ -656,6 +659,7 @@
           activeTab: activeSidebarTab,
           sidebarOpen: abtextOpen,
           annotationStyles,
+          poeticForm: architext.poeticForm || [],
           onSelectionChange: handleSelection,
           onHoverContext: handleHover,
           annotations,
