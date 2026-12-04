@@ -13,7 +13,8 @@
           "Serialization",
           (data.serializationParts || []).map((part, index) => "## " + (index + 1) + ". " + (part.name || "Untitled part") + "\\n\\n" + (part.text || "")).join("\\n\\n")
         ].filter(Boolean).join("\\n\\n")],
-        ["Paratext", [data.paratext.title && "Title\n" + data.paratext.title, data.paratext.preface && "Preface\n" + data.paratext.preface, lines(data.paratext.reviews, ["title", "url", "text"])].filter(Boolean).join("\n\n")],
+        ["Paratext", [data.paratext.title && "Title\n" + data.paratext.title, data.paratext.preface && "Preface\n" + data.paratext.preface, "Chapters\n" + (data.chapters || []).map((chapter, index) => "## " + (index + 1) + ". " + (chapter.name || "Untitled chapter") + "\n\n" + (chapter.text || "")).join("\n\n"), lines(data.paratext.reviews, ["title", "url", "text"])].filter(Boolean).join("\n\n")],
+        ["Epitext", data.prompt ? "Prompt\n" + data.prompt : ""]
         ["Architext", ["Genres\n" + (data.architext.genres || []).map(item => item.name).filter(Boolean).join("\n"), data.architext.poeticForm && "Poetic Form\n" + data.architext.poeticForm, "Length Category\n" + (data.architext.wordCounts || []).map(item => (item.id === data.architext.selectedLengthCategory ? "Selected: " : "") + item.type + " (" + Number(item.words).toLocaleString() + " words)").join("\n")].filter(Boolean).join("\n\n")],
         ["Metatext", lines(data.narrativeParts, ["description"])]
       ];
