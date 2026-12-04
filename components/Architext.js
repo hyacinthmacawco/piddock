@@ -4,7 +4,7 @@
   function Architext(props) {
     const value = props.value || props.architext || {
       genres: [],
-      poeticForm: "",
+      poeticForm: [],
       wordCounts: []
     };
     const change = props.onChange || props.onArchitextChange || (() => {});
@@ -54,12 +54,7 @@
       h(
         "div",
         { className: "genre-item", key: genre.id },
-        h("input", {
-          type: "color",
-          value: genre.color || "#d9e8ff",
-          onChange: event => updateGenre(genre.id, { color: event.target.value }),
-          "aria-label": "Genre highlight colour"
-        }),
+        h(HighlightSelector, { value: genre.color || "#d9e8ff", onChange: color => updateGenre(genre.id, { color }), ariaLabel: "Genre highlight colour" }),
         h("input", {
           type: "text",
           value: genre.name,
@@ -121,40 +116,19 @@
       h(
         "section",
         { className: "architext-genres" },
-        h(
-          "div",
-          { className: "architext-section-heading" },
-          h("h2", null, "Genres"),
-          h(
-            "button",
-            {
-              type: "button",
-              className: "add-genre",
-              onClick: addGenre,
-              "aria-label": "Add genre"
-            },
-            h(Icon, { name: "plus" })
-          )
-        ),
-        genreItems
+        h(PiddockElement, { title: "Genres", onAdd: addGenre, texts: (props.annotations || []).filter(item => item.type === "genre").map(item => ({ id: item.id, text: (props.text || "").slice(item.start, item.end) })), onDeleteText: props.onDeleteAnnotation }, genreItems)
       ),
-      h(
-        "section",
-        { className: "architext-form-section" },
-        h("h2", null, "Form"),
-        h("input", {
-          className: "architext-poetic-form-input",
-          type: "text",
-          value: value.poeticForm || "",
-          placeholder: "Poetic Form",
-          onChange: event => change({ ...value, poeticForm: event.target.value }),
-          "aria-label": "Poetic Form"
-        })
-      ),
+      h(PoeticForm, {
+        items: Array.isArray(value.poeticForm) ? value.poeticForm : [],
+        onChange: poeticForm => change({ ...value, poeticForm }),
+        annotations: props.annotations || [],
+        text: props.text || "",
+        onDeleteAnnotation: props.onDeleteAnnotation
+      }),
       h(
         "section",
         { className: "architext-word-count" },
-        h("h2", null, "Length Category"),
+        h(PiddockElement, { title: "Length Category", color: value.lengthCategoryColor, onColorChange: color => change({ ...value, lengthCategoryColor: color }) }),
         h("div", { className: "length-word-count" }, h("strong", null, wordCount.toLocaleString()), h("span", { className: "word-count-percentage" }, percentage)),
         h("div", { className: "word-count-categories" }, wordCountPoints)
       )

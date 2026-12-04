@@ -1,6 +1,6 @@
 (function () {
   const h = React.createElement;
-  function NarrativeStructure({ parts, onChange, onAdd }) {
+  function NarrativeStructure({ parts, onChange, onAdd, onDeleteAnnotation, annotations = [], text = "" }) {
     const dragRef = React.useRef(null);
     function updatePart(id, changes) {
       onChange(parts.map((part) => part.id === id ? { ...part, ...changes } : part));
@@ -38,12 +38,9 @@
       dragRef.current = null;
     }
     return h("section", { className: "narrative-structure" },
-      h("div", { className: "narrative-structure-heading" },
-        h("h2", null, "Narrative Structure"),
-        h("button", { type: "button", className: "add-narrative-part", onClick: onAdd, "aria-label": "Add part", title: "Add part" }, h(Icon, { name: "plus" }))
-      ),
-      h("div", { className: "narrative-structure-list" },
-        parts.map((part, index) => h("article", {
+      h(PiddockElement, { title: "Narrative Structure", onAdd, texts: annotations.filter(item => item.type === "narrative").map(item => ({ id: item.id, text: text.slice(item.start, item.end) })), onDeleteText: onDeleteAnnotation },
+        h("div", { className: "narrative-structure-list" },
+          parts.map((part, index) => h("article", {
           className: "narrative-part",
           key: part.id,
           onDragOver: (event) => event.preventDefault(),
@@ -61,10 +58,11 @@
             "aria-label": "Drag to reorder part " + (index + 1),
             title: "Drag to reorder"
           }, h(Icon, { name: "grip" })),
-          h("input", { className: "narrative-part-color", type: "color", value: part.color, onChange: (event) => updatePart(part.id, { color: event.target.value }), "aria-label": "Highlight colour for part " + (index + 1) }),
+          h(HighlightSelector, { value: part.color, onChange: color => updatePart(part.id, { color }), ariaLabel: "Highlight colour for part " + (index + 1) }),
           h("textarea", { value: part.description, rows: 2, placeholder: "Describe this part...", "aria-label": "Narrative part " + (index + 1), onChange: (event) => updatePart(part.id, { description: event.target.value }) }),
           h("button", { type: "button", className: "delete-narrative-part", onClick: () => onChange(parts.filter(item => item.id !== part.id)), "aria-label": "Delete narrative part " + (index + 1), title: "Delete part" }, h(Icon, { name: "trash-2" }))
-        ))
+          ))
+        )
       )
     );
   }

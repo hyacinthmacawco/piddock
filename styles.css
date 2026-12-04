@@ -1404,3 +1404,306 @@ body {
 .delete-fictionalization:hover,
 .delete-fictionalization:focus-visible { color: #111; }
 .delete-fictionalization .icon { width: 16px; height: 16px; }
+
+/* v0.0.2 dual-sidebar workspace */
+.top-bar{position:fixed;z-index:30;top:0;left:0;right:0;height:52px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px;background:#fff}
+.top-bar>:first-child{justify-self:start}.top-bar>:last-child{justify-self:end}.top-bar .history-actions{position:static;display:flex;gap:10px;transform:none}
+.context-toggle,.abtext-toggle{display:grid;width:34px;height:34px;place-items:center;border:0;background:transparent;color:#222;cursor:pointer}.context-toggle .icon,.abtext-toggle .icon{width:22px;height:22px}
+.context-sidebar,.abtext-sidebar{position:fixed;z-index:25;top:52px;bottom:0;width:min(50vw,520px);overflow-y:auto;background:#fff;transition:transform .22s ease}
+.context-sidebar{left:0;border-right:1px solid #222;transform:translateX(-101%)}.context-sidebar.is-open{transform:translateX(0)}
+.abtext-sidebar{right:0;border-left:1px solid #222;transform:translateX(101%)}.abtext-sidebar.is-open{transform:translateX(0)}
+.context-tabs,.abtext-tabs{display:flex;gap:0;padding:0 16px;overflow-x:auto}
+.context-tab,.abtext-tab{flex:0 0 auto;padding:14px 10px 12px;border:0;background:transparent;color:#888;font:400 11px/1.4 "Libre Baskerville",Georgia,serif;cursor:pointer}.context-tab.is-active,.abtext-tab.is-active{color:#111}
+.context-panel{padding:18px}.text-library-list,.serialization-list,.chapters-list{display:flex;flex-direction:column;gap:2px}
+.text-library-item,.serialization-item,.chapter-item{display:flex;align-items:center;gap:9px;min-height:38px;padding:5px 4px;border:0;background:transparent;text-align:left;color:#282724;cursor:pointer}
+.text-library-item.is-active,.serialization-item.is-active,.chapter-item.is-active{background:#f2f2f0}
+.serialization-number,.chapter-number{width:20px;flex:0 0 20px;color:#888;font:11px "Libre Baskerville",Georgia,serif;text-align:right}
+.serialization-name,.chapter-name{flex:1;min-width:0;font:12px "Libre Baskerville",Georgia,serif}.serialization-color,.chapter-color{width:12px;height:12px;border-radius:50%;flex:0 0 12px}
+.serialization-item button,.chapter-item button{border:0;background:transparent;color:#777;cursor:pointer}.serialization-item[draggable=true],.chapter-item[draggable=true]{cursor:grab}
+.serialization-add,.chapter-add,.extratext-actions button{border:0;background:transparent;padding:8px;color:#555;cursor:pointer}
+.serialization-editor-name,.chapter-editor-name{width:100%;border:0;border-bottom:1px solid #ddd;padding:7px 0;font:12px "Libre Baskerville",Georgia,serif}
+.prompt-area{width:100%;min-height:120px;resize:vertical;border:0;border-bottom:1px solid #ddd;outline:0;font:13px/1.7 "Libre Baskerville",Georgia,serif}
+.extratext-actions{display:flex;gap:5px;flex-wrap:wrap}.extratext-actions .project-action{display:inline-grid}
+.workspace{padding-top:52px}.text-editor-wrap{top:52px}
+@media(max-width:700px){.context-sidebar,.abtext-sidebar{width:100vw}.top-bar{padding:0 10px}}
+
+/* v0.0.2 dual-sidebar workspace */
+.top-bar{position:fixed;z-index:30;top:0;left:0;right:0;height:52px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px;background:#fff}
+.top-bar>:first-child{justify-self:start}.top-bar>:last-child{justify-self:end}.top-bar .history-actions{position:static;display:flex;gap:10px;transform:none}
+.context-toggle,.abtext-toggle{display:grid;width:34px;height:34px;place-items:center;border:0;background:transparent;color:#222;cursor:pointer}.context-toggle .icon,.abtext-toggle .icon{width:22px;height:22px}
+.context-sidebar,.abtext-sidebar{position:fixed;z-index:25;top:52px;bottom:0;width:min(50vw,520px);overflow-y:auto;background:#fff;transition:transform .22s ease}
+.context-sidebar{left:0;border-right:1px solid #222;transform:translateX(-101%)}.context-sidebar.is-open{transform:translateX(0)}
+.abtext-sidebar{right:0;border-left:1px solid #222;transform:translateX(101%)}.abtext-sidebar.is-open{transform:translateX(0)}
+.context-tabs,.abtext-tabs{display:flex;gap:0;padding:0 16px;overflow-x:auto}
+.context-tab,.abtext-tab{flex:0 0 auto;padding:14px 10px 12px;border:0;background:transparent;color:#888;font:400 11px/1.4 "Libre Baskerville",Georgia,serif;cursor:pointer}.context-tab.is-active,.abtext-tab.is-active{color:#111}
+.context-panel{padding:18px}.text-library-list,.serialization-list,.chapters-list{display:flex;flex-direction:column;gap:2px}
+.text-library-item,.serialization-item,.chapter-item{display:flex;align-items:center;gap:9px;min-height:38px;padding:5px 4px;border:0;background:transparent;text-align:left;color:#282724;cursor:pointer}
+.text-library-item.is-active,.serialization-item.is-active,.chapter-item.is-active{background:#f2f2f0}
+.serialization-number,.chapter-number{width:20px;flex:0 0 20px;color:#888;font:11px "Libre Baskerville",Georgia,serif;text-align:right}
+.serialization-name,.chapter-name{flex:1;min-width:0;font:12px "Libre Baskerville",Georgia,serif}.serialization-color,.chapter-color{width:12px;height:12px;border-radius:50%;flex:0 0 12px}
+.serialization-item button,.chapter-item button{border:0;background:transparent;color:#777;cursor:pointer}.serialization-item[draggable=true],.chapter-item[draggable=true]{cursor:grab}
+.serialization-add,.chapter-add,.extratext-actions button{border:0;background:transparent;padding:8px;color:#555;cursor:pointer}
+.serialization-editor-name,.chapter-editor-name{width:100%;border:0;border-bottom:1px solid #ddd;padding:7px 0;font:12px "Libre Baskerville",Georgia,serif}
+.prompt-area{width:100%;min-height:120px;resize:vertical;border:0;border-bottom:1px solid #ddd;outline:0;font:13px/1.7 "Libre Baskerville",Georgia,serif}
+.extratext-actions{display:flex;gap:5px;flex-wrap:wrap}.extratext-actions .project-action{display:inline-grid}
+.workspace{padding-top:52px}.text-editor-wrap{top:52px}
+@media(max-width:700px){.context-sidebar,.abtext-sidebar{width:100vw}.top-bar{padding:0 10px}}
+
+/* Sidebar spacing, hierarchy and controls */
+.context-sidebar,.abtext-sidebar{padding:18px;box-sizing:border-box}
+.context-tabs,.abtext-tabs{padding:0 0 8px;margin:0;gap:8px}
+.context-tab,.abtext-tab{font:700 14px/1.35 "Libre Baskerville",Georgia,serif;padding:12px 8px 10px}
+.context-panel{padding:12px 0 0}.transtext-tab-panel{padding:12px 0 0}
+.context-sidebar h2,.abtext-sidebar h2{font:400 19px/1.25 "Gloock",Georgia,serif}
+.context-sidebar h3,.abtext-sidebar h3{font:400 15px/1.3 "Gloock",Georgia,serif}
+.serialization-name,.chapter-name{font:400 12px "Libre Baskerville",Georgia,serif;color:#000;text-align:left;justify-content:flex-start}
+.serialization-item,.chapter-item{color:#000;text-align:left}
+.serialization-editor-name,.chapter-editor-name{color:#000;text-align:left}
+.word-count-category{justify-content:flex-start!important;text-align:left!important}.word-count-category .word-count-type{text-align:left}
+.highlight-selector{position:relative;display:inline-grid;place-items:center;width:22px;height:22px;flex:0 0 22px;vertical-align:middle;cursor:pointer}
+.highlight-selector input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:2}
+.highlight-selector-swatch{display:block;width:16px;height:16px;border:1px solid rgba(0,0,0,.28);border-radius:50%;pointer-events:none}
+.prompt-heading-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.text-library-new{display:block;width:100%;box-sizing:border-box;margin:0 0 12px;padding:8px 0;border:0;border-bottom:1px solid #d8d8d5;border-radius:0;background:transparent;color:#111;font:13px "Libre Baskerville",Georgia,serif;outline:0}
+.text-library-new:focus{border-bottom-color:#111}
+.text-library-entry{display:flex;align-items:center;gap:5px}
+.text-library-entry .text-library-item{flex:1;min-width:0;width:100%;text-align:left;justify-content:flex-start;color:#000}
+.text-library-entry .project-action{flex:0 0 28px;width:28px;height:28px;padding:4px}
+.text-library-entry .delete-text{display:grid;flex:0 0 28px;width:28px;height:28px;place-items:center;border:0;background:transparent;color:#777;cursor:pointer}
+.text-library-entry .delete-text:hover{color:#111}
+.history-actions{display:flex;align-items:center;gap:9px}
+@media(max-width:700px){.context-sidebar,.abtext-sidebar{padding:14px}.context-tab,.abtext-tab{font-size:13px}}
+
+/* Consistent black typography and nested heading hierarchy */
+#root,#root *{color:#000!important}
+#root input::placeholder,#root textarea::placeholder,#root [contenteditable=true]:empty::before{color:#a7a7a7!important}
+#root .text-editor-placeholder{color:#aaa7a0!important}
+.text-library-entry{display:flex;align-items:center;gap:5px;padding:3px 4px;background:color-mix(in srgb,var(--text-highlight,#fff) 18%,white)}
+.text-library-entry .text-library-item{font-family:"Libre Baskerville",Georgia,serif;font-size:12px;font-weight:400;color:#000;text-align:left}
+.text-library-entry .delete-text{display:grid;flex:0 0 28px;width:28px;height:28px;place-items:center;padding:0;border:0;background:transparent;cursor:pointer}
+.text-library-entry .delete-text .icon,.text-library-entry .project-action .icon{width:20px;height:20px}
+.text-library-entry .delete-text,.text-library-entry .project-action{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;padding:4px}
+.highlight-selector{cursor:pointer}
+.highlight-selector input{cursor:pointer}
+.nested-list-heading{margin:12px 0 8px;font:400 14px/1.3 "Gloock",Georgia,serif}
+.serialization-section>.paratext-section-heading h3,.chapters-section>.paratext-section-heading h3{font:400 14px/1.3 "Gloock",Georgia,serif;margin:0}
+.word-count-category{justify-content:flex-start!important;text-align:left!important}
+.word-count-category .word-count-type{flex:0 1 auto!important;text-align:left!important}
+.word-count-category .word-count-value{margin-left:0!important;text-align:left!important}
+.context-sidebar h2,.abtext-sidebar h2{font-size:19px}
+.context-sidebar h3,.abtext-sidebar h3{font-size:15px}
+.context-tab,.abtext-tab{font-weight:700;font-size:14px}
+@media(max-width:700px){.context-tab,.abtext-tab{font-size:13px}}
+
+
+/* Extratext names are independently editable; selection is shown by text colour only. */
+.text-library-entry { background: transparent !important; }
+.text-library-entry.is-active .text-library-item,
+.text-library-entry .text-library-item.is-active { color: #000 !important; }
+.text-library-entry:not(.is-active) .text-library-item,
+.text-library-entry .text-library-item:not(.is-active) { color: #888 !important; }
+.text-library-name-editor {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  padding: 5px 2px;
+  border: 0;
+  border-bottom: 1px solid #aaa;
+  outline: 0;
+  background: transparent;
+  color: #000;
+  font: 400 12px "Libre Baskerville", Georgia, serif;
+}
+.rename-text {
+  display: grid;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: #777;
+  cursor: pointer;
+}
+.rename-text:hover { color: #111; }
+.rename-text .icon { width: 16px; height: 16px; }
+
+/* Sidebar tabs use black for the active tab and grey for inactive tabs. */
+#root .context-tab:not(.is-active),
+#root .abtext-tab:not(.is-active) { color: #888 !important; }
+#root .context-tab.is-active,
+#root .abtext-tab.is-active { color: #000 !important; }
+
+/* Serialization is the first Hypertext section and matches the Fictionalization heading. */
+.serialization-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.serialization-heading h2,
+.fictionalizations-heading h2 {
+  margin: 0;
+  font: 400 19px/1.25 "Gloock", Georgia, serif;
+}
+.serialization-section { margin: 0 0 22px; }
+.serialization-part-handle,
+.chapter-part-handle {
+  display: grid;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #777;
+  cursor: grab;
+  touch-action: none;
+}
+.serialization-part-handle:active,
+.chapter-part-handle:active { cursor: grabbing; }
+.serialization-part-handle .icon,
+.chapter-part-handle .icon { width: 19px; height: 19px; }
+.serialization-item,
+.chapter-item { cursor: default !important; }
+.serialization-item .serialization-name,
+.chapter-item .chapter-name { flex: 1 1 auto; min-width: 0; text-align: left; }
+.serialization-item .serialization-editor-name,
+.chapter-item .chapter-editor-name { flex: 1 1 auto; min-width: 0; }
+
+/* Length Category: align the text inside each control, not the row contents. */
+.word-count-categories { display: flex; flex-direction: column; gap: 0; }
+.word-count-category {
+  display: grid !important;
+  grid-template-columns: 20px minmax(0, 1fr) 90px;
+  align-items: center !important;
+  justify-content: initial !important;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 0;
+  text-align: left !important;
+}
+.word-count-category .word-count-type {
+  min-width: 0;
+  text-align: left !important;
+}
+.word-count-category input[type="radio"] {
+  justify-self: start;
+  margin: 0 !important;
+}
+.word-count-category input.word-count-value {
+  width: 90px;
+  min-width: 0;
+  margin: 0 !important;
+  text-align: left !important;
+}
+
+
+/* Visible fallback for React rendering failures. */
+.piddock-error {
+  box-sizing: border-box;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 32px;
+  background: #fff;
+  color: #000;
+  font-family: "Libre Baskerville", Georgia, serif;
+}
+.piddock-error h1 {
+  margin: 0 0 14px;
+  font: 400 28px/1.25 "Gloock", Georgia, serif;
+}
+.piddock-error p {
+  max-width: 520px;
+  margin: 0 0 10px;
+  font: 400 13px/1.7 "Libre Baskerville", Georgia, serif;
+}
+
+
+/* Reusable transtext hierarchy */
+.transtext-element { margin: 0 0 22px; min-width: 0; }
+.transtext-element-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 8px; }
+.transtext-element-heading h2 { margin:0; font:400 19px/1.25 "Gloock",Georgia,serif; }
+.transtext-element-add { display:grid; flex:0 0 28px; width:28px; height:28px; place-items:center; padding:4px; border:0; background:transparent; color:#777; cursor:pointer; }
+.transtext-element-add:hover { color:#111; }
+.transtext-element-add .icon { width:18px; height:18px; }
+.transtext-associated-texts { margin:0; padding:0 0 0 18px; font:400 12px/1.7 "Libre Baskerville",Georgia,serif; color:#555; }
+.transtext-associated-texts li { margin:0 0 6px; overflow-wrap:anywhere; }
+.text-library-entry { background:transparent !important; }
+.text-library-entry.is-active { background:transparent !important; }
+.text-library-entry.is-active .text-library-item { color:#000 !important; }
+.text-library-entry:not(.is-active) .text-library-item { color:#888 !important; }
+
+.text-library-entry .text-library-item.is-active { background: transparent !important; }
+.transtext-element-heading h2 { font-size:19px; }
+
+
+/* Extratext creation and import controls. */
+.text-library-new-row { display:flex; align-items:center; gap:6px; margin:0 0 12px; }
+.text-library-new-row .text-library-new { flex:1 1 auto; min-width:0; margin:0; font-weight:700; }
+.text-library-new-row .project-action { display:grid; flex:0 0 28px; width:28px; height:28px; place-items:center; padding:4px; border:0; background:transparent; cursor:pointer; }
+.text-library-entry .text-library-item { font-weight:700 !important; }
+.text-library-entry.is-active .text-library-item,
+#root .text-library-entry.is-active .text-library-item,
+#root .text-library-entry .text-library-item.is-active { color:#000 !important; }
+.text-library-entry:not(.is-active) .text-library-item,
+#root .text-library-entry:not(.is-active) .text-library-item { color:#888 !important; }
+.text-library-name-editor { font-weight:700 !important; }
+
+/* Every Element owns its highlighted-text toggle and optional colour selector. */
+.transtext-element-actions { display:flex; align-items:center; gap:5px; }
+.transtext-element-actions .highlight-selector { display:inline-flex; }
+.transtext-element-toggle { display:grid; flex:0 0 28px; width:28px; height:28px; place-items:center; padding:4px; border:0; background:transparent; color:#777; cursor:pointer; }
+.transtext-element-toggle:hover { color:#111; }
+.transtext-element-toggle .icon { width:18px; height:18px; }
+.transtext-associated-texts { margin:0; padding:0 0 0 18px; font:400 12px/1.7 "Libre Baskerville",Georgia,serif; color:#555; }
+.transtext-associated-texts li { margin:0 0 6px; overflow-wrap:anywhere; }
+.transtext-element-heading h2 { pointer-events:none; }
+
+
+/* Compact Element content spacing and interactive highlighted-text list. */
+.architext-form-section, .paratext-field { gap: 4px !important; }
+.architext-form-section .transtext-element,
+.paratext-field .transtext-element { margin: 0 !important; }
+.architext-form-section .architext-poetic-form-input,
+.paratext-field .paratext-highlight-row { margin-top: 0 !important; }
+.paratext-panel { gap: 14px !important; }
+.transtext-associated-text-list { display:grid; gap:0; margin:0; }
+.transtext-associated-text-row { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:36px; padding:5px 0; border-bottom:1px solid #e8e8e8; }
+.transtext-associated-text { flex:1 1 auto; min-width:0; overflow-wrap:anywhere; font:400 12px/1.6 "Libre Baskerville",Georgia,serif; color:#555; }
+.transtext-associated-text-delete { display:grid; flex:0 0 26px; width:26px; height:26px; place-items:center; padding:0; border:0; background:transparent; color:#888; cursor:pointer; }
+.transtext-associated-text-delete:hover { color:#111; }
+.transtext-associated-text-delete .icon { width:16px; height:16px; }
+.transtext-associated-text-empty { margin:0; padding:8px 0; color:#888; font-size:12px; }
+
+
+/* Keep field headings close to their corresponding inputs. */
+.architext-form-section { margin-top: 0 !important; }
+.architext-form-section .transtext-element-heading,
+.paratext-field .transtext-element-heading { margin-bottom: 2px !important; }
+
+/* Allusion fields and target syllable pattern. */
+.allusion-main-row { display:flex; align-items:center; gap:8px; }
+.allusion-hypotext-url { flex:1 1 auto; min-width:0; width:100%; padding:7px 2px; border:0; border-bottom:1px solid #ddd; outline:0; background:transparent; font:400 12px "Libre Baskerville",Georgia,serif; }
+.allusion-description { display:block; width:100%; box-sizing:border-box; margin-top:8px; }
+.allusion-item .delete-allusion { margin-top:2px; }
+.poetic-form { margin:0 0 22px; }
+.poetic-form-list { display:flex; flex-direction:column; gap:3px; }
+.poetic-form-row { display:flex; align-items:center; gap:8px; min-width:0; }
+.poetic-form-handle { display:grid; flex:0 0 26px; width:26px; height:30px; place-items:center; padding:0; border:0; background:transparent; color:#777; cursor:grab; touch-action:none; }
+.poetic-form-handle .icon { width:18px; height:18px; }
+.poetic-form-target { flex:1 1 auto; min-width:0; width:100%; padding:7px 2px; border:0; border-bottom:1px solid #ddd; outline:0; background:transparent; font:400 12px "Libre Baskerville",Georgia,serif; }
+.poetic-form-delete { display:grid; flex:0 0 28px; width:28px; height:28px; place-items:center; padding:0; border:0; background:transparent; color:#777; cursor:pointer; }
+.poetic-form-delete .icon { width:16px; height:16px; }
+.syllable-line-count:empty { visibility:hidden; }
+
+#root .transtext-menu .transtext-menu-tab:not(.is-active) { color:#888 !important; }
+#root .transtext-menu .transtext-menu-tab.is-active { color:#000 !important; }
+.transtext-element-toggle .icon { display:block; width:19px; height:19px; stroke:#555; stroke-width:1.8; }
+.transtext-element-toggle { color:#555; }

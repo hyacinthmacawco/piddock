@@ -14,10 +14,14 @@
       h("circle", { cx: "15", cy: "18", r: "1" })
     ],
     "book-open": [h("path", { d: "M12 7v14M12 7C9 4.5 5.5 4 3 5v13c3-1 6-.5 9 2m0-13c3-2.5 6.5-3 9-2v13c-3-1-6-.5-9 2" })],
+    "book-blank": [h("path", { d: "M12 6v15M12 6C9 3.5 5.5 3 3 4v14c3-1 6-.5 9 2m0-14c3-2.5 6.5-3 9-2v14c-3-1-6-.5-9 2" })],
+    "book-lines": [h("path", { d: "M12 6v15M12 6C9 3.5 5.5 3 3 4v14c3-1 6-.5 9 2m0-14c3-2.5 6.5-3 9-2v14c-3-1-6-.5-9 2" }),h("path",{d:"M6 8h3M6 11h3M15 8h3M15 11h3"})],
     save: [h("path", { d: "M5 3h12l4 4v14H3V3h2zm2 0v6h10V3M7 21v-8h10v8" })],
     undo: [h("path", { d: "M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-2" })],
     redo: [h("path", { d: "m15 14 5-5-5-5m5 5H10a6 6 0 0 0 0 12h2" })],
     folder: [h("path", { d: "M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z" })],
+    "page-blank": [h("path", { d: "M6 3h9l4 4v14H6zM15 3v4h4" })],
+    "page-lines": [h("path", { d: "M6 3h9l4 4v14H6zM15 3v4h4" }), h("path", { d: "M9 11h7M9 15h7M9 19h7" })],
     download: [h("path", { d: "M12 3v12m-5-5 5 5 5-5M4 19v2h16v-2" })]
   };
 

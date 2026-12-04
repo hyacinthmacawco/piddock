@@ -1,0 +1,1 @@
+(function(){const h=React.createElement;function Physitext(){return h("section",{className:"context-panel","aria-label":"Physitext"});}window.Physitext=Physitext;})();

@@ -1,7 +1,7 @@
 (function () {
   const h = React.createElement;
 
-  function Text({ value, onChange, activeTab, sidebarOpen, annotationStyles, onSelectionChange, onHoverContext, annotations = [], onAnnotationsChange = () => {} }) {
+  function Text({ value, onChange, activeTab, sidebarOpen, annotationStyles, poeticForm = [], onSelectionChange, onHoverContext, annotations = [], onAnnotationsChange = () => {}, onAnnotatedTextChange = () => {} }) {
     const editorRef = React.useRef(null);
     const mirrorRef = React.useRef(null);
     const touchActive = React.useRef(false);
@@ -10,7 +10,7 @@
     const [editorScrollTop, setEditorScrollTop] = React.useState(0);
 
     const styleById = new Map(annotationStyles.map((item) => [item.id, item]));
-    const activeType = activeTab === "Intertext" ? "allusion" : activeTab === "Hypertext" ? "fictionalization" : activeTab === "Metatext" ? "narrative" : activeTab === "Paratext" ? "paratext" : activeTab === "Architext" ? "genre" : null;
+    const activeTypes = activeTab === "Intertext" ? ["allusion"] : activeTab === "Hypertext" ? ["fictionalization", "serialization"] : activeTab === "Metatext" ? ["narrative"] : activeTab === "Paratext" ? ["paratext-title", "paratext-preface", "paratext-review", "chapter", "prompt"] : activeTab === "Architext" ? ["genre"] : [];
     const showSyllables = activeTab === "Architext";
 
     React.useEffect(() => {
@@ -63,9 +63,7 @@
     }
 
     function isActive(annotation) {
-      return activeType === "paratext"
-        ? annotation.type.startsWith("paratext-")
-        : annotation.type === activeType;
+      return annotation.type === "extratext" || activeTypes.includes(annotation.type);
     }
 
     function renderMirrorText() {
@@ -109,13 +107,7 @@
       return children;
     }
 
-    function textColorFor(background) {
-      const match = (background || "").match(/^#([0-9a-f]{6})$/i);
-      if (!match) return "#282724";
-      const channels = [0, 2, 4].map(i => parseInt(match[1].slice(i, i + 2), 16) / 255).map(c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
-      const luminance = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
-      return luminance < 0.42 ? "#ffffff" : "#282724";
-    }
+    function textColorFor() { return "#000000"; }
 
     function rangeForOffsets(start, end) {
       const mirror = mirrorRef.current;
@@ -204,7 +196,7 @@
       const oldEnd = oldValue.length - suffix;
       const newEnd = nextValue.length - suffix;
       const delta = newEnd - oldEnd;
-      onAnnotationsChange((current) => current.map((item) => {
+      const nextAnnotations = annotations.map((item) => {
         if (item.end <= prefix) return item;
         if (item.start >= oldEnd) return { ...item, start: item.start + delta, end: item.end + delta };
         if (item.start >= prefix && item.end <= oldEnd) return { ...item, end: item.start };
@@ -213,7 +205,14 @@
           start: item.start < prefix ? item.start : prefix,
           end: item.end > oldEnd ? item.end + delta : prefix
         };
-      }).filter((item) => item.end > item.start));
+      }).filter((item) => item.end > item.start);
+      onAnnotationsChange(() => nextAnnotations);
+      if (onAnnotatedTextChange) {
+        const updatedText = {};
+        nextAnnotations.forEach(item => { updatedText[item.id] = nextValue.slice(item.start, item.end); });
+        annotations.forEach(item => { if (updatedText[item.id] === undefined) updatedText[item.id] = ""; });
+        onAnnotatedTextChange(updatedText);
+      }
       previousValue.current = nextValue;
       onChange(nextValue.replace(/\r\n?/g, "\n"));
       readSelection();
@@ -250,8 +249,14 @@
 
     const lines = value.split("\n");
     const syllableCounts = showSyllables && syllableCounterReady && window.syllableCount
-      ? lines.map((line) => {
-          try { return window.syllableCount(line); }
+      ? lines.map((line, index) => {
+          if (!line.trim()) return "";
+          try {
+            const count = window.syllableCount(line);
+            const targetValue = poeticForm[index] && poeticForm[index].syllables;
+            const target = targetValue === "" || targetValue == null ? NaN : Number(targetValue);
+            return Number.isFinite(target) && target > 0 ? count + " / " + target : count;
+          }
           catch (error) { return "—"; }
         })
       : [];
