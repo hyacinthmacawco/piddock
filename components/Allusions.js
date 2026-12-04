@@ -15,7 +15,7 @@
       return "https://" + url.replace(/^\/+/, "");
     }
     return h("section", { className: "allusions" },
-      h(PiddockElement, { title: "Allusion", color, onColorChange, texts: annotations.filter(item => item.type === "allusion").map(item => ({ id: item.id, text: text.slice(item.start, item.end) })) }),
+      h(PiddockElement, { title: "Allusion", onAdd: () => onChange(items.concat({ id: "allusion-" + Date.now(), selectedText: "", reference: "", description: "", hypotextName: "", hypotextUrl: "", color: color || "#d9e8ff" })), color, onColorChange, texts: annotations.filter(item => item.type === "allusion").map(item => ({ id: item.id, text: text.slice(item.start, item.end) })), onDeleteText: onDelete }),
       h("div", { className: "allusions-list", "aria-label": "Allusions list" },
         items.map(item => {
           const name = item.hypotextName || item.reference || "";
