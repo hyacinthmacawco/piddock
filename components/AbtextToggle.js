@@ -1,0 +1,1 @@
+(function(){const h=React.createElement;function AbtextToggle({isOpen,onClick}){return h("button",{type:"button",className:"abtext-toggle",onClick,title:"Abtext","aria-label":"Abtext","aria-expanded":isOpen},h(Icon,{name:"book-lines"}));}window.AbtextToggle=AbtextToggle;})();
