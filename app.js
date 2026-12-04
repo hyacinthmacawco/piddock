@@ -701,5 +701,5 @@
 
   const rootElement = document.getElementById("root");
   const root = ReactDOM.createRoot(rootElement);
-  root.render(h(App));
+  root.render(h(PiddockError, null, h(App)));
 })();
