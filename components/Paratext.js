@@ -23,7 +23,6 @@
         "section",
         { className: "paratext-section peritext" },
         h("h2", null, "Peritext"),
-        h(Chapters, { items: props.chapters || [], onChange: props.onChaptersChange, onAdd: props.onAddChapter, onSelect: props.onSelectChapter, selectedId: props.selectedChapterId }),
         h(
           "label",
           { className: "paratext-field" },
@@ -55,7 +54,8 @@
               onChange: event => update("preface", event.target.value)
             })
           )
-        )
+        ),
+        h(Chapters, { items: props.chapters || [], onChange: props.onChaptersChange, onAdd: props.onAddChapter, onSelect: props.onSelectChapter, selectedId: props.selectedChapterId })
       ),
       h(Epitext, { reviews: value.reviews || [], onChange: reviews => change({ ...value, reviews }), prompt: props.prompt, onPromptChange: props.onPromptChange, promptColor: props.promptColor, onPromptColorChange: props.onPromptColorChange })
     );
