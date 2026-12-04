@@ -1,1 +1,76 @@
-(function(){const h=React.createElement;function Chapters(p){const [editing,setEditing]=React.useState(null);const [drag,setDrag]=React.useState(null);function update(id,changes){p.onChange(p.items.map(x=>x.id===id?{...x,...changes}:x));}function move(from,to){const a=p.items.slice();const [x]=a.splice(from,1);a.splice(to,0,x);p.onChange(a);}return h("section",{className:"chapters-section"},h("div",{className:"paratext-section-heading"},h("h3",{className:"nested-list-heading"},"Chapters"),h("button",{className:"chapter-add",onClick:p.onAdd,"aria-label":"Add chapter"},h(Icon,{name:"plus"}))),h("div",{className:"chapters-list"},p.items.map((item,i)=>h("div",{key:item.id,className:"chapter-item"+(p.selectedId===item.id?" is-active":""),draggable:true,onDragStart:()=>setDrag(i),onDragOver:e=>e.preventDefault(),onDrop:()=>{if(drag!==null)move(drag,i);setDrag(null);}},h("span",{className:"chapter-number"},i+1),h(HighlightSelector,{value:item.color,onChange:color=>update(item.id,{color}),ariaLabel:"Highlight colour for chapter "+(i+1)}),editing===item.id?h("input",{autoFocus:true,className:"chapter-editor-name",value:item.name,onChange:e=>update(item.id,{name:e.target.value}),onBlur:()=>setEditing(null),onKeyDown:e=>{if(e.key==="Enter")setEditing(null);}}):h("button",{className:"chapter-name",onClick:()=>p.onSelect(item.id)},item.name||"Untitled chapter"),h("button",{title:"Rename chapter","aria-label":"Rename chapter",onClick:()=>setEditing(item.id)},h(Icon,{name:"pencil"}))))));}window.Chapters=Chapters;})();
+(function () {
+  const h = React.createElement;
+  function Chapters(p) {
+    const [editing, setEditing] = React.useState(null);
+    const dragRef = React.useRef(null);
+    function update(id, changes) {
+      p.onChange(p.items.map(item => item.id === id ? { ...item, ...changes } : item));
+    }
+    function move(from, to) {
+      if (from === null || to === null || from === to || from < 0 || to < 0 || from >= p.items.length || to >= p.items.length) return;
+      const next = p.items.slice();
+      const moved = next.splice(from, 1)[0];
+      next.splice(to, 0, moved);
+      p.onChange(next);
+      dragRef.current = to;
+    }
+    function handleDragStart(event, index) {
+      event.dataTransfer.setData("text/plain", String(index));
+      event.dataTransfer.effectAllowed = "move";
+    }
+    function handleDrop(event, index) {
+      event.preventDefault();
+      move(Number(event.dataTransfer.getData("text/plain")), index);
+      dragRef.current = null;
+    }
+    function handlePointerDown(event, index) {
+      if (event.pointerType !== "touch") return;
+      dragRef.current = index;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    function handlePointerMove(event) {
+      if (event.pointerType !== "touch" || dragRef.current === null) return;
+      const rows = Array.from(event.currentTarget.closest(".chapters-list").querySelectorAll(".chapter-item"));
+      const target = rows.findIndex(row => {
+        const rect = row.getBoundingClientRect();
+        return event.clientY >= rect.top && event.clientY <= rect.bottom;
+      });
+      if (target !== -1 && target !== dragRef.current) move(dragRef.current, target);
+    }
+    function handlePointerUp() { dragRef.current = null; }
+    return h("section", { className: "chapters-section" },
+      h("div", { className: "paratext-section-heading" },
+        h("h3", { className: "nested-list-heading" }, "Chapters"),
+        h("button", { type: "button", className: "chapter-add", onClick: p.onAdd, "aria-label": "Add chapter" }, h(Icon, { name: "plus" }))
+      ),
+      h("div", { className: "chapters-list" }, p.items.map((item, index) =>
+        h("article", {
+          key: item.id,
+          className: "chapter-item" + (p.selectedId === item.id ? " is-active" : ""),
+          onDragOver: event => event.preventDefault(),
+          onDrop: event => handleDrop(event, index)
+        },
+          h("button", {
+            type: "button", className: "chapter-part-handle", draggable: true,
+            onDragStart: event => handleDragStart(event, index),
+            onPointerDown: event => handlePointerDown(event, index),
+            onPointerMove: handlePointerMove, onPointerUp: handlePointerUp, onPointerCancel: handlePointerUp,
+            "aria-label": "Drag to reorder chapter " + (index + 1), title: "Drag to reorder chapter"
+          }, h(Icon, { name: "grip" })),
+          h("span", { className: "chapter-number" }, index + 1),
+          h(HighlightSelector, { value: item.color, onChange: color => update(item.id, { color }), ariaLabel: "Highlight colour for chapter " + (index + 1) }),
+          editing === item.id
+            ? h("input", {
+                autoFocus: true, className: "chapter-editor-name", value: item.name,
+                onChange: event => update(item.id, { name: event.target.value }),
+                onBlur: () => setEditing(null),
+                onKeyDown: event => { if (event.key === "Enter") setEditing(null); }
+              })
+            : h("button", { type: "button", className: "chapter-name", onClick: () => p.onSelect(item.id) }, item.name || "Untitled chapter"),
+          h("button", { type: "button", title: "Rename chapter", "aria-label": "Rename chapter", onClick: () => setEditing(item.id) }, h(Icon, { name: "pencil" }))
+        )
+      ))
+    );
+  }
+  window.Chapters = Chapters;
+})();
