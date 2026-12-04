@@ -506,7 +506,7 @@
 
     React.useEffect(() => {
       try { localStorage.setItem("piddock-text-library", JSON.stringify(textLibrary));
-      catch (error) { console.warn("Unable to save the text library.", error); }
+      } catch (error) { console.warn("Unable to save the text library.", error); }
     }, [textLibrary]);
 
     React.useEffect(() => { if (currentTextId) localStorage.setItem("piddock-current-text-id", currentTextId); }, [currentTextId]);
