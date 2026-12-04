@@ -39,7 +39,7 @@
     }
     function handlePointerUp() { dragRef.current = null; }
     return h("section", { className: "chapters-section" },
-      h(TranstextElement, { title: "Chapters", onAdd: p.onAdd }),
+      h(TranstextElement, { title: "Chapters", onAdd: p.onAdd, texts: (p.annotations || []).filter(item => item.type === "chapter").map(item => ({ id: item.id, text: (p.text || "").slice(item.start, item.end) })) }),
       h("div", { className: "chapters-list" }, p.items.map((item, index) =>
         h("article", {
           key: item.id,
