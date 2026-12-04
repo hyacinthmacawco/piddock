@@ -677,7 +677,8 @@
         onAddNarrativePart: addNarrativePart,
         serializationParts, onSerializationPartsChange: setSerializationParts, onAddSerializationPart: addSerializationPart, onSelectSerializationPart: selectSerializationPart, selectedSerializationId,
         chapters, onChaptersChange: setChapters, onAddChapter: addChapter, onSelectChapter: selectChapter, selectedChapterId,
-        prompt, onPromptChange: setPrompt, promptColor, onPromptColorChange: setPromptColor
+        prompt, onPromptChange: setPrompt, promptColor, onPromptColorChange: setPromptColor,
+        annotations, text
       }),
       h(TranstextTooltip, {
         position: tooltipPosition,
