@@ -14,7 +14,7 @@
       ),
       h("div", { className: "reviews-list" },
         reviews.map((review, index) => h("div", { className: "review-item", key: review.id },
-          h("input", { className: "review-color", type: "color", value: review.color || "#f2e5d5", onChange: event => updateReview(review.id, { color: event.target.value }), "aria-label": "Highlight colour for review " + (index + 1), title: "Review highlight colour" }),
+          h(HighlightSelector, { value: review.color || "#f2e5d5", onChange: color => updateReview(review.id, { color }), ariaLabel: "Highlight colour for review " + (index + 1) }),
           h("div", { className: "review-content" },
             h("input", { className: "review-title", type: "text", value: review.title || "", placeholder: "Review title", "aria-label": "Review title " + (index + 1), onChange: event => updateReview(review.id, { title: event.target.value }) }),
             h("div", { className: "review-link-row" },
