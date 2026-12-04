@@ -469,7 +469,6 @@
         JSON.stringify(previousData[key]) !== JSON.stringify(nextData[key])
       );
       const textChanged = previousData.text !== nextData.text;
-      if (changedKeys.includes("textLibrary") || changedKeys.includes("currentTextId")) modifiedTab = modifiedTab || "Extratext";
       const tabForKey = {
         allusions: "Intertext",
         allusionColor: "Intertext",
@@ -479,7 +478,12 @@
         architext: "Architext",
         narrativeParts: "Metatext", narrativeHighlights: "Metatext", serializationParts: "Hypertext", chapters: "Paratext", prompt: "Paratext", promptColor: "Paratext", textLibrary: "Extratext", currentTextId: "Extratext"
       };
-      let modifiedTab = changedKeys.map(key => tabForKey[key]).find(Boolean);
+      const previousLibraryMeta = (previousData.textLibrary || []).map(item => ({ id: item.id, title: item.title, color: item.color }));
+      const nextLibraryMeta = (nextData.textLibrary || []).map(item => ({ id: item.id, title: item.title, color: item.color }));
+      const libraryMetadataChanged = JSON.stringify(previousLibraryMeta) !== JSON.stringify(nextLibraryMeta);
+      let modifiedTab = previousData.currentTextId !== nextData.currentTextId || (libraryMetadataChanged && !changedKeys.includes("paratext"))
+        ? "Extratext"
+        : changedKeys.map(key => tabForKey[key]).find(Boolean);
       if (!modifiedTab && changedKeys.includes("annotations")) {
         const oldIds = new Set((previousData.annotations || []).map(item => item.id));
         const newIds = new Set((nextData.annotations || []).map(item => item.id));
@@ -488,6 +492,7 @@
         const records = (previousData.annotationRecords || []).concat(nextData.annotationRecords || []);
         const tabByType = {
           allusion: "Intertext",
+          extratext: "Extratext",
           fictionalization: "Hypertext",
           "paratext-title": "Paratext",
           "paratext-preface": "Paratext",
@@ -602,12 +607,17 @@
     }
     function openProject(data) {
       const title = data.paratext && data.paratext.title ? data.paratext.title : "Untitled";
-      const id = currentTextId || "text-" + Date.now();
+      const importedLibrary = Array.isArray(data.textLibrary) && data.textLibrary.length ? data.textLibrary : null;
+      const id = importedLibrary ? (data.currentTextId || importedLibrary[0].id) : (currentTextId || "text-" + Date.now());
       setCurrentTextId(id);
       restoreProject(data);
-      setTextLibrary(items => items.some(item => item.id === id)
-        ? items.map(item => item.id === id ? { ...item, title, data } : item)
-        : [{ id, title, color: randomHighlightColor(), data }, ...items]);
+      if (importedLibrary) {
+        setTextLibrary(importedLibrary);
+      } else {
+        setTextLibrary(items => items.some(item => item.id === id)
+          ? items.map(item => item.id === id ? { ...item, title, data: baseProjectData() } : item)
+          : [{ id, title, color: randomHighlightColor(), data: baseProjectData() }, ...items]);
+      }
       setActiveContextTab("Extratext");
     }
 
