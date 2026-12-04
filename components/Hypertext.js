@@ -1,14 +1,16 @@
 (function () {
   const h = React.createElement;
-  function Hypertext({ fictionalizations, onFictionalizationsChange, onAddFictionalization, onDeleteFictionalization, serializationParts = [], onSerializationPartsChange, onAddSerializationPart, onSelectSerializationPart, selectedSerializationId }) {
+  function Hypertext(p) {
     return h("section", { className: "transtext-tab-panel hypertext-panel", "aria-label": "Hypertext" },
       h(Serialization, {
-        items: serializationParts, onChange: onSerializationPartsChange, onAdd: onAddSerializationPart,
-        onSelect: onSelectSerializationPart, selectedId: selectedSerializationId
+        items: p.serializationParts || [], onChange: p.onSerializationPartsChange, onAdd: p.onAddSerializationPart,
+        onSelect: p.onSelectSerializationPart, selectedId: p.selectedSerializationId,
+        annotations: p.annotations, text: p.text
       }),
       h(Fictionalization, {
-        items: fictionalizations, onChange: onFictionalizationsChange,
-        onAdd: onAddFictionalization, onDelete: onDeleteFictionalization
+        items: p.fictionalizations || [], onChange: p.onFictionalizationsChange,
+        onAdd: p.onAddFictionalization, onDelete: p.onDeleteFictionalization,
+        annotations: p.annotations, text: p.text
       })
     );
   }
