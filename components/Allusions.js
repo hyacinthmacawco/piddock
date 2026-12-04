@@ -15,7 +15,7 @@
       return "https://" + url.replace(/^\/+/, "");
     }
     return h("section", { className: "allusions" },
-      h(TranstextElement, { title: "Allusion", color, onColorChange, texts: annotations.filter(item => item.type === "allusion").map(item => ({ id: item.id, text: text.slice(item.start, item.end) })) }),
+      h(Element, { title: "Allusion", color, onColorChange, texts: annotations.filter(item => item.type === "allusion").map(item => ({ id: item.id, text: text.slice(item.start, item.end) })) }),
       h("div", { className: "allusions-list", "aria-label": "Allusions list" },
         items.map(item => {
           const name = item.hypotextName || item.reference || "";
