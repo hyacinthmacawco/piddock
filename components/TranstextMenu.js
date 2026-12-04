@@ -4,7 +4,10 @@
     const target = p.selection || p.hoverContext;
     const highlighted = Array.isArray(p.highlightedTranstext) ? p.highlightedTranstext : [];
     const hasHighlighted = (type, entityId) => highlighted.some(item => item.type === type && (entityId === undefined || item.entityId === entityId));
-    const tab = p.sidebarActiveTab || "Intertext";
+    const availableTabs = p.sidebarKind === "context" ? ["Extratext"] : ["Intertext", "Hypertext", "Paratext", "Architext", "Metatext"];
+    const [menuTab, setMenuTab] = React.useState(p.sidebarActiveTab || availableTabs[0]);
+    React.useEffect(() => setMenuTab(p.sidebarActiveTab || availableTabs[0]), [p.sidebarActiveTab, p.sidebarKind]);
+    const tab = menuTab;
     if (!target || !p.position || p.mode !== "full") return null;
     const hasTarget = !!(p.selection || p.hoverContext);
     const option = (name,type,entityId,callback,disabled) => h("label",{className:"transtext-menu-option",key:type+"-"+entityId},
@@ -29,7 +32,8 @@
       panel=h("div",{className:"transtext-menu-options"},genres.length?genres.map(g=>option(g.name||"Untitled genre","genre",g.id,()=>p.onApplyGenre(g.id),!g.name.trim())):h("p",{className:"transtext-menu-empty"},"Add genres in the Architext tab."));
     } else panel=h(Metatext,{narrativeParts:p.narrativeParts,menuMode:true,onApplyNarrativePart:p.onApplyNarrativePart,selectedNarrativePartIds:highlighted.filter(item=>item.type==="narrative").map(item=>item.entityId)});
     return h("div",{className:"transtext-menu",style:{left:p.position.x+"px",top:p.position.y+"px"},role:"group","aria-label":"Transtext menu",onMouseDown:e=>{e.stopPropagation();if(e.target.closest("button, label"))e.preventDefault();}},
-      h("button",{type:"button",className:"transtext-menu-clear",onClick:()=>p.onClear(tab),title:"Delete highlight","aria-label":"Delete highlight"},h(Icon,{name:"trash-2"})),panel);
+      h("nav",{className:"transtext-menu-tabs","aria-label":"Menu categories"},availableTabs.map(name=>h("button",{type:"button",key:name,className:"transtext-menu-tab"+(tab===name?" is-active":""),onClick:()=>setMenuTab(name)},name))),
+      tab !== "Extratext" ? h("button",{type:"button",className:"transtext-menu-clear",onClick:()=>p.onClear(tab),title:"Delete highlight","aria-label":"Delete highlight"},h(Icon,{name:"trash-2"})) : null,panel);
   }
   window.TranstextMenu=TranstextMenu;
 })();
