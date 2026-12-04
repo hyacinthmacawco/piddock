@@ -536,6 +536,16 @@
       setActiveContextTab("Extratext");
     }
     function selectLibraryText(item) { setCurrentTextId(item.id); localStorage.setItem("piddock-current-text-id", item.id); restoreProject(item.data); }
+    function importTextFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const title = file.name.replace(/\\.(txt|md)$/i, "") || "Untitled";
+        createText(title);
+        setText(String(reader.result || "").replace(/\\r\\n?/g, "\\n"));
+      };
+      reader.onerror = () => console.error("Unable to read the selected text file.");
+      reader.readAsText(file);
+    }
     function updateTextColor(id, color) { setTextLibrary(items => items.map(item => item.id === id ? { ...item, color } : item)); }
     function renameText(id, title) { setTextLibrary(items => items.map(item => item.id === id ? { ...item, title } : item)); }
     function deleteLibraryText(id) {
@@ -612,6 +622,8 @@
       h("header", { className: "top-bar" },
         h(ContextToggle, { isOpen: contextOpen, onClick: () => { const next = !contextOpen; setContextOpen(next); if (next) { setAbtextOpen(false); setMenuMode("hidden"); } } }),
         h("div", { className: "history-actions", "aria-label": "Project and history actions" },
+          h(New, { onClick: () => createText("Untitled") }),
+          h(FileManager, { onImport: importTextFile }),
           h(Save, { data: projectData(), title: paratext.title }),
           h(Open, { onOpen: openProject }),
           h(Undo, { disabled: history.current.past.length === 0, onClick: () => travelHistory("undo") }),
