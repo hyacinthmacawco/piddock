@@ -1600,3 +1600,27 @@ body {
   margin: 0 !important;
   text-align: left !important;
 }
+
+
+/* Visible fallback for React rendering failures. */
+.piddock-error {
+  box-sizing: border-box;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 32px;
+  background: #fff;
+  color: #000;
+  font-family: "Libre Baskerville", Georgia, serif;
+}
+.piddock-error h1 {
+  margin: 0 0 14px;
+  font: 400 28px/1.25 "Gloock", Georgia, serif;
+}
+.piddock-error p {
+  max-width: 520px;
+  margin: 0 0 10px;
+  font: 400 13px/1.7 "Libre Baskerville", Georgia, serif;
+}
