@@ -1687,3 +1687,18 @@ body {
 .architext-form-section { margin-top: 0 !important; }
 .architext-form-section .transtext-element-heading,
 .paratext-field .transtext-element-heading { margin-bottom: 2px !important; }
+
+/* Allusion fields and target syllable pattern. */
+.allusion-main-row { display:flex; align-items:center; gap:8px; }
+.allusion-hypotext-url { flex:1 1 auto; min-width:0; width:100%; padding:7px 2px; border:0; border-bottom:1px solid #ddd; outline:0; background:transparent; font:400 12px "Libre Baskerville",Georgia,serif; }
+.allusion-description { display:block; width:100%; box-sizing:border-box; margin-top:8px; }
+.allusion-item .delete-allusion { margin-top:2px; }
+.poetic-form { margin:0 0 22px; }
+.poetic-form-list { display:flex; flex-direction:column; gap:3px; }
+.poetic-form-row { display:flex; align-items:center; gap:8px; min-width:0; }
+.poetic-form-handle { display:grid; flex:0 0 26px; width:26px; height:30px; place-items:center; padding:0; border:0; background:transparent; color:#777; cursor:grab; touch-action:none; }
+.poetic-form-handle .icon { width:18px; height:18px; }
+.poetic-form-target { flex:1 1 auto; min-width:0; width:100%; padding:7px 2px; border:0; border-bottom:1px solid #ddd; outline:0; background:transparent; font:400 12px "Libre Baskerville",Georgia,serif; }
+.poetic-form-delete { display:grid; flex:0 0 28px; width:28px; height:28px; place-items:center; padding:0; border:0; background:transparent; color:#777; cursor:pointer; }
+.poetic-form-delete .icon { width:16px; height:16px; }
+.syllable-line-count:empty { visibility:hidden; }
