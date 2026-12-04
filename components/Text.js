@@ -1,7 +1,7 @@
 (function () {
   const h = React.createElement;
 
-  function Text({ value, onChange, activeTab, sidebarOpen, annotationStyles, onSelectionChange, onHoverContext, annotations = [], onAnnotationsChange = () => {} }) {
+  function Text({ value, onChange, activeTab, sidebarOpen, annotationStyles, onSelectionChange, onHoverContext, annotations = [], onAnnotationsChange = () => {}, onAnnotatedTextChange = () => {} }) {
     const editorRef = React.useRef(null);
     const mirrorRef = React.useRef(null);
     const touchActive = React.useRef(false);
