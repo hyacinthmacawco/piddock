@@ -1,0 +1,1 @@
+(function(){const h=React.createElement;function Prompt(p){return h("section",{className:"prompt-section"},h("h2",null,"Prompt"),h("textarea",{className:"prompt-area",value:p.value||"",placeholder:"Writing prompt...",onChange:e=>p.onChange(e.target.value)}));}window.Prompt=Prompt;})();
