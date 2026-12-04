@@ -49,26 +49,26 @@
     const [abtextOpen, setAbtextOpen] = React.useState(false);
     const [activeContextTab, setActiveContextTab] = React.useState("Extratext");
     const [serializationParts, setSerializationParts] = React.useState(projectOnLoad?.serializationParts ?? []);
-    const [selectedSerializationId, setSelectedSerializationId] = React.useState(initialProject?.selectedSerializationId ?? null);
-    const [chapters, setChapters] = React.useState(initialProject?.chapters ?? []);
-    const [selectedChapterId, setSelectedChapterId] = React.useState(initialProject?.selectedChapterId ?? null);
-    const [prompt, setPrompt] = React.useState(initialProject?.prompt ?? "");
-    const [promptColor, setPromptColor] = React.useState(initialProject?.promptColor || "#d9e8ff");
-    const [activeSidebarTab, setActiveSidebarTab] = React.useState(initialProject?.activeSidebarTab || "Intertext");
-    const [fictionalizations, setFictionalizations] = React.useState(initialProject?.fictionalizations ?? []);
-    const [highlights, setHighlights] = React.useState(initialProject?.highlights ?? []);
-    const [allusions, setAllusions] = React.useState(initialProject?.allusions ?? []);
-    const [allusionColor, setAllusionColor] = React.useState(initialProject?.allusionColor || "#d9e8ff");
-    const [narrativeParts, setNarrativeParts] = React.useState(initialProject?.narrativeParts ?? []);
-    const [narrativeHighlights, setNarrativeHighlights] = React.useState(initialProject?.narrativeHighlights ?? []);
-    const [paratext, setParatext] = React.useState(initialProject?.paratext || {
+    const [selectedSerializationId, setSelectedSerializationId] = React.useState(projectOnLoad?.selectedSerializationId ?? null);
+    const [chapters, setChapters] = React.useState(projectOnLoad?.chapters ?? []);
+    const [selectedChapterId, setSelectedChapterId] = React.useState(projectOnLoad?.selectedChapterId ?? null);
+    const [prompt, setPrompt] = React.useState(projectOnLoad?.prompt ?? "");
+    const [promptColor, setPromptColor] = React.useState(projectOnLoad?.promptColor || "#d9e8ff");
+    const [activeSidebarTab, setActiveSidebarTab] = React.useState(projectOnLoad?.activeSidebarTab || "Intertext");
+    const [fictionalizations, setFictionalizations] = React.useState(projectOnLoad?.fictionalizations ?? []);
+    const [highlights, setHighlights] = React.useState(projectOnLoad?.highlights ?? []);
+    const [allusions, setAllusions] = React.useState(projectOnLoad?.allusions ?? []);
+    const [allusionColor, setAllusionColor] = React.useState(projectOnLoad?.allusionColor || "#d9e8ff");
+    const [narrativeParts, setNarrativeParts] = React.useState(projectOnLoad?.narrativeParts ?? []);
+    const [narrativeHighlights, setNarrativeHighlights] = React.useState(projectOnLoad?.narrativeHighlights ?? []);
+    const [paratext, setParatext] = React.useState(projectOnLoad?.paratext || {
       title: "",
       titleColor: "#fce5cd",
       preface: "",
       prefaceColor: "#d9ead3",
       reviews: []
     });
-    const [architext, setArchitext] = React.useState(initialProject?.architext || {
+    const [architext, setArchitext] = React.useState(projectOnLoad?.architext || {
       genres: [{ id: "genre-default", name: "", color: randomHighlightColor() }],
       selectedLengthCategory: "short-story",
       poeticForm: "",
@@ -81,14 +81,14 @@
         { id: "epic", type: "Epic", words: 120000 }
       ]
     });
-    const [annotations, setAnnotations] = React.useState(initialProject?.annotations ?? []);
+    const [annotations, setAnnotations] = React.useState(projectOnLoad?.annotations ?? []);
     const [selection, setSelection] = React.useState(null);
     const [hoverContext, setHoverContext] = React.useState(null);
     const [highlightedTranstext, setHighlightedTranstext] = React.useState(null);
     const [menuMode, setMenuMode] = React.useState("hidden");
     const [menuPosition, setMenuPosition] = React.useState(null);
     const [tooltipPosition, setTooltipPosition] = React.useState(null);
-    const [annotationRecords, setAnnotationRecords] = React.useState(initialProject?.annotationRecords ?? []);
+    const [annotationRecords, setAnnotationRecords] = React.useState(projectOnLoad?.annotationRecords ?? []);
     const [, setHistoryVersion] = React.useState(0);
     const nextId = React.useRef(1);
     const history = React.useRef(null);
@@ -304,12 +304,10 @@
       const target = selection || hoverContext;
       const typesByTab = {
         Intertext: ["allusion"],
-        Hypertext: ["fictionalization"],
-        Paratext: ["paratext-title", "paratext-preface", "paratext-review"],
-        Architext: ["genre"],
-        Metatext: ["narrative"],
         Hypertext: ["fictionalization", "serialization"],
-        Paratext: ["paratext-title", "paratext-preface", "paratext-review", "chapter", "prompt"]
+        Paratext: ["paratext-title", "paratext-preface", "paratext-review", "chapter", "prompt"],
+        Architext: ["genre"],
+        Metatext: ["narrative"]
       };
       const types = typesByTab[tab] || [];
       const matchesTarget = item => {
