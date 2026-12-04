@@ -22,7 +22,7 @@
       h(
         "section",
         { className: "paratext-section peritext" },
-        h("h2", null, "Peritext"),
+        h(TranstextSubcategory, { title: "Peritext", children: null }),
         h(
           "label",
           { className: "paratext-field" },
