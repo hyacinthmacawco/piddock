@@ -1646,3 +1646,26 @@ body {
 .text-library-entry .text-library-item.is-active { background: transparent !important; }
 .transtext-subcategory-heading h2 { margin:0; font:400 14px/1.3 "Gloock",Georgia,serif; }
 .transtext-element-heading h2 { font-size:19px; }
+
+
+/* Extratext creation and import controls. */
+.text-library-new-row { display:flex; align-items:center; gap:6px; margin:0 0 12px; }
+.text-library-new-row .text-library-new { flex:1 1 auto; min-width:0; margin:0; font-weight:700; }
+.text-library-new-row .project-action { display:grid; flex:0 0 28px; width:28px; height:28px; place-items:center; padding:4px; border:0; background:transparent; cursor:pointer; }
+.text-library-entry .text-library-item { font-weight:700 !important; }
+.text-library-entry.is-active .text-library-item,
+#root .text-library-entry.is-active .text-library-item,
+#root .text-library-entry .text-library-item.is-active { color:#000 !important; }
+.text-library-entry:not(.is-active) .text-library-item,
+#root .text-library-entry:not(.is-active) .text-library-item { color:#888 !important; }
+.text-library-name-editor { font-weight:700 !important; }
+
+/* Every Element owns its highlighted-text toggle and optional colour selector. */
+.transtext-element-actions { display:flex; align-items:center; gap:5px; }
+.transtext-element-actions .highlight-selector { display:inline-flex; }
+.transtext-element-toggle { display:grid; flex:0 0 28px; width:28px; height:28px; place-items:center; padding:4px; border:0; background:transparent; color:#777; cursor:pointer; }
+.transtext-element-toggle:hover { color:#111; }
+.transtext-element-toggle .icon { width:18px; height:18px; }
+.transtext-associated-texts { margin:0; padding:0 0 0 18px; font:400 12px/1.7 "Libre Baskerville",Georgia,serif; color:#555; }
+.transtext-associated-texts li { margin:0 0 6px; overflow-wrap:anywhere; }
+.transtext-element-heading h2 { pointer-events:none; }
