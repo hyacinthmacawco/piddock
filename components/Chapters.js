@@ -39,10 +39,7 @@
     }
     function handlePointerUp() { dragRef.current = null; }
     return h("section", { className: "chapters-section" },
-      h("div", { className: "paratext-section-heading" },
-        h("h3", { className: "nested-list-heading" }, "Chapters"),
-        h("button", { type: "button", className: "chapter-add", onClick: p.onAdd, "aria-label": "Add chapter" }, h(Icon, { name: "plus" }))
-      ),
+      h(TranstextElement, { title: "Chapters", onAdd: p.onAdd }),
       h("div", { className: "chapters-list" }, p.items.map((item, index) =>
         h("article", {
           key: item.id,
