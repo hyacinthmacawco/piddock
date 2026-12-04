@@ -1665,3 +1665,19 @@ body {
 .transtext-associated-texts { margin:0; padding:0 0 0 18px; font:400 12px/1.7 "Libre Baskerville",Georgia,serif; color:#555; }
 .transtext-associated-texts li { margin:0 0 6px; overflow-wrap:anywhere; }
 .transtext-element-heading h2 { pointer-events:none; }
+
+
+/* Compact Element content spacing and interactive highlighted-text list. */
+.architext-form-section, .paratext-field { gap: 4px !important; }
+.architext-form-section .transtext-element,
+.paratext-field .transtext-element { margin: 0 !important; }
+.architext-form-section .architext-poetic-form-input,
+.paratext-field .paratext-highlight-row { margin-top: 0 !important; }
+.paratext-panel { gap: 14px !important; }
+.transtext-associated-text-list { display:grid; gap:0; margin:0; }
+.transtext-associated-text-row { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:36px; padding:5px 0; border-bottom:1px solid #e8e8e8; }
+.transtext-associated-text { flex:1 1 auto; min-width:0; overflow-wrap:anywhere; font:400 12px/1.6 "Libre Baskerville",Georgia,serif; color:#555; }
+.transtext-associated-text-delete { display:grid; flex:0 0 26px; width:26px; height:26px; place-items:center; padding:0; border:0; background:transparent; color:#888; cursor:pointer; }
+.transtext-associated-text-delete:hover { color:#111; }
+.transtext-associated-text-delete .icon { width:16px; height:16px; }
+.transtext-associated-text-empty { margin:0; padding:8px 0; color:#888; font-size:12px; }
