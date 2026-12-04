@@ -513,7 +513,7 @@
     React.useEffect(() => {
       if (!currentTextId) return;
       setTextLibrary(items => items.map(item => item.id === currentTextId ? { ...item, title: paratext.title || "Untitled", data: projectData() } : item));
-    }, [currentTextId, text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, serializationParts, selectedSerializationId, chapters, selectedChapterId, prompt, promptColor]);
+    }, [currentTextId, text, annotations, fictionalizations, highlights, allusions, allusionColor, narrativeParts, narrativeHighlights, paratext, architext, annotationRecords, serializationParts, selectedSerializationId, chapters, selectedChapterId, prompt, promptColor, activeSidebarTab]);
 
     function createText(title) {
       const id = "text-" + Date.now();
