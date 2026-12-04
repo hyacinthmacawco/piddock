@@ -31,12 +31,7 @@
           h(
             "div",
             { className: "paratext-highlight-row" },
-            h("input", {
-              type: "color",
-              value: value.titleColor || "#fce5cd",
-              onChange: event => update("titleColor", event.target.value),
-              "aria-label": "Title highlight colour"
-            }),
+            h(HighlightSelector, { value: value.titleColor || "#fce5cd", onChange: color => update("titleColor", color), ariaLabel: "Title highlight colour" }),
             h("input", {
               type: "text",
               value: value.title || "",
@@ -52,12 +47,7 @@
           h(
             "div",
             { className: "paratext-highlight-row" },
-            h("input", {
-              type: "color",
-              value: value.prefaceColor || "#d9ead3",
-              onChange: event => update("prefaceColor", event.target.value),
-              "aria-label": "Preface highlight colour"
-            }),
+            h(HighlightSelector, { value: value.prefaceColor || "#d9ead3", onChange: color => update("prefaceColor", color), ariaLabel: "Preface highlight colour" }),
             h("textarea", {
               value: value.preface || "",
               rows: 4,
