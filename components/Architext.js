@@ -116,21 +116,7 @@
       h(
         "section",
         { className: "architext-genres" },
-        h(
-          "div",
-          { className: "architext-section-heading" },
-          h("h2", null, "Genres"),
-          h(
-            "button",
-            {
-              type: "button",
-              className: "add-genre",
-              onClick: addGenre,
-              "aria-label": "Add genre"
-            },
-            h(Icon, { name: "plus" })
-          )
-        ),
+        h(TranstextElement, { title: "Genres", onAdd: addGenre }),
         genreItems
       ),
       h(
