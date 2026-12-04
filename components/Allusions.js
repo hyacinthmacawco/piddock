@@ -1,6 +1,6 @@
 (function () {
   const h = React.createElement;
-  function Allusions({ items, onChange, onDelete, color, onColorChange }) {
+  function Allusions({ items, onChange, onDelete, color, onColorChange, annotations = [], text = "" }) {
     const [editing, setEditing] = React.useState({});
     function updateItem(id, changes) {
       onChange(items.map(item => item.id === id ? { ...item, ...changes } : item));
@@ -15,7 +15,7 @@
       return "https://" + url.replace(/^\/+/, "");
     }
     return h("section", { className: "allusions" },
-      h(TranstextElement, { title: "Allusion" }),
+      h(TranstextElement, { title: "Allusion", color, onColorChange, texts: annotations.filter(item => item.type === "allusion").map(item => ({ id: item.id, text: text.slice(item.start, item.end) })) }),
       h("div", { className: "allusions-list", "aria-label": "Allusions list" },
         items.map(item => {
           const name = item.hypotextName || item.reference || "";
